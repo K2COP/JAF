@@ -16,6 +16,9 @@
 #include "i18n.h"
 #include "codeplug/codeplug.h"
 #include "codeplug/codeplug_modes.h"
+#if CONFIG_DUAL_PRO && CONFIG_DMR
+#include "codeplug/dmr_iddb.h"	// JAF Pro: the caller's record
+#endif
 #include "radio/radio_am.h"
 #if CONFIG_P25
 #include "p25/p25_codeplug.h"
@@ -1120,6 +1123,41 @@ static void caller_ysf(char *out, size_t len, const ui_dual_rx_t *x)
 }
 #endif
 
+#if CONFIG_DUAL_PRO
+// JAF Pro's caller card (dual_pro.inc): pane i hears x now. A call starting, or another talker, starts the clock; a DMR
+// caller is looked up in the ID directory once (a few flash reads), not at every redraw. Called before the pane's rx is
+// updated, so p->rx false is a call starting. The card's clock redraws Home once a second
+static void pro_call_track(ui_dual_t *d, uint8_t i, const ui_dual_rx_t *x, uint32_t now, bool *dirty)
+{
+	if (!x->active)
+		return;
+	if (!d->pane[i].rx) {
+		d->call[i].src = 0;
+		d->call[i].info[0] = '\0';
+		d->call[i].began_ms = now;
+		d->call[i].secs = 0;
+		*dirty = true;
+	}
+	uint32_t src = x->dmr && !x->ysf ? x->src : 0u;
+	if (src != d->call[i].src) {
+		if (d->call[i].src != 0u)
+			d->call[i].began_ms = now;	// another talker on the same channel
+		d->call[i].src = src;
+		d->call[i].info[0] = '\0';
+#if CONFIG_DMR
+		if (src != 0u && !dmr_iddb_lookup(src, d->call[i].info, sizeof d->call[i].info))
+			d->call[i].info[0] = '\0';
+#endif
+		*dirty = true;
+	}
+	uint32_t secs = (now - d->call[i].began_ms) / 1000u;
+	if (secs != d->call[i].secs) {
+		d->call[i].secs = secs;
+		*dirty = true;
+	}
+}
+#endif
+
 // A call that ended on pane i goes to the top of the list
 static void call_ended(ui_dual_t *d, uint8_t i, uint32_t now)
 {
@@ -1432,6 +1470,9 @@ __attribute__((noinline)) bool ui_dual_tick(const radio_view_t *v, uint32_t now)
 			if (d->talk_back && i != d->sel && v->state != RS_TX)
 				talk_back(d, i, now);
 		}
+#if CONFIG_DUAL_PRO
+		pro_call_track(d, i, x, now, &dirty);
+#endif
 		if (x->active) {
 #if CONFIG_YSF || CONFIG_DSTAR
 			if (x->ysf)

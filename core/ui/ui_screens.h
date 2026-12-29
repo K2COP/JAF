@@ -94,6 +94,15 @@ typedef struct {
 		char caller[48];
 	} hist[4];		// the last calls, newest first: Home lists them where there is room
 	ui_dual_pane_t pane[2];
+#if CONFIG_DUAL_PRO
+	// JAF Pro's caller card (dual_pro.inc): each pane's call now or last, kept over a pane's refill (pane_fill)
+	struct {
+		uint32_t src;		// the caller's DMR ID, 0 for none (another mode, or none sent yet)
+		uint32_t began_ms;	// when this caller started talking
+		uint32_t secs;		// the call's seconds as last drawn: the card redraws when it moves
+		char info[48];		// the ID directory's record for src ("N1ABC Joe Smith Boston"), "" for none
+	} call[2];
+#endif
 	bool talk_back;		// the setting: after a call on the other channel, PTT talks there a while
 	uint8_t back_to;	// talk back running: the pane selected before it, UI_DUAL_NONE when none runs
 	uint32_t back_ms;	// ... when it goes back (moved on by a call or a transmission there)

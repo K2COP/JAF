@@ -178,6 +178,11 @@ msgid "Channel"
 msgstr "Canale"
 
 #: core/ui/dual_pro.inc
+msgctxt "DUAL_PRO_CALL_DURATION"
+msgid "Call duration"
+msgstr "Durata"
+
+#: core/ui/dual_pro.inc
 msgctxt "DUAL_PRO_POWER"
 msgid "Power"
 msgstr "Potenza"
@@ -186,11 +191,6 @@ msgstr "Potenza"
 msgctxt "DUAL_PRO_SIGNAL"
 msgid "Signal"
 msgstr "Segnale"
-
-#: core/ui/dual_pro.inc
-msgctxt "DUAL_PRO_CALL_DURATION"
-msgid "Call duration"
-msgstr "Durata"
 
 #: core/ui/dual_pro.inc
 msgctxt "DUAL_PRO_HEARD"
@@ -4588,11 +4588,6 @@ msgid "Filled status bar"
 msgstr "Barra stato piena"
 
 #: core/ui/ui_menus.c
-msgctxt "SET_LABEL_DUAL_STYLE"
-msgid "Dual watch style"
-msgstr "Stile doppio ascolto"
-
-#: core/ui/ui_menus.c
 msgctxt "SET_LABEL_LARGE_TEXT"
 msgid "Large text"
 msgstr "Testo grande"
@@ -4601,6 +4596,11 @@ msgstr "Testo grande"
 msgctxt "SET_LABEL_HINT_ROW"
 msgid "Hint row"
 msgstr "Riga suggerim."
+
+#: core/ui/ui_menus.c
+msgctxt "SET_LABEL_DUAL_STYLE"
+msgid "Dual watch style"
+msgstr "Stile doppio ascolto"
 
 #: core/ui/ui_menus.c
 msgctxt "SET_LABEL_LANGUAGE"

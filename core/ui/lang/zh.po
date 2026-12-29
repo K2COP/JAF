@@ -180,6 +180,11 @@ msgid "Channel"
 msgstr "信道"
 
 #: core/ui/dual_pro.inc
+msgctxt "DUAL_PRO_CALL_DURATION"
+msgid "Call duration"
+msgstr "通话时长"
+
+#: core/ui/dual_pro.inc
 msgctxt "DUAL_PRO_POWER"
 msgid "Power"
 msgstr "功率"
@@ -188,11 +193,6 @@ msgstr "功率"
 msgctxt "DUAL_PRO_SIGNAL"
 msgid "Signal"
 msgstr "信号"
-
-#: core/ui/dual_pro.inc
-msgctxt "DUAL_PRO_CALL_DURATION"
-msgid "Call duration"
-msgstr "通话时长"
 
 #: core/ui/dual_pro.inc
 msgctxt "DUAL_PRO_HEARD"
@@ -4590,11 +4590,6 @@ msgid "Filled status bar"
 msgstr "状态栏填充"
 
 #: core/ui/ui_menus.c
-msgctxt "SET_LABEL_DUAL_STYLE"
-msgid "Dual watch style"
-msgstr "双守候显示"
-
-#: core/ui/ui_menus.c
 msgctxt "SET_LABEL_LARGE_TEXT"
 msgid "Large text"
 msgstr "大字体"
@@ -4603,6 +4598,11 @@ msgstr "大字体"
 msgctxt "SET_LABEL_HINT_ROW"
 msgid "Hint row"
 msgstr "提示行"
+
+#: core/ui/ui_menus.c
+msgctxt "SET_LABEL_DUAL_STYLE"
+msgid "Dual watch style"
+msgstr "双守候显示"
 
 #: core/ui/ui_menus.c
 msgctxt "SET_LABEL_LANGUAGE"

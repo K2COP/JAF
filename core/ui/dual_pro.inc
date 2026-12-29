@@ -318,11 +318,13 @@ static void pro_card(const radio_view_t *v, const ui_state_t *s, bool tx, unsign
 		 live ? TR(DUAL_PRO_RECEIVING, "RECEIVING") : TR(DUAL_PRO_LAST_CALL, "LAST CALL"), -1, PRO_BG);
 	pro_text(f, w - x - 5 * f->w, y + 2, 5 * f->w, head, pane ? "VFO B" : "VFO A", 1, PRO_BG);
 	y += head + 3;
-	// Who: our channel's name transmitting, else the caller ("N1ABC Alexandra TG 91": the callsign on the first line,
-	// the rest under it)
+	// Who: our channel's name transmitting, else the caller: the ID directory's record when the DMR ID is in it
+	// ("N1ABC Joe Smith Boston"), else what the radio named ("N1ABC Alexandra TG 91"). The callsign on the first line,
+	// the rest under it
+	const char *info = !tx ? d->call[pane].info : "";
 	char name[48];
 	bool more;
-	gfx_text_alt(tx ? p->name : live ? p->caller : d->hist[0].caller, 0, name, sizeof name, &more);
+	gfx_text_alt(tx ? p->name : info[0] ? info : live ? p->caller : d->hist[0].caller, 0, name, sizeof name, &more);
 	// A callsign has a digit; a word without one ("DMR call", a contact's name) stays on one line
 	char *rest = !tx ? strchr(name, ' ') : NULL;
 	bool call = false;
@@ -344,12 +346,21 @@ static void pro_card(const radio_view_t *v, const ui_state_t *s, bool tx, unsign
 		 0, accent);
 	y += sub;
 	int loc = big ? 20 : 9;
-	pro_text(f, x, y, width, loc, dual_mode_word(p), 0, PRO_SOFT);
+	char value[48];
+	sbuf_t b;
+	sb_init(&b, value, sizeof value);
+	if (!tx && d->call[pane].src != 0u) {	// the caller's DMR ID, with the mode
+		sb_str(&b, dual_mode_word(p));
+		sb_str(&b, " ID ");	// "DMR ID 3101234": the same in every language
+		sb_u32(&b, d->call[pane].src, 1);
+	} else {
+		sb_str(&b, dual_mode_word(p));
+	}
+	pro_text(f, x, y, width, loc, value, 0, PRO_SOFT);
 	y += loc;
 	gfx_hline(x, y, width, PRO_LINE);
 	y += big ? 3 : 1;
 	int row = big ? 20 : 9;
-	char value[48];
 	pro_freq(value, sizeof value, "", tx ? p->tx_hz : p->rx_hz);
 	pro_pair(x, y, width, row, tx ? "TX MHz" : "RX MHz", value, PRO_TEXT);
 	y += row;
@@ -361,8 +372,14 @@ static void pro_card(const radio_view_t *v, const ui_state_t *s, bool tx, unsign
 	pro_pair(x, y, width, row, p->mode == RADIO_MODE_DMR ? TR(DUAL_PRO_SLOT_COLOR, "Slot / Color") :
 		 TR(DUAL_PRO_CHANNEL, "Channel"), p->detail[0] ? p->detail : p->name, PRO_TEXT);
 	y += row;
-	sbuf_t b;
-	if (live && p->rssi_dbm < 0 && p->rssi_dbm != INT16_MIN) {
+	// How long this caller talked: still counting while the call runs, fixed once it ended
+	uint32_t talked = live ? d->call[pane].secs :
+		d->ended_ms[pane] >= d->call[pane].began_ms ? (d->ended_ms[pane] - d->call[pane].began_ms) / 1000u : 0u;
+	if (!tx && !live) {
+		sb_init(&b, value, sizeof value);
+		sb_mmss(&b, talked);
+		pro_pair(x, y, width, row, TR(DUAL_PRO_CALL_DURATION, "Call duration"), value, PRO_TEXT);
+	} else if (live && p->rssi_dbm < 0 && p->rssi_dbm != INT16_MIN) {
 		sb_init(&b, value, sizeof value);
 		sb_i32(&b, p->rssi_dbm);
 		sb_str(&b, " dBm");
@@ -374,11 +391,11 @@ static void pro_card(const radio_view_t *v, const ui_state_t *s, bool tx, unsign
 			 tx ? ui_power_name(v->power, p->tx_hz) : "--", PRO_TEXT);
 	}
 	y += row;
-	if (tx) {
+	if (tx || live) {
 		sb_init(&b, value, sizeof value);
-		sb_mmss(&b, v->tx_elapsed_ms / 1000u);
+		sb_mmss(&b, tx ? v->tx_elapsed_ms / 1000u : talked);
 		pro_pair(x, y, width, row, TR(DUAL_PRO_CALL_DURATION, "Call duration"), value, PRO_TEXT);
-	} else if (!live) {
+	} else {
 		sb_init(&b, value, sizeof value);
 		sb_age_long(&b, s->now_ms - d->last_ms);
 		pro_pair(x, y, width, row, TR(DUAL_PRO_HEARD, "Heard"), value, PRO_TEXT);

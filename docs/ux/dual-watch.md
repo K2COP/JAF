@@ -144,13 +144,20 @@ channel, green for a call coming in, red for transmitting and for the TX frequen
   name, the RX and TX frequencies, the details and talk group, and a signal meter.
 - **LAST HEARD:** the last three calls (`ui_dual_t.hist`), with the channel each came in on and how long ago.
 - **Caller card:** over the panes, which dim, while a call comes in (RECEIVING: the caller, a callsign on its own line,
-  the talk group, frequency, slot and color code, the signal); for three seconds after it (LAST CALL, how long ago); and
-  while transmitting (TRANSMITTING, or WAITING until a DMR channel is ours, with the time so far). It needs no state of
-  its own: it is drawn from the panes' receive flags, the last call and the radio view.
+  the DMR ID, the talk group, frequency, slot and color code, the signal and the call's duration so far); for three
+  seconds after it (LAST CALL: how long the caller talked, how long ago); and while transmitting (TRANSMITTING, or
+  WAITING until a DMR channel is ours, with the time so far). Which card shows comes from the panes' receive flags and
+  the last call.
+- **Caller ID:** a DMR caller's ID is looked up in the DMR ID database (`dmr_iddb_lookup`) once, when they start
+  talking, not at every redraw. With a record the card shows its callsign on the first line and the rest (name, city)
+  under it; without one, what the radio names the caller. The record, the ID and when the caller started are kept per
+  pane in `ui_dual_t.call[]`, over a pane's refill. Another talker on the same channel starts the clock again. P25,
+  NXDN, YSF and D-STAR callers show what the radio names them.
 - **Classic instead:** on a monochrome screen or one smaller than 160x120, in a theme other than Dark, with large text,
   typed digits, a refused transmission or an APRS beacon going out.
 
-Tests: `uiFlowTest` (`dual_pro_checks`, on 240x320i10x5; the other flows draw Classic, the simulator's reset).
+Tests: `uiFlowTest` (`dual_pro_checks`, on 240x320i10x5, with the simulator's one ID record for 3101234; the other
+flows draw Classic, the simulator's reset).
 
 ## 4. Keys while it runs
 

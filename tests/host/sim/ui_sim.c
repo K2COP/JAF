@@ -125,6 +125,19 @@
 static char sim_names[UI_NAME_COUNT][UI_NAME_TEXT_MAX + 1];	// the codeplug's names (UI_NAME_*), below
 #endif
 
+#if CONFIG_DUAL_PRO && CONFIG_DMR
+#include "codeplug/dmr_iddb.h"
+// JAF Pro's caller card looks its DMR caller up (core/ui/ui_dual.c pro_call_track): the simulator's ID directory holds
+// one record, for 3101234
+bool dmr_iddb_lookup(uint32_t id, char *out, size_t len)
+{
+	if (id != 3101234u || len == 0)
+		return false;
+	snprintf(out, len, "%s", "N1ABC Joe Smith Boston");
+	return true;
+}
+#endif
+
 #define TICK_MS		50
 #define PRESS_MS	150
 #define LONG_MS		700

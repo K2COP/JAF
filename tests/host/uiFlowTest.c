@@ -2495,6 +2495,11 @@ static void dual_pro_checks(void)
 		  "expect:hides=RECEIVING" },
 		{ "the caller card while a call comes in", "dualstyle:pro dlvfo:438800000 dlmode:dmr quick 7 tune:a fmrx "
 		  "expect:dual=1 expect:screen=home expect:shows=RECEIVING expect:shows=DMR_call expect:shows=RX_MHz" },
+		{ "the ID directory's record and the call's time while a caller talks", "dualstyle:pro dlvfo:438800000 "
+		  "dlmode:dmr quick 7 tune:a rx:3101234,3100,g wait:2500 expect:shows=RECEIVING expect:shows=N1ABC expect:shows=Joe_Smith_Boston "
+		  "expect:shows=DMR_ID_3101234 expect:shows=Call_duration expect:shows=0:02" },
+		{ "LAST CALL keeps the record and how long the caller talked", "dualstyle:pro dlvfo:438800000 dlmode:dmr "
+		  "quick 7 tune:a call:3101234,3100,g wait:1500 expect:shows=LAST_CALL expect:shows=N1ABC expect:shows=0:02" },
 		{ "Classic draws the classic Home", "dualstyle:classic dlvfo:146520000 quick 7 expect:dual=1 "
 		  "expect:shows=VFO_FM expect:hides=LAST_HEARD" },
 #if CONFIG_UI_COLOR
