@@ -4258,6 +4258,11 @@ msgid "Tone volume"
 msgstr "Volumen de tonos"
 
 #: core/ui/ui_menus.c
+msgctxt "SET_LABEL_DIGITAL_RX_LEVEL"
+msgid "Digital RX level"
+msgstr "Nivel RX digital"
+
+#: core/ui/ui_menus.c
 msgctxt "SET_LABEL_TALK_PERMIT_TONE"
 msgid "Talk permit tone"
 msgstr "Tono de permiso"

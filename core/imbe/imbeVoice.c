@@ -4,6 +4,7 @@
 #include "config.h"
 #if CONFIG_IMBE	// the whole file
 #include "imbeVoice.h"
+#include "radio/digital_rx_trim.h"
 #include "dsp/miclimit.h"
 
 #include <stddef.h>
@@ -310,6 +311,7 @@ void imbeVoiceAudioBlock(const int16_t *mic, int16_t *spk, void *ctx)
 			imbe_dec_init(&dec);
 		}
 		rx_block(spk);
+		digital_rx_trim_apply(spk);
 		// the voice's gain before the beeps are mixed in
 		miclimit_play_block(&cb_spk_limit, LOAD(spk_gain_q8), cb_playing, spk, AUDIO_BLOCK_SAMPLES);
 	}

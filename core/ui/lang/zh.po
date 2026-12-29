@@ -4260,6 +4260,11 @@ msgid "Tone volume"
 msgstr "提示音音量"
 
 #: core/ui/ui_menus.c
+msgctxt "SET_LABEL_DIGITAL_RX_LEVEL"
+msgid "Digital RX level"
+msgstr "数字接收音量"
+
+#: core/ui/ui_menus.c
 msgctxt "SET_LABEL_TALK_PERMIT_TONE"
 msgid "Talk permit tone"
 msgstr "通话许可音"

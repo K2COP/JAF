@@ -31,6 +31,7 @@
 #include "radio/tones.h"
 #include "radio/sigtone.h"
 #include "radio/mic_gain.h"
+#include "radio/digital_rx_trim.h"
 #include "radio/ref_trim.h"
 #include "radio/radio_am.h"
 #include "radio/radio_bands.h"
@@ -7080,10 +7081,24 @@ static const tr_id_t n_sigout_local[] = { TRN(VALUE_DEFAULT, "Default"), TRN(VAL
 #define LIST(nm, syn_, sid, v, nms) { nm, syn_, ST_LIST, sid, sizeof v / sizeof v[0], { .values = v, .names = nms } }
 #define ACTION(nm, syn_, a) { nm, syn_, ST_ACTION, a, 0, { { 0, 0, 0, NULL } } }
 
+#if CONFIG_DIGITAL_RX_TRIM
+// JAF: Digital RX level (core/radio/digital_rx_trim.c, after lyra XE1POC's DM32-nxdn-p25)
+static const int16_t v_digital_rx_level[] = { 0, 6, 12, -6, -12, -18, DIGITAL_RX_AUTO_VALUE, DIGITAL_RX_AUTO_LEVEL_VALUE };
+static const tr_id_t n_digital_rx_level[] = {
+	TRX(DIGITAL_RX_LEVEL_0_DB, "Off (0 dB)"), TRX(DIGITAL_RX_LEVEL_PLUS6_DB, "+6 dB"),
+	TRX(DIGITAL_RX_LEVEL_PLUS12_DB, "+12 dB"), TRX(DIGITAL_RX_LEVEL_6_DB, "-6 dB"),
+	TRX(DIGITAL_RX_LEVEL_12_DB, "-12 dB"), TRX(DIGITAL_RX_LEVEL_18_DB, "-18 dB"),
+	TRX(DIGITAL_RX_LEVEL_AUTO, "Auto up"), TRX(DIGITAL_RX_LEVEL_AUTO_LEVEL, "Auto level")
+};
+#endif
 static const set_item_t s_sound[] = {
 	NUMBER(TRN(TITLE_VOLUME, "Volume"), "speaker loudness", UI_SET_VOLUME, 0, RADIO_VOLUME_MAX, 1, NULL),
 	TOGGLE(TRN(SET_LABEL_KEY_TONES, "Key tones"), "beep", UI_SET_KEY_TONES),
 	NUMBER(TRN(SET_LABEL_TONE_VOLUME, "Tone volume"), NULL, UI_SET_TONE_VOLUME, 0, 10, 1, NULL),
+#if CONFIG_DIGITAL_RX_TRIM
+	LIST(TRN(SET_LABEL_DIGITAL_RX_LEVEL, "Digital RX level"), "decoded voice loudness auto level AGC leveling",
+	     UI_SET_DIGITAL_RX_TRIM, v_digital_rx_level, n_digital_rx_level),
+#endif
 	TOGGLE(TRN(SET_LABEL_TALK_PERMIT_TONE, "Talk permit tone"), NULL, UI_SET_TALK_PERMIT),
 	TOGGLE(TRN(SET_LABEL_CALL_END_TONE, "Call end tone"), NULL, UI_SET_CALL_END_TONE),
 	TOGGLE(TRN(SET_LABEL_TOT_WARNING_TONE, "TOT warning tone"), "time-out", UI_SET_TOT_WARN_TONE),

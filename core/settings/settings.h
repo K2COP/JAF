@@ -264,6 +264,10 @@ typedef struct {
 	// DMR AES: the end of the MI positions reserved for our overs (dmrAesSeq_t, dmr-voice.md 5.1; appended: an older
 	// record reads 0, no position yet). A restart starts here, past every position sent
 	uint32_t aes_mi_res;
+	// JAF: Settings > Sound > Digital RX level (core/radio/digital_rx_trim.h; appended: an older record reads 0,
+	// unity): 0 unity, 1-3 attenuation, 4-5 boost in 6 dB steps, 6 Auto up, 7 Auto level
+	uint8_t digital_rx_trim;
+	uint8_t jaf_reserved[3];
 } settings_t;
 
 // Pages: settings_t is stored as records of SETTINGS_PAGE_BYTES each (settings-store.md 2.1). Only the pages its size

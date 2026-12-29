@@ -8,6 +8,7 @@
 #include "board.h"
 #include "radio/voice_gain.h"
 #include "radio/radio_sm.h"
+#include "radio/digital_rx_trim.h"
 #include "radio/tones.h"
 #include "settings/settings.h"
 #include "config.h"
@@ -9713,6 +9714,9 @@ void radio_sm_init(radio_sm_t *sm, uint32_t now_ms)
 {
 	settings_t st;
 	settings_read(&st);	// a zone add or delete a power cut interrupted is settled first (radio_core_start)
+#if CONFIG_DIGITAL_RX_TRIM
+	digital_rx_trim_set(st.digital_rx_trim);
+#endif
 #if CONFIG_POSITION
 	position_init();
 	position_load(&st);
