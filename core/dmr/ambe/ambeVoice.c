@@ -4,6 +4,7 @@
 #include "dmr/ambe/ambeVoice.h"
 #include "dmr/ambe/ambeFec.h"
 #include "config.h"
+#include "radio/digital_rx_trim.h"
 #include "radio/sigtone.h"
 #include "dsp/miclimit.h"
 
@@ -685,6 +686,7 @@ void ambeVoiceAudioBlock(const int16_t *mic, int16_t *spk, void *ctx)
 	// DMR is simplex: TX first (a fresh transmission resets the vocoder), then RX playback (silent while transmitting)
 	tx_block(mic);
 	rx_block(spk);
+	digital_rx_trim_apply(spk);
 	// the voice's gain before the beeps are mixed in
 	miclimit_play_block(&cb_spk_limit, LOAD(spk_gain_q8), cb_rx_playing, spk, AUDIO_BLOCK_SAMPLES);
 	ambe_voice_mixer_t mix = LOAD(mixer);

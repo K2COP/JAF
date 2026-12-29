@@ -60,3 +60,5 @@ MAXIMAL_SKIP := LANG_IT LANG_DEFAULT_IT LANG_FR LANG_DEFAULT_FR LANG_PT LANG_DEF
 	CJK_GLYPHS
 # the RF driver reports a synthesizer without lock (fd6818_lock_lost): the lock watch, with RX_EXT
 BOARD_SYNTH_LOCK := y
+# JAF: D-STAR on by default for the DM-32UV (RadioFoundry leaves it off everywhere; dstar.md). About 24 KB of code
+CONFIG_DSTAR ?= y

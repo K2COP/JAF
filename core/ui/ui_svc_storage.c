@@ -13,6 +13,7 @@
 //     channel is written with codeplug_set_channel; the radio core re-reads it when codeplug_serial() changes. A job
 //     that fails tells the UI with a UI_EV_SAVE_FAILED event (a toast).
 #include <string.h>
+#include "radio/digital_rx_trim.h"
 #include "board.h"
 #include "ui_svc.h"
 #include "fmt.h"	// POS_FMT_*
@@ -280,6 +281,10 @@ static __attribute__((noinline)) int32_t setting_get_flash(uint8_t id)
 #endif
 	case UI_SET_HOTSPOT_AUTO:
 		return SETTINGS_FIELD(hotspot_allowed) != 0;
+#if CONFIG_DIGITAL_RX_TRIM
+	case UI_SET_DIGITAL_RX_TRIM:
+		return digital_rx_trim_db(SETTINGS_FIELD(digital_rx_trim));
+#endif
 	case UI_SET_MIC_GAIN: {
 		uint8_t mic_gain = SETTINGS_FIELD(mic_gain);
 		return mic_gain <= 10 ? mic_gain : 5;
@@ -594,6 +599,27 @@ bool ui_svc_setting_set(uint8_t id, int32_t value)
 			settings_set_crash_contact(st, clamp16(value, 0, CODEPLUG_CONTACTS_MAX));
 		settings_end(hal_millis());
 		return true;
+#endif
+#if CONFIG_DIGITAL_RX_TRIM
+	case UI_SET_DIGITAL_RX_TRIM: {
+		uint8_t step;
+		if (value == DIGITAL_RX_AUTO_VALUE) {
+			step = DIGITAL_RX_AUTO_STEP;
+		} else if (value == DIGITAL_RX_AUTO_LEVEL_VALUE) {
+			step = DIGITAL_RX_AUTO_LEVEL_STEP;
+		} else {
+			if (value < -DIGITAL_RX_TRIM_DB * DIGITAL_RX_TRIM_MAX ||
+			    value > DIGITAL_RX_TRIM_DB * DIGITAL_RX_BOOST_MAX || value % DIGITAL_RX_TRIM_DB != 0)
+				return false;
+			step = value > 0 ? (uint8_t)(DIGITAL_RX_TRIM_MAX + value / DIGITAL_RX_TRIM_DB) :
+				(uint8_t)(value / -DIGITAL_RX_TRIM_DB);
+		}
+		st = settings_begin();
+		st->digital_rx_trim = step;
+		settings_end(hal_millis());
+		digital_rx_trim_set(step);
+		return true;
+	}
 #endif
 	case UI_SET_REF_TRIM:
 		st = settings_begin();

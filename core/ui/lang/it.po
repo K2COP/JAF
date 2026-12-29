@@ -4383,6 +4383,11 @@ msgid "Tone volume"
 msgstr "Volume toni"
 
 #: core/ui/ui_menus.c
+msgctxt "SET_LABEL_DIGITAL_RX_LEVEL"
+msgid "Digital RX level"
+msgstr "Livello RX digitale"
+
+#: core/ui/ui_menus.c
 msgctxt "SET_LABEL_TALK_PERMIT_TONE"
 msgid "Talk permit tone"
 msgstr "Tono via libera"

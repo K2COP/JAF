@@ -700,6 +700,25 @@ the radio. No new view field: `follow_volume` already filters the knob (4.2, "Kn
 of 3.6 (`core/dsp/miclimit.h`), so loud speech is held under full scale rather than clipped. The gain goes on before
 beeps are mixed in, so beeps keep their level. 0 = as decoded. Tests: `imbeVoiceTest` (`testSpkVoiceGain`).
 
+### 4.2b Digital RX level (CONFIG_DIGITAL_RX_TRIM, JAF)
+
+Settings > Sound > **Digital RX level** sets the loudness of decoded digital voice (DMR, NXDN, YSF through the AMBE
+path; P25 and YSF VW through the full-rate path), applied to each 20 ms block after decoding and before beeps are
+mixed in. Analog FM is not affected.
+
+| Value | What it does |
+|---|---|
+| Off (0 dB) | The decoder's level, unchanged (the default, and what an older settings record reads) |
+| +6, +12 dB | A fixed boost, clipped at full scale |
+| -6, -12, -18 dB | A fixed cut |
+| Auto up | A gain that rises only for a quiet voice, toward a block peak of -12 dBFS, at most +12 dB. A voice at that level or louder plays unchanged |
+| Auto level | A gain that also falls for a loud voice (-12 to +12 dB), aiming at a mean of about -18 dBFS, so every talker plays at about one level. Within 2 dB of the target it stays at unity |
+
+In both Auto settings a block under -42 dBFS is a pause and teaches the gain nothing; a second of pauses ends the talker's
+turn and the next voice starts at unity. A louder voice takes the gain down at once; it comes back up over about
+0.3 s. No block's peak is ever clipped by the gain. The code and its tests (`tests/host/digitalRxAgcTest.c`) are from
+lyra XE1POC's DM32-nxdn-p25 fork. The value is stored in `settings_t.digital_rx_trim` (settings-store.md 3).
+
 ### 4.2a Speaker outputs (CONFIG_SPEAKER_SELECT)
 
 Some radios have a speaker besides the one in the body: a speaker microphone's, wired to the microphone connector.
