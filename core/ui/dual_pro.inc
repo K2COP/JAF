@@ -3,7 +3,7 @@
 // Copyright (c) 2026 K2COP (JAF changes)
 // JAF Pro dual watch (Settings > Display > Dual watch style), after KE0TSE's Modern Pro for MM ComTech
 // (https://github.com/KE0TSE/radioworks, core/ui/dual_pro.inc, MIT): a navy screen, white text, blue for the selected
-// channel, green for RX, red for TX. A strip with the clock and battery, the two channels as cards, the LAST HEARD
+// channel, tan for RX, red for TX. A strip with the clock and battery, the two channels as cards, the LAST HEARD
 // list under them, and a caller card over everything while a call comes in, for three seconds after it (LAST CALL) and
 // while transmitting. Changed for JAF: drawn from the dual watch state RadioFoundry keeps (ui_dual.c), so the caller
 // card needs no state of its own; no tactical themes, Duty, Pro 2.0 or classic overlay. Included by ui_screens.c
@@ -16,7 +16,10 @@
 #define PRO_BLUE RGB565(16, 155, 255)
 #define PRO_TEXT RGB565(248, 252, 255)
 #define PRO_SOFT RGB565(164, 186, 208)
-#define PRO_RX RGB565(66, 245, 161)
+// RX and the caller: Bubble Tan's tan, with its charcoal for text on it (lyra XE1POC's DM32-nxdn-p25, core/ui/custom_ui.inc,
+// MIT), in place of Modern Pro's green
+#define PRO_RX RGB565(201, 191, 159)
+#define PRO_RX_INK RGB565(58, 58, 57)
 #define PRO_TX RGB565(255, 106, 111)
 
 // How long the caller card stays after a call, as LAST CALL
@@ -309,14 +312,15 @@ static void pro_card(const radio_view_t *v, const ui_state_t *s, bool tx, unsign
 	if (bars > y && bars + height <= h)
 		y = bars;
 	color_t accent = tx ? PRO_TX : live ? PRO_RX : PRO_BLUE;
+	color_t head_ink = !tx && live ? PRO_RX_INK : PRO_BG;	// charcoal on tan, as Bubble Tan
 	pro_box(pad, y, w - 2 * pad, height, big ? 7 : 2, accent, PRO_PANEL);
 	int head = big ? 25 : 13;
 	gfx_fill(pad + 2, y + 2, w - 2 * pad - 4, head, accent);
 	const font_t *f = big ? &font_aa_8x16 : &font_5x8;
 	pro_text(big ? ui_layout.medium : f, x, y + 2, width - (big ? 55 : 32), head,
 		 tx ? PRO_TX_WAITS(v) ? TR(DUAL_PRO_WAITING, "WAITING") : TR(DUAL_PRO_TRANSMITTING, "TRANSMITTING") :
-		 live ? TR(DUAL_PRO_RECEIVING, "RECEIVING") : TR(DUAL_PRO_LAST_CALL, "LAST CALL"), -1, PRO_BG);
-	pro_text(f, w - x - 5 * f->w, y + 2, 5 * f->w, head, pane ? "VFO B" : "VFO A", 1, PRO_BG);
+		 live ? TR(DUAL_PRO_RECEIVING, "RECEIVING") : TR(DUAL_PRO_LAST_CALL, "LAST CALL"), -1, head_ink);
+	pro_text(f, w - x - 5 * f->w, y + 2, 5 * f->w, head, pane ? "VFO B" : "VFO A", 1, head_ink);
 	y += head + 3;
 	// Who: our channel's name transmitting, else the caller: the ID directory's record when the DMR ID is in it
 	// ("N1ABC Joe Smith Boston"), else what the radio named ("N1ABC Alexandra TG 91"). The callsign on the first line,

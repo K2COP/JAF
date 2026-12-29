@@ -136,7 +136,7 @@ Every screen in every class is in the gallery (`docs/ux/screens/*/home_dual*.png
 
 Settings > Display > Dual watch style: **JAF Pro** (the default) or **Classic**, the layout above. JAF Pro is after
 KE0TSE's Modern Pro for MM ComTech (MIT; `core/ui/dual_pro.inc`). A navy screen with white text, blue for the selected
-channel, green for a call coming in, red for transmitting and for the TX frequencies:
+channel, tan for a call coming in (Bubble Tan's, after lyra XE1POC's DM32-nxdn-p25, MIT), red for transmitting and for the TX frequencies:
 
 - **Strip:** GPS time in UTC (`14:05Z`) or DUAL, JAF, and the battery. The standard strip comes back while the keys are
   locked, a message is unread, the battery is at 15% or less, or the radio transmits.
