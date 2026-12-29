@@ -5928,7 +5928,8 @@ static const char *about_text(void)
 	// wider than the display and the release wrapped without its label. A release: its name, then the commit it was
 	// built from; any other build: the commit alone
 	sb_str(&b, TR(ABOUT_BODY_FIRMWARE, "Firmware: "));
-	sb_str(&b, "RadioFoundry\n");
+	sb_str(&b, "JAF\n");	// JAF: Just Another Firmware, based on RadioFoundry (FORKING.md)
+	sb_str(&b, "Based on: RadioFoundry\n");
 	if (RFOUNDRY_RELEASE[0] != '\0') {
 		sb_str(&b, TR(ABOUT_BODY_RELEASE, "Release: "));
 		sb_str(&b, RFOUNDRY_RELEASE);
@@ -5966,6 +5967,8 @@ static const char *about_text(void)
 #endif
 	sb_str(&b, TR(ABOUT_BODY_LICENSE, "License: "));
 	sb_str(&b, "MIT, (c) 2026 The RadioFoundry Authors\n");
+	// JAF's own maintainer and home, so its users' reports reach JAF (FORKING.md), then RadioFoundry's
+	sb_str(&b, "JAF: K2COP\ngithub.com/K2COP/JAF\nRadioFoundry ");
 	// The authors (the copyright line above) are everyone who has contributed: too many to list here, so the page
 	// names the maintainers (AUTHORS) and says where the contributors are listed. One maintainer per line, in AUTHORS
 	// order: a comma-joined list wraps mid-name on every display
