@@ -1,3 +1,19 @@
+<p align="center"><img src="docs/jaf/jaf-logo.svg" width="420" alt="JAF: Just Another Firmware"></p>
+
+# JAF: Just Another Firmware
+
+**All the modes. None of the drama.**
+
+JAF is a personal firmware project for the Baofeng DM-32UV (RF-B hardware first), based on
+[RadioFoundry](https://github.com/radiofoundry/radiofoundry), MIT licensed. It is not an official RadioFoundry release.
+
+Planned additions: automatic receive audio leveling, D-STAR, Last Heard entries on the dual-watch screen and
+configurable display colors. Work in progress; nothing here is released yet.
+
+The rest of this README is RadioFoundry's, kept as it is upstream.
+
+---
+
 # RadioFoundry
 
 **English** · [简体中文](README.zh.md)
