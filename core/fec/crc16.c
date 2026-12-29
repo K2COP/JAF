@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MIT
 // Copyright (c) 2026 The RadioFoundry Authors
 
-// CRC-CCITT, register from 0, remainder inverted (crc16.h)
+// CRC-16 with the CCITT polynomial, both bit orders (crc16.h)
 
 #include "fec/crc16.h"
 
@@ -33,4 +33,16 @@ bool fec_crc_ok(const uint8_t *p, uint16_t len, uint16_t mask)
 	uint16_t crc = fec_crc_ccitt(p, len) ^ mask;
 
 	return p[len] == (uint8_t)(crc >> 8) && p[len + 1] == (uint8_t)crc;
+}
+
+uint16_t fec_crc_x25(const uint8_t *p, size_t len)
+{
+	uint16_t r = 0xFFFFu;
+
+	while (len--) {
+		r ^= *p++;
+		for (int b = 0; b < 8; b++)
+			r = (r & 1u) ? (uint16_t)((r >> 1) ^ 0x8408u) : (uint16_t)(r >> 1);
+	}
+	return (uint16_t)~r;
 }

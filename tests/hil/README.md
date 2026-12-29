@@ -143,6 +143,7 @@ skips (kind `opt_in`) and names the three ways to give it. `tests/hil/hil_config
 | `--nxdn-mhz` | the NXDN test frequency (the radio's VFO, or the HIL zone's DMR channel on a radio without one; `test_nxdn_tx_off_air`, `test_nxdn_stored_channel_tx`, and `test_nxdn_rx_from_bench` and `test_nxdn_scan_from_bench`, where the bench transmits); default `--dmr-freq` |
 | `--ysf-mhz` | the YSF test frequency (the radio's VFO, or the HIL zone's DMR channel on a radio without one; `test_ysf_tx_off_air` and `test_ysf_tx_position`, and `test_ysf_rx_from_bench`, where the bench transmits); default `--dmr-freq` |
 | `--tune-a-mhz` / `--tune-b-mhz` | the channel the radio leaves during a call and the one it changes to (`test_midcall`; the bench transmits on both), 25 to 50 kHz apart, as one bench transmitter sends both |
+| `--dstar-mhz` | the D-STAR test frequency (the radio's VFO; `test_dstar_tx_off_air` and `test_dstar_tx_refused_no_callsign`, and `test_dstar_rx_from_bench`, where the bench transmits); default `--dmr-freq` |
 | `--noaa-mhz` | a NOAA weather radio station heard at the rig (`test_fm`, receive only; optional tests) |
 | `--vhf-fm-mhz` | a VHF FM frequency the bench transmits on (`test_fm`: receive in the VHF band) |
 | `--aprs-test-mhz` | `test_aprs`'s AFSK frequency: an amateur simplex frequency that is not an APRS one |
@@ -166,7 +167,7 @@ skips (kind `opt_in`) and names the three ways to give it. `tests/hil/hil_config
 With `--allow-rf`, every transmit frequency the run is given (`--dmr-freq`, `--fm-mhz`, `--p25-mhz`, `--aprs-test-mhz`,
 `--sfr-freq`, `--roam-rx` / `--roam-tx`, `--split-out-mhz`, `--split-tx-mhz`, `--outbound-mhz`, `--am-mhz`,
 `--vhf-fm-mhz`, `--t3-tx-mhz`, `--t3-payload-tx-mhz`, `--t3-bench-site`, `--p25-cc-mhz`, `--p25-cc-in-mhz`, `--p25-voice-mhz`,
-`--p25-voice-out-mhz`, `--p25-site-mhz` and its three voice carriers, `--nxdn-mhz`, `--ysf-mhz`, `--tune-a-mhz`,
+`--p25-voice-out-mhz`, `--p25-site-mhz` and its three voice carriers, `--nxdn-mhz`, `--ysf-mhz`, `--dstar-mhz`, `--tune-a-mhz`,
 `--tune-b-mhz`) must be in `tx_mhz`, or the run
 stops before the first test. The bench client refuses to key anywhere else. Example file (placeholder values: use
 your license's and your site's):

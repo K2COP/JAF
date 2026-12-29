@@ -20,7 +20,7 @@ DEFAULT_FILE = "~/.config/rfoundry/hil.toml"
 TX_TOL_MHZ = 1e-6
 
 # The digital modes' test frequencies that default to --dmr-freq
-DMR_FREQ_DEFAULT = ("p25-mhz", "nxdn-mhz", "ysf-mhz")
+DMR_FREQ_DEFAULT = ("p25-mhz", "nxdn-mhz", "ysf-mhz", "dstar-mhz")
 
 # option name -> (type, help, the radio or the bench transmits on it)
 RIG = {
@@ -49,6 +49,8 @@ RIG = {
     "tune-a-mhz": (float, "MHz: the channel the radio leaves mid-call (test_midcall; the bench transmits on it)", True),
     "tune-b-mhz": (float, "MHz: the channel the radio changes to mid-call (test_midcall; the bench transmits on it), "
                           "25 to 50 kHz from --tune-a-mhz: one bench transmitter sends both", True),
+    "dstar-mhz": (float, "MHz: the D-STAR test frequency (the radio's VFO; test_dstar_tx_off_air, "
+                         "test_dstar_rx_from_bench; default --dmr-freq)", True),
     "noaa-mhz": (float, "MHz: a NOAA weather radio station heard at the rig (test_fm; receive only)", False),
     "vhf-fm-mhz": (float, "MHz: a VHF FM frequency the bench transmits on (test_fm: receive in the VHF band)", True),
     "aprs-test-mhz": (float, "MHz: test_aprs's AFSK frequency, an amateur simplex frequency that is not an APRS "
@@ -98,7 +100,7 @@ RIG = {
 TX_OPTIONS = ("dmr-freq", "fm-mhz", "p25-mhz", "aprs-test-mhz", "sfr-freq", "roam-rx", "roam-tx", "split-out-mhz",
               "split-tx-mhz", "outbound-mhz", "am-mhz", "vhf-fm-mhz", "repeater-in-mhz", "t3-tx-mhz", "p25-cc-mhz",
               "p25-cc-in-mhz", "p25-voice-mhz", "p25-voice-out-mhz", "p25-site-mhz", "nxdn-mhz", "ysf-mhz",
-              "tune-a-mhz", "tune-b-mhz")
+              "tune-a-mhz", "tune-b-mhz", "dstar-mhz")
 
 
 def add_options(g):
