@@ -25,7 +25,7 @@ int codeplug_mode_settings(uint8_t kind, uint8_t *buf, uint16_t cap)
 	if (kind == CODEPLUG_KIND_NONE || kind == 0xFFu) {
 		return -1;
 	}
-	return codeplug_kv_get((uint16_t)(CODEPLUG_KEY_MODE_SET + kind), buf, cap);
+	return codeplug_kv_get((uint16_t)(CODEPLUG_KEY_MODE_SET + codeplug_kind_to_wire(kind)), buf, cap);
 }
 
 // The record at base + ref.index - 1, read whole into buf (cap + CODEPLUG_REC_HDR octets): its header into *h and
@@ -38,10 +38,10 @@ static int record(uint16_t base, uint16_t count, codeplug_ref_t ref, uint8_t kin
 		return -1;
 	}
 	int len = codeplug_kv_get((uint16_t)(base + ref.index - 1u), buf, (uint16_t)(cap + CODEPLUG_REC_HDR));
-	if (len < (int)CODEPLUG_REC_HDR || buf[0] != kind || codeplug_name_check((const char *)&buf[2]) != ref.check) {
+	if (len < (int)CODEPLUG_REC_HDR || codeplug_kind_from_wire(buf[0]) != kind || codeplug_name_check((const char *)&buf[2]) != ref.check) {
 		return -1;
 	}
-	h->kind = buf[0];
+	h->kind = codeplug_kind_from_wire(buf[0]);
 	h->flags = buf[1];
 	unsigned n = 0;
 	while (n < CODEPLUG_NAME_LEN && buf[2 + n] != 0u && buf[2 + n] != 0xFFu) {
@@ -84,7 +84,7 @@ int codeplug_system(uint8_t n, codeplug_system_t *s, uint8_t *block, uint16_t ca
 	if (len < (int)CODEPLUG_SYS_HDR || block[0] == 0u || block[0] == 0xFFu) {
 		return -1;
 	}
-	s->type = block[0];
+	s->type = codeplug_systype_from_wire(block[0], len - (int)CODEPLUG_SYS_HDR);
 	s->flags = block[1];
 	s->sharing = block[2];
 	s->id_len = block[3];

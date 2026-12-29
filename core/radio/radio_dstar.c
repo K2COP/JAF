@@ -184,6 +184,33 @@ static void config(dstar_engine_cfg_t *c)
 static void load(const channel_t *ch, uint16_t number)
 {
 	(void)dstar_station_load(&run->station);
+#if CONFIG_CODEPLUG_W2WFP
+	// JAF: MM COMTECH's CPS writes no D-STAR station record; its firmware sends as the radio name when that is a
+	// callsign (letters and digits, at least one of each, up to 8, nothing after but a space). A codeplug made there
+	// keeps working the same: a callsign set here (Settings > My radio > D-STAR callsign) still wins
+	if (blank(run->station.my, RADIO_DSTAR_CALL)) {
+		char name[CODEPLUG_NAME_LEN + 1];
+		codeplug_radio_name(name);
+		unsigned i = 0;
+		bool letter = false, digit = false;
+		while (i < RADIO_DSTAR_CALL && name[i] != '\0' && name[i] != ' ') {
+			char c = name[i];
+			if (c >= 'a' && c <= 'z')
+				c = (char)(c - ('a' - 'A'));
+			if (c >= 'A' && c <= 'Z')
+				letter = true;
+			else if (c >= '0' && c <= '9')
+				digit = true;
+			else
+				break;
+			i++;
+		}
+		if (letter && digit && (name[i] == '\0' || name[i] == ' ')) {
+			name[i] = '\0';
+			dstar_field_set(run->station.my, RADIO_DSTAR_CALL, name);
+		}
+	}
+#endif
 	if (number == 0 || !dstar_chan_load(number, ch, &run->chan))
 		dstar_chan_decode(NULL, 0, &run->chan);
 	if (blank(run->chan.ur, RADIO_DSTAR_CALL))

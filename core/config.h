@@ -287,6 +287,10 @@
 #ifndef CONFIG_DIGITAL_RX_TRIM
 #define CONFIG_DIGITAL_RX_TRIM		0
 #endif
+// JAF: radioworks codeplug numbering (codeplug_modes.h)
+#ifndef CONFIG_CODEPLUG_W2WFP
+#define CONFIG_CODEPLUG_W2WFP		0
+#endif
 #ifndef CONFIG_REF_TRIM
 #define CONFIG_REF_TRIM			1
 #endif

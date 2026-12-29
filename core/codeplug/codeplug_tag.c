@@ -36,7 +36,7 @@ static bool parse(const uint8_t *v, int len, codeplug_tag_t *t)
 	    ((v[4] & CODEPLUG_TAG_FALLBACK) != 0 && len < (int)CODEPLUG_TAG_HEAD_MAX)) {
 		return false;
 	}
-	t->kind = v[0];
+	t->kind = codeplug_kind_from_wire(v[0]);
 	t->system = v[1];
 	t->check = rd16(&v[2]);
 	t->flags = v[4];
@@ -83,7 +83,7 @@ bool codeplug_tag_write(uint16_t number, const char *name, const codeplug_tag_t 
 	if (!number_ok(number) || t->kind == 0u || t->kind == 0xFFu || len > TAG_PARAMS_MAX) {
 		return false;
 	}
-	v[0] = t->kind;
+	v[0] = codeplug_kind_to_wire(t->kind);
 	v[1] = t->system;
 	wr16(&v[2], codeplug_name_check(name));
 	v[4] = t->flags;
@@ -236,7 +236,7 @@ bool codeplug_tag_after_write(uint16_t number, const channel_t *ch, uint8_t acti
 	}
 	// The header only, from the front: the fallback and the parameter block stay as stored
 	uint8_t v[CODEPLUG_TAG_HDR];
-	v[0] = t->kind;
+	v[0] = codeplug_kind_to_wire(t->kind);
 	v[1] = ch->system;
 	wr16(&v[2], codeplug_name_check(ch->name));
 	v[4] = (uint8_t)((t->flags & ~CODEPLUG_TAG_TX) | (ch->rx_only ? 0u : CODEPLUG_TAG_TX));

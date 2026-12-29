@@ -2347,6 +2347,17 @@ dstarCodeplugTest: dstarCodeplugTest.c $(DSTARCP) $(wildcard $(CORE)/codeplug/*.
 dstarCodeplugOffTest: dstarCodeplugTest.c $(DSTARCP) $(wildcard $(CORE)/codeplug/*.h $(CORE)/dstar/*.h)
 	$(CC) $(CFLAGS) -I$(ROOT)/hal -I. -Wshadow -DCONFIG_DSTAR=0 -o $@ dstarCodeplugTest.c $(DSTARCP)
 
+# JAF: the codeplug with radioworks numbering (CONFIG_CODEPLUG_W2WFP): a codeplug from KE0TSE's / MM COMTECH's CPS
+TESTS   += codeplugW2wfpTest
+
+codeplugW2wfpTest: codeplugW2wfpTest.c $(DSTARCP) $(wildcard $(CORE)/codeplug/*.h $(CORE)/dstar/*.h)
+	$(CC) $(CFLAGS) -I$(ROOT)/hal -I. -Wshadow -DCONFIG_DSTAR=1 -DCONFIG_CODEPLUG_W2WFP=1 -o $@ codeplugW2wfpTest.c $(DSTARCP)
+
+run: run-w2wfp
+run-w2wfp: codeplugW2wfpTest
+	./codeplugW2wfpTest
+.PHONY: run-w2wfp
+
 run: run-dstarcp
 run-dstarcp: dstarCodeplugTest dstarCodeplugOffTest
 	./dstarCodeplugTest

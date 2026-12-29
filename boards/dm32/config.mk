@@ -62,3 +62,5 @@ MAXIMAL_SKIP := LANG_IT LANG_DEFAULT_IT LANG_FR LANG_DEFAULT_FR LANG_PT LANG_DEF
 BOARD_SYNTH_LOCK := y
 # JAF: D-STAR on by default for the DM-32UV (RadioFoundry leaves it off everywhere; dstar.md). About 24 KB of code
 CONFIG_DSTAR ?= y
+# JAF: read and write codeplugs the way MM COMTECH's (KE0TSE's) CPS numbers them for the DM-32UV: AES 6, D-STAR 9
+CONFIG_CODEPLUG_W2WFP ?= y

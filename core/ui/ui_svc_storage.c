@@ -1821,7 +1821,7 @@ static void name_job(void *ctx)
 		// version keeps past it stays. Empty with nothing past it: removed
 		ysf_radio_t r;
 		uint8_t rec[YSF_CP_RADIO_MAX];
-		uint16_t key = (uint16_t)(CODEPLUG_KEY_MODE_SET + CODEPLUG_KIND_YSF);
+		uint16_t key = (uint16_t)(CODEPLUG_KEY_MODE_SET + codeplug_kind_to_wire(CODEPLUG_KIND_YSF));
 		int len = codeplug_kv_get(key, rec, sizeof rec);
 
 		memset(&r, 0, sizeof r);
@@ -1843,7 +1843,7 @@ static void name_job(void *ctx)
 		// record; the other two fields and what a later version keeps past them stay as stored
 		dstar_station_t st;
 		uint8_t rec[DSTAR_CP_STATION_LEN + 32u];
-		uint16_t key = (uint16_t)(CODEPLUG_KEY_MODE_SET + CODEPLUG_KIND_DSTAR);
+		uint16_t key = (uint16_t)(CODEPLUG_KEY_MODE_SET + codeplug_kind_to_wire(CODEPLUG_KIND_DSTAR));
 		int len = codeplug_kv_get(key, rec, sizeof rec);
 
 		if (len > (int)sizeof rec) {

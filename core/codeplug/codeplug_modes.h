@@ -85,6 +85,72 @@ enum { CODEPLUG_KIND_NONE = 0, CODEPLUG_KINDS(CODEPLUG_KIND_ENUM) };
 enum { CODEPLUG_SYSTYPE_NONE = 0, CODEPLUG_SYSTEM_TYPES(CODEPLUG_SYSTYPE_ENUM) };
 #undef CODEPLUG_SYSTYPE_ENUM
 
+// JAF: the numbers the codeplug stores. The ids above are the radio's own (RadioFoundry's, which every other part of
+// the firmware uses); with CONFIG_CODEPLUG_W2WFP the stored ones are those of the radioworks images
+// (KE0TSE's and MM COMTECH's CPS write them: its channelmodes.js numberingFor/wireId), so a codeplug made there
+// reads right. Kinds: AES is 6 there and D-STAR 9; 5 is Capacity Plus, which this firmware doesn't run: it reads as
+// CODEPLUG_KIND_CAPPLUS, unknown ("?"), and a tag rewritten in place goes back as 5. System types: AES is 6 and 5 is
+// Capacity Plus, except a type 5 record with a block under 4 octets, an AES system an older editor numbered
+// RadioFoundry's way (as channelmodes.js misnumberedAes). Off: stored and radio numbers are the same
+#ifndef CONFIG_CODEPLUG_W2WFP
+#define CONFIG_CODEPLUG_W2WFP	0
+#endif
+#define CODEPLUG_KIND_CAPPLUS	0xF5u	/* radioworks' Capacity Plus kind and type, as read: no row, never built */
+#define CODEPLUG_W2_CAPPLUS	5u
+#define CODEPLUG_W2_AES		6u
+#define CODEPLUG_W2_DSTAR	9u
+
+static inline uint8_t codeplug_kind_from_wire(uint8_t v)
+{
+#if CONFIG_CODEPLUG_W2WFP
+	switch (v) {
+	case CODEPLUG_W2_CAPPLUS: return CODEPLUG_KIND_CAPPLUS;
+	case CODEPLUG_W2_AES: return CODEPLUG_KIND_DMR_AES;
+	case CODEPLUG_W2_DSTAR: return CODEPLUG_KIND_DSTAR;
+	default: return v;
+	}
+#else
+	return v;
+#endif
+}
+
+static inline uint8_t codeplug_kind_to_wire(uint8_t kind)
+{
+#if CONFIG_CODEPLUG_W2WFP
+	switch (kind) {
+	case CODEPLUG_KIND_CAPPLUS: return CODEPLUG_W2_CAPPLUS;
+	case CODEPLUG_KIND_DMR_AES: return CODEPLUG_W2_AES;
+	case CODEPLUG_KIND_DSTAR: return CODEPLUG_W2_DSTAR;
+	default: return kind;
+	}
+#else
+	return kind;
+#endif
+}
+
+// A system record's stored type, its block block_len octets long
+static inline uint8_t codeplug_systype_from_wire(uint8_t v, int block_len)
+{
+#if CONFIG_CODEPLUG_W2WFP
+	if (v == CODEPLUG_W2_CAPPLUS) {
+		return block_len < 4 ? (uint8_t)CODEPLUG_SYSTYPE_DMR_AES : (uint8_t)CODEPLUG_KIND_CAPPLUS;
+	}
+	return v == CODEPLUG_W2_AES ? (uint8_t)CODEPLUG_SYSTYPE_DMR_AES : v;
+#else
+	(void)block_len;
+	return v;
+#endif
+}
+
+static inline uint8_t codeplug_systype_to_wire(uint8_t type)
+{
+#if CONFIG_CODEPLUG_W2WFP
+	return type == CODEPLUG_SYSTYPE_DMR_AES ? CODEPLUG_W2_AES : type == CODEPLUG_KIND_CAPPLUS ? CODEPLUG_W2_CAPPLUS : type;
+#else
+	return type;
+#endif
+}
+
 // Whether this build runs a kind or a system type: false for 0, 0xFF and every id it doesn't know. The short name shown
 // for one: "?" for an id this build doesn't know
 #define CODEPLUG_REG_BUILT(id, token, name, built)	case id: return (built) != 0;
