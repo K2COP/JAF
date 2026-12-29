@@ -318,6 +318,11 @@ The callsign sent is MY from the codeplug's D-STAR record ([dstar-codeplug.md](d
 It is never taken from the radio name or the DMR settings, so nothing goes on air under a callsign nobody set for
 D-STAR.
 
+The one exception is a build with `CONFIG_CODEPLUG_W2WFP` ([channel-modes.md](channel-modes.md) 4.1). The CPS it reads
+writes no D-STAR record, and the firmware that CPS is made for sends as the radio name. So with MY blank, the radio
+name is MY when it is a callsign: up to 8 letters and digits with at least one of each, ending the name or followed by a
+space. Any other name leaves MY blank and PTT refused.
+
 | Condition | PTT |
 |---|---|
 | No MY in the D-STAR record (`RADIO_DSTAR_NO_CALL`) | Refused, `TXDENY_NO_CALLSIGN` |

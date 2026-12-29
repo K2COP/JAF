@@ -2,7 +2,7 @@
 // Copyright (c) 2026 The RadioFoundry Authors
 // Copyright (c) 2026 K2COP (JAF changes)
 // JAF: the codeplug read and written with radioworks numbering (CONFIG_CODEPLUG_W2WFP, core/codeplug/codeplug_modes.h)
-// on a simulated NOR flash: tags as KE0TSE's / MM COMTECH's CPS stores them for the DM-32UV (D-STAR 9 with a 24-byte
+// on a simulated NOR flash: tags as KE0TSE's / MM COMTECH's CPS stores them (D-STAR 9 with a 24-byte
 // route block, AES 6, Capacity Plus 5) read as the radio's own kinds; what the radio writes goes back in those numbers;
 // the D-STAR radio-wide record at its stored number; system types 6, 5 and an old misnumbered AES 5
 #include <stdio.h>

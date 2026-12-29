@@ -87,7 +87,7 @@ The radio's own helpers send a command for a single transmission without changin
 
 ## 3. Radio-wide record (kind 6)
 
-The station: who the radio is on D-STAR. Key `0x0A00` + 6 = `0x0A06` ([channel-modes.md](channel-modes.md) 5.5):
+The station: who the radio is on D-STAR. Key `0x0A00` + 6 = `0x0A06` (`0x0A09` with `CONFIG_CODEPLUG_W2WFP`, [channel-modes.md](channel-modes.md) 4.1) ([channel-modes.md](channel-modes.md) 5.5):
 
 | Offset | Size | Field |
 |---|---|---|
@@ -96,7 +96,7 @@ The station: who the radio is on D-STAR. Key `0x0A00` + 6 = `0x0A06` ([channel-m
 | 12 | 20 | The slow data message (message characters, 1). Blank: no message is sent |
 
 Absent, zeroed or short, every field that is missing reads blank. The callsign is never taken from the radio name or
-the DMR settings. Later fields are appended after offset 31, and a reader that finds octets there keeps them.
+the DMR settings, except in a build with `CONFIG_CODEPLUG_W2WFP` ([dstar.md](dstar.md) 5.2). Later fields are appended after offset 31, and a reader that finds octets there keeps them.
 
 The station is this record only: it is not in the settings store. A record written while the radio is on a D-STAR
 channel takes effect at once, or at the end of a transmission in progress.

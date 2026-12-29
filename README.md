@@ -7,8 +7,23 @@
 JAF is a personal firmware project for the Baofeng DM-32UV (RF-B hardware first), based on
 [RadioFoundry](https://github.com/radiofoundry/radiofoundry), MIT licensed. It is not an official RadioFoundry release.
 
-Planned additions: automatic receive audio leveling, D-STAR, Last Heard entries on the dual-watch screen and
-configurable display colors. Work in progress; nothing here is released yet.
+Beta builds are on the [Releases](https://github.com/K2COP/JAF/releases) page. They are not tested on the air yet.
+
+What JAF adds:
+
+- **Receive audio leveling.** Settings > Sound > Digital RX level: Auto level, Auto up, and fixed levels, for DMR, P25,
+  NXDN, YSF and D-STAR voice. After lyra XE1POC's work
+  ([build-config.md](docs/build-config.md), `CONFIG_DIGITAL_RX_TRIM`).
+- **D-STAR on by default**, from RadioFoundry's own D-STAR branch.
+- **Codeplugs from MM COMTECH's (KE0TSE's) CPS.** JAF stores channel types as that CPS numbers them (AES 6, D-STAR 9).
+  Program the radio with that CPS, D-STAR channels included. Don't write a JAF radio from radiofoundry.org's Codeplug
+  Editor, which numbers AES and D-STAR the other way
+  ([channel-modes.md 4.1](docs/spec/channel-modes.md#41-stored-numbering-jaf)).
+- **D-STAR callsign:** Settings > My radio > D-STAR callsign. If it's empty, JAF sends as the radio name when the name
+  is a callsign, as MM COMTECH's firmware does.
+
+To install, use the web installer's "Use my own firmware build" and pick the release's `.bin` file. Planned next: Last
+Heard entries on the dual-watch screen and configurable display colors.
 
 The rest of this README is RadioFoundry's, kept as it is upstream.
 

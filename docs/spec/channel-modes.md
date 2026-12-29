@@ -174,6 +174,24 @@ to voice. The editor keeps them in the system's traffic key table (`aesSystem.tr
 **Generate** filling a key from `crypto.getRandomValues()`) and omits traffic keys when saving an image without keys. On the radio the AES key row cycles
 through provisioned system number/key ID pairs and None. Save applies the selection.
 
+### 4.1 Stored numbering (JAF)
+
+The ids above are the firmware's own, and the ones the codeplug stores by default. A build with
+`CONFIG_CODEPLUG_W2WFP` stores them as the radioworks images number them, so a codeplug written by a CPS made for those
+images (KE0TSE's and MM COMTECH's) reads right. The codeplug layer (`codeplug_modes.h`, `codeplug_kind_from_wire` and
+`codeplug_kind_to_wire`, the same for system types) translates on every read and write of a tag's kind, a system's type,
+a record's kind and a radio-wide record's key; everything above it uses the ids in the tables.
+
+| Stored | Kind read as | System type read as |
+|---|---|---|
+| 5 | Capacity Plus: unknown (`CODEPLUG_KIND_CAPPLUS`, shown "?"), kept as stored | Capacity Plus, unknown; but a block under 4 octets is AES (an older editor numbered AES 5) |
+| 6 | Conventional DMR AES-256 (5) | Conventional DMR AES-256 (5) |
+| 9 | D-STAR DV (6) | |
+| any other | the same id | the same id |
+
+D-STAR's radio-wide record is then key `0x0A00` + 9. A codeplug written with the default numbering (this tree's Codeplug
+Editor) reads wrong in such a build, and the other way round: AES channels as D-STAR and D-STAR channels as AES.
+
 A mode claims an id by adding a row to all three in one change, with its spec: the parameter block, the type's
 system block and channel tail, its targets' address format, its traffic keys' algorithm ids and its radio-wide
 record. The order of work is in [Adding a mode](../dev/adding-a-mode.md).

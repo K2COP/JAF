@@ -16,6 +16,10 @@ over USB or over the programming cable. qdmr, the free codeplug editor, is an al
 All of them use the same codeplug format and the radio's own codeplug interface, so a codeplug written by one reads
 back in the others. How each radio is wired for this is in the [Radio reference](23-radios.md#programming).
 
+**JAF:** a JAF build that stores the radioworks numbering ([channel-modes.md 4.1](../spec/channel-modes.md#41-stored-numbering-jaf))
+is programmed with KE0TSE's / MM COMTECH's CPS. The Codeplug Editor here numbers AES and D-STAR channels the other
+way, so don't write such a radio with it.
+
 ## The Codeplug Editor
 
 Open **Codeplug Editor** in the site's menu. It reads and writes the radio from the browser. Nothing is sent to a
