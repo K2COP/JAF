@@ -50,12 +50,16 @@ typedef struct {
 // Dual watch (docs/ux/dual-watch.md): the two channels Home shows, A and B, each a channel of any zone or the VFO. Read
 // from the codeplug when they are picked, so the panes stay still while the radio alternates between them
 #define UI_DUAL_NONE	0xFFu
+// JAF: dual watch Home's look, UI_DUAL_STYLE_* (ui_svc.h)
+void ui_dual_style_set(uint8_t style);
 typedef struct {
 	bool vfo;		// the VFO, not a channel
 	uint16_t number;	// codeplug channel number (0: the VFO)
 	uint8_t mode;		// radio_mode_t
 	bool am;		// an FM channel (or the VFO) received in AM: the air band (radio_am_channel)
 	uint32_t rx_hz;
+	uint32_t tx_hz;		// JAF: for JAF Pro's panes (dual_pro.inc)
+	uint8_t power;		// ... its power level (the radio's default level for CODEPLUG_POWER_DEFAULT)
 	char name[CODEPLUG_NAME_LEN + 1];
 	char zone[CODEPLUG_NAME_LEN + 1];	// the zone's name, "VFO" for the VFO
 	char target[32];	// what PTT talks to here on DMR: "TG 3100 USA" ("" on FM: Home shows the frequency)

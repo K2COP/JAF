@@ -364,6 +364,8 @@ static void pane_fill(uint8_t i)
 	p->mode = shown_mode(&ui_tmp_ch);
 	p->am = p->mode == RADIO_MODE_FM && radio_am_channel(&ui_tmp_ch);	// as the receiver hears it (Home's mode word)
 	p->rx_hz = ui_tmp_ch.rx_hz;
+	p->tx_hz = ui_tmp_ch.tx_hz;
+	p->power = ui_tmp_ch.power != CODEPLUG_POWER_DEFAULT ? ui_tmp_ch.power : ui_view()->power;
 	if (CONFIG_DSTAR && p->mode == RADIO_MODE_DSTAR)
 		return;	// no tone or slot: the engine's own squelch (the channel's settings say which)
 	sbuf_t b;

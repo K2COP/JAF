@@ -248,6 +248,10 @@
 #ifndef CONFIG_DUAL_WATCH
 #define CONFIG_DUAL_WATCH		CONFIG_SCAN
 #endif
+// JAF: the JAF Pro dual watch Home (core/ui/dual_pro.inc)
+#ifndef CONFIG_DUAL_PRO
+#define CONFIG_DUAL_PRO			0
+#endif
 #ifndef CONFIG_KEY_ASSIGN
 #define CONFIG_KEY_ASSIGN		1
 #endif

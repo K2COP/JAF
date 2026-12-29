@@ -370,6 +370,10 @@ typedef struct {
 // What happens after a crash (UI_SET_CRASH_MODE)
 enum { UI_CRASH_SEND_OFF, UI_CRASH_SEND_ASK, UI_CRASH_SEND_AUTO };
 // The report's progress (the DMR data service's request states)
+// JAF: how dual watch Home is drawn (Settings > Display > Dual watch style, settings_t.dual_style): stored, so never
+// reordered. JAF Pro (core/ui/dual_pro.inc) is 0, the default; Classic is RadioFoundry's
+enum { UI_DUAL_STYLE_PRO, UI_DUAL_STYLE_CLASSIC, UI_DUAL_STYLE_COUNT };
+
 enum { UI_CRASH_TX_IDLE, UI_CRASH_TX_QUEUED, UI_CRASH_TX_SENDING, UI_CRASH_TX_OK, UI_CRASH_TX_FAILED };
 // The record kept from before this start; false when there is none
 bool ui_svc_crash_get(ui_crash_t *out);
@@ -537,7 +541,8 @@ typedef enum {
 	// The fixed position's altitude in meters, POSITION_ALT_NONE = not set (Settings > Location > Fixed position;
 	// position_cfg_t.fix_alt_m). Satellite passes need it
 	UI_SET_POS_FIXED_ALT,
-	UI_SET_DIGITAL_RX_TRIM,	// JAF: decoded digital voice level, dB or DIGITAL_RX_AUTO_*_VALUE (Settings > Sound; settings_t.digital_rx_trim)
+	UI_SET_DIGITAL_RX_TRIM,
+	UI_SET_DUAL_STYLE,	// JAF: dual watch Home's look, UI_DUAL_STYLE_* (Settings > Display; settings_t.dual_style)	// JAF: decoded digital voice level, dB or DIGITAL_RX_AUTO_*_VALUE (Settings > Sound; settings_t.digital_rx_trim)
 	UI_SET_COUNT
 } ui_setting_t;
 

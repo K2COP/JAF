@@ -84,6 +84,7 @@
 //   color:<name>        the highlight color (sim_color_find); strip:on|off  the filled status bar (Settings > Display)
 //   large:on|off        Settings > Display > Large text
 //   theme:<name>        the color theme (sim_theme_find: dark, light, high_contrast, night)
+//   dualstyle:pro|classic   JAF: Settings > Display > Dual watch style (reset leaves Classic, the flows' layout)
 //   splash              draw the boot screen (put it last: nothing redraws over it)
 //   splash:loader       the same splash as the stub entry draws it, while the flashing tools have the radio
 //   shot:<name>         save the screen (sim_set_shot_dir)
@@ -3508,6 +3509,8 @@ void sim_reset(const sim_geom_t *g, sim_map_t map)
 	ui_svc_setting_set(UI_SET_LOW_BATTERY, 15);
 	ui_svc_setting_set(UI_SET_THEME, 0);
 	ui_svc_setting_set(UI_SET_ACCENT, 0);
+	ui_svc_setting_set(UI_SET_DUAL_STYLE, UI_DUAL_STYLE_CLASSIC);
+	ui_dual_style_set(UI_DUAL_STYLE_CLASSIC);
 	ui_svc_setting_set(UI_SET_STRIP, 1);
 	ui_svc_setting_set(UI_SET_ALIAS_SHOW, 1);
 	ui_svc_setting_set(UI_SET_MESSAGE_TONE, 1);
@@ -4753,6 +4756,17 @@ static bool run_token(char *t, char *err, size_t len)
 		uint8_t id = color ? UI_SET_ACCENT : theme ? UI_SET_THEME : large ? UI_SET_LARGE_TEXT : UI_SET_STRIP;
 		ui_svc_setting_set(id, v);
 		ui_apply_setting(id, v);
+		advance(200);
+		return true;
+	}
+	if (strcmp(t, "dualstyle") == 0 && arg != NULL) {
+		int v = strcmp(arg, "pro") == 0 ? UI_DUAL_STYLE_PRO : strcmp(arg, "classic") == 0 ? UI_DUAL_STYLE_CLASSIC : -1;
+		if (v < 0) {
+			snprintf(err, len, "dualstyle: no %s", arg);
+			return false;
+		}
+		ui_svc_setting_set(UI_SET_DUAL_STYLE, v);
+		ui_apply_setting(UI_SET_DUAL_STYLE, v);
 		advance(200);
 		return true;
 	}

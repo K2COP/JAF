@@ -64,3 +64,5 @@ BOARD_SYNTH_LOCK := y
 CONFIG_DSTAR ?= y
 # JAF: read and write codeplugs the way MM COMTECH's (KE0TSE's) CPS numbers them for the DM-32UV: AES 6, D-STAR 9
 CONFIG_CODEPLUG_W2WFP ?= y
+# JAF: dual watch drawn as JAF Pro by default (Settings > Display > Dual watch style)
+CONFIG_DUAL_PRO ?= $(CONFIG_DUAL_WATCH)

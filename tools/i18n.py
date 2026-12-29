@@ -183,7 +183,7 @@ def text_to_bytes_wide(text, where):
 def source_files():
     files = []
     for d in SOURCE_DIRS:
-        for ext in ("c", "h"):
+        for ext in ("c", "h", "inc"):
             files += glob.glob(os.path.join(ROOT, d, "**", "*." + ext), recursive=True)
     return sorted(os.path.relpath(f, ROOT).replace(os.sep, "/") for f in files)
 
@@ -205,7 +205,7 @@ def taken_keys():
     if taken_cache is None:
         found = set(RESERVED_KEYS)
         for d in IDENT_DIRS:
-            for ext in ("c", "h"):
+            for ext in ("c", "h", "inc"):
                 for f in glob.glob(os.path.join(ROOT, d, "**", "*." + ext), recursive=True):
                     with open(f, encoding="utf-8", errors="replace") as fh:
                         src = fh.read()
@@ -418,7 +418,7 @@ def rename(pairs):
         after.add(new)
     extra = []
     for d in RENAME_DIRS:
-        for ext in ("c", "h"):
+        for ext in ("c", "h", "inc"):
             extra += glob.glob(os.path.join(ROOT, d, "**", "*." + ext), recursive=True)
     every += marks(old_ok=True, files=sorted(os.path.relpath(f, ROOT).replace(os.sep, "/") for f in extra))
     todo = {}

@@ -132,6 +132,26 @@ and both names in one font (the largest both fit, never smaller than row 2; a lo
 
 Every screen in every class is in the gallery (`docs/ux/screens/*/home_dual*.png`, `dual_*.png`).
 
+### 3.3 JAF Pro (CONFIG_DUAL_PRO, JAF)
+
+Settings > Display > Dual watch style: **JAF Pro** (the default) or **Classic**, the layout above. JAF Pro is after
+KE0TSE's Modern Pro for MM ComTech (MIT; `core/ui/dual_pro.inc`). A navy screen with white text, blue for the selected
+channel, green for a call coming in, red for transmitting and for the TX frequencies:
+
+- **Strip:** GPS time in UTC (`14:05Z`) or DUAL, JAF, and the battery. The standard strip comes back while the keys are
+  locked, a message is unread, the battery is at 15% or less, or the radio transmits.
+- **Panes:** a card per channel. A or B, the mode, the power and the state (PTT on the selected one, RX, BUSY, TX), the
+  name, the RX and TX frequencies, the details and talk group, and a signal meter.
+- **LAST HEARD:** the last three calls (`ui_dual_t.hist`), with the channel each came in on and how long ago.
+- **Caller card:** over the panes, which dim, while a call comes in (RECEIVING: the caller, a callsign on its own line,
+  the talk group, frequency, slot and color code, the signal); for three seconds after it (LAST CALL, how long ago); and
+  while transmitting (TRANSMITTING, or WAITING until a DMR channel is ours, with the time so far). It needs no state of
+  its own: it is drawn from the panes' receive flags, the last call and the radio view.
+- **Classic instead:** on a monochrome screen or one smaller than 160x120, in a theme other than Dark, with large text,
+  typed digits, a refused transmission or an APRS beacon going out.
+
+Tests: `uiFlowTest` (`dual_pro_checks`, on 240x320i10x5; the other flows draw Classic, the simulator's reset).
+
 ## 4. Keys while it runs
 
 | Key | Does |

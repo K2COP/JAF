@@ -7012,6 +7012,12 @@ static const tr_id_t n_backlight[] = { TRX(SET_VALUE_BACKLIGHT_5S_20S, "5s/20s")
 	TRN(SET_VALUE_BACKLIGHT_1M_DIM, "1m/dim"), TRN(SET_VALUE_BACKLIGHT_2M_DIM, "2m/dim"), TRN(VALUE_NEVER, "Never")
 };
 #if CONFIG_UI_COLOR
+#if CONFIG_DUAL_PRO && CONFIG_UI_COLOR
+// JAF: Settings > Display > Dual watch style (core/ui/dual_pro.inc)
+static const int16_t v_dual_style[] = { UI_DUAL_STYLE_PRO, UI_DUAL_STYLE_CLASSIC };
+static const tr_id_t n_dual_style[] = { TRN(SET_VALUE_DUAL_STYLE_JAF_PRO, "JAF Pro"),
+	TRN(SET_VALUE_DUAL_STYLE_CLASSIC, "Classic") };
+#endif
 static const int16_t v_theme[] = { UI_THEME_DARK, UI_THEME_LIGHT, UI_THEME_HIGH_CONTRAST, UI_THEME_NIGHT };
 static const tr_id_t n_theme[] = { TRN(SET_VALUE_THEME_DARK, "Dark"), TRN(SET_VALUE_THEME_LIGHT, "Light"),
 	TRN(SET_VALUE_THEME_HIGH_CONTRAST, "High contrast"), TRN(SET_VALUE_THEME_NIGHT, "Night (red)") };
@@ -7307,6 +7313,11 @@ static const set_item_t s_display[] = {
 #if CONFIG_DMR
 	TOGGLE(TRN(SET_LABEL_TG_NAME_FIRST, "Talkgroup name first"), "talk line label TG number Home",
 		UI_SET_LABEL_FIRST),
+#endif
+	// JAF: after the RadioFoundry rows, so their places (and the tests' key presses) stay
+#if CONFIG_DUAL_PRO && CONFIG_UI_COLOR
+	LIST(TRN(SET_LABEL_DUAL_STYLE, "Dual watch style"), "dual watch home look last heard", UI_SET_DUAL_STYLE,
+	     v_dual_style, n_dual_style),
 #endif
 	// Last, so the rows above keep their places; its search words are "language" in other languages, for a user who
 	// can't read the English
@@ -8049,6 +8060,7 @@ static const char *set_why_not(const set_item_t *s)
 	case UI_SET_THEME:
 	case UI_SET_ACCENT:
 	case UI_SET_STRIP:
+	case UI_SET_DUAL_STYLE:
 		if (board.display != NULL && board.display->bpp == 1)
 			return TR(SET_WHY_COLOR_SCREENS_ONLY, "Colors are for color screens");
 		// Night shows red only: its highlight is always its own red (ui_screens.c accent_apply)

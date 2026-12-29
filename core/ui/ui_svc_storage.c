@@ -285,6 +285,8 @@ static __attribute__((noinline)) int32_t setting_get_flash(uint8_t id)
 	case UI_SET_DIGITAL_RX_TRIM:
 		return digital_rx_trim_db(SETTINGS_FIELD(digital_rx_trim));
 #endif
+	case UI_SET_DUAL_STYLE:
+		return SETTINGS_FIELD(dual_style) < UI_DUAL_STYLE_COUNT ? SETTINGS_FIELD(dual_style) : UI_DUAL_STYLE_PRO;
 	case UI_SET_MIC_GAIN: {
 		uint8_t mic_gain = SETTINGS_FIELD(mic_gain);
 		return mic_gain <= 10 ? mic_gain : 5;
@@ -621,6 +623,13 @@ bool ui_svc_setting_set(uint8_t id, int32_t value)
 		return true;
 	}
 #endif
+	case UI_SET_DUAL_STYLE:
+		if (value < 0 || value >= UI_DUAL_STYLE_COUNT)
+			return false;
+		st = settings_begin();
+		st->dual_style = (uint8_t)value;
+		settings_end(hal_millis());
+		return true;
 	case UI_SET_REF_TRIM:
 		st = settings_begin();
 		st->ref_trim_ppb = ref_trim_clamp(value);

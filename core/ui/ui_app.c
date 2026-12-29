@@ -2183,7 +2183,7 @@ void ui_app_init(const radio_view_t *v)
 		ui_svc_apply(id, ui_svc_setting_get(id));
 	static const uint8_t ui_ids[] = { UI_SET_HINTS, UI_SET_LARGE_TEXT, UI_SET_AUTO_LOCK_S, UI_SET_BRIGHTNESS,
 					  UI_SET_ALIAS_SHOW, UI_SET_PTT_LOCKED, UI_SET_HEAR_ALL_DEFAULT, UI_SET_MESSAGE_TONE,
-					  UI_SET_UPDOWN_HOME, UI_SET_LABEL_FIRST, UI_SET_LOW_BATTERY, UI_SET_AUTO_OFF_MIN, UI_SET_THEME, UI_SET_ACCENT,
+					  UI_SET_UPDOWN_HOME, UI_SET_LABEL_FIRST, UI_SET_LOW_BATTERY, UI_SET_AUTO_OFF_MIN, UI_SET_THEME, UI_SET_ACCENT, UI_SET_DUAL_STYLE,
 					  UI_SET_STRIP, UI_SET_VIBRATE, UI_SET_VOLUME, UI_SET_LANGUAGE,
 					  UI_SET_KNOB_WHEN_LOCKED,
 #if CONFIG_DUAL_WATCH
@@ -2280,6 +2280,11 @@ void ui_apply_setting(uint8_t id, int32_t v)
 	case UI_SET_THEME:
 		ui_theme_set((uint8_t)v);
 		break;
+#if CONFIG_DUAL_WATCH
+	case UI_SET_DUAL_STYLE:
+		ui_dual_style_set((uint8_t)v);
+		break;
+#endif
 	case UI_SET_ACCENT:
 		ui_accent_set((uint8_t)v);
 		break;

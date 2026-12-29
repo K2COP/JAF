@@ -19,11 +19,18 @@ What JAF adds:
   Program the radio with that CPS, D-STAR channels included. Don't write a JAF radio from radiofoundry.org's Codeplug
   Editor, which numbers AES and D-STAR the other way
   ([channel-modes.md 4.1](docs/spec/channel-modes.md#41-stored-numbering-jaf)).
+- **JAF Pro dual watch** (the default): red, white and blue cards for A and B, a LAST HEARD list and a caller card,
+  after KE0TSE's Modern Pro for MM COMTECH. Settings > Display > Dual watch style switches back to Classic
+  ([dual-watch.md 3.3](docs/ux/dual-watch.md#33-jaf-pro-config_dual_pro-jaf)).
+
+  <img src="docs/jaf/jaf-pro-dual.png" width="200" alt="JAF Pro dual watch: A and B cards and LAST HEARD">
+  <img src="docs/jaf/jaf-pro-receiving.png" width="200" alt="JAF Pro caller card while a call comes in">
+  <img src="docs/jaf/jaf-pro-last-call.png" width="200" alt="JAF Pro LAST CALL card after a call">
 - **D-STAR callsign:** Settings > My radio > D-STAR callsign. If it's empty, JAF sends as the radio name when the name
   is a callsign, as MM COMTECH's firmware does.
 
-To install, use the web installer's "Use my own firmware build" and pick the release's `.bin` file. Planned next: Last
-Heard entries on the dual-watch screen and configurable display colors.
+To install, use the web installer's "Use my own firmware build" and pick the release's `.bin` file. Planned next:
+configurable display colors and more themes.
 
 The rest of this README is RadioFoundry's, kept as it is upstream.
 

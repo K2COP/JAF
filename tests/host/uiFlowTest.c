@@ -2481,6 +2481,39 @@ static void call_screen_checks(void)
 }
 
 #if CONFIG_DMR_TRUNK
+#if CONFIG_DUAL_PRO
+// JAF: the JAF Pro dual watch Home (core/ui/dual_pro.inc) on the DM-32UV's screen, where it draws: the panes and LAST
+// HEARD, the caller card while a call comes in, and Classic or a theme other than Dark drawing the classic Home. The
+// flows above draw Classic (the simulator's reset)
+static void dual_pro_checks(void)
+{
+	static const struct {
+		const char *name, *script;
+	} cases[] = {
+		{ "the panes and LAST HEARD", "dualstyle:pro dlvfo:146520000 quick 7 expect:dual=1 expect:screen=home "
+		  "expect:shows=JAF expect:shows=LAST_HEARD expect:shows=No_calls_heard_yet expect:shows=RX_146.5200 "
+		  "expect:hides=RECEIVING" },
+		{ "the caller card while a call comes in", "dualstyle:pro dlvfo:438800000 dlmode:dmr quick 7 tune:a fmrx "
+		  "expect:dual=1 expect:screen=home expect:shows=RECEIVING expect:shows=DMR_call expect:shows=RX_MHz" },
+		{ "Classic draws the classic Home", "dualstyle:classic dlvfo:146520000 quick 7 expect:dual=1 "
+		  "expect:shows=VFO_FM expect:hides=LAST_HEARD" },
+#if CONFIG_UI_COLOR
+		{ "a theme other than Dark draws the classic Home", "dualstyle:pro theme:light dlvfo:146520000 quick 7 "
+		  "expect:dual=1 expect:shows=VFO_FM expect:hides=LAST_HEARD" },
+#endif
+	};
+	const sim_geom_t *g = sim_geom_find("240x320i10x5");
+	char err[300];
+	for (unsigned i = 0; i < sizeof cases / sizeof cases[0]; i++) {
+		sim_reset(g, SIM_MAP_K);
+		if (!sim_run(cases[i].script, err, sizeof err)) {
+			printf("FAIL JAF Pro: %s [%s]: %s\n", cases[i].name, g->name, err);
+			fails++;
+		}
+	}
+}
+#endif
+
 // Searching a trunked system and hearing only another one, at every display class: the chips say Other system, and
 // a Home with an activity area names what was heard, or that it is of another kind (dmr-trunking.md 12.4)
 static void t3_other_checks(void)
@@ -3209,6 +3242,9 @@ int main(void)
 	call_screen_checks();
 #if CONFIG_DMR_TRUNK
 	t3_other_checks();
+#if CONFIG_DUAL_PRO
+	dual_pro_checks();
+#endif
 #endif
 	heard_checks();
 	station_checks();
