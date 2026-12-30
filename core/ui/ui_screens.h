@@ -57,6 +57,7 @@ typedef struct {
 	uint16_t number;	// codeplug channel number (0: the VFO)
 	uint8_t mode;		// radio_mode_t
 	bool am;		// an FM channel (or the VFO) received in AM: the air band (radio_am_channel)
+	bool dpmr;		// a dPMR channel: NXDN's engine, its own name (CONFIG_DPMR)
 	uint32_t rx_hz;
 	uint32_t tx_hz;		// JAF: for JAF Pro's panes (dual_pro.inc)
 	uint8_t power;		// ... its power level (the radio's default level for CODEPLUG_POWER_DEFAULT)

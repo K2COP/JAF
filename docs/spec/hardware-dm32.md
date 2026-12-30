@@ -1164,8 +1164,10 @@ decides; the factory rows can't be compared with 0x67 as it reads here.
 
 What RadioFoundry does: `rx_am` in `boards/dm32/radio_dm32.c` is the FM receive path (VHF LNA, speaker source to the
 FD6818, A2) with that set-up: 0x43 = 0x0048, 0x47 = 0x6740, 0x13 = 0x03FF and its gain loop at every status poll, 0x4A
-= 0x5450, each AM tune (`fd6818_set_am`, `fd6818_am_status`). Leaving AM writes 0x13 = 0x037E, 0x47 = 0x0140 and 0x4A as
-it read before. The gain loop (`fd6818_agc_step`) runs at each status poll, so its hold counts polls; it starts from
+= 0x5450, each AM tune (`fd6818_set_am`, `fd6818_am_status`). On the classic section (set-up A) AM also writes the stock
+firmware's AM AF gain, 0x48 = 0x31ED, in place of FM's 0xBBBF (after lyra XE1POC's DM32-nxdn-p25, MIT); the newer
+section's AM table (8.10) leaves 0x48 alone. Leaving AM writes 0x13 = 0x037E, 0x47 = 0x0140, 0x4A as it read before and,
+where AM changed it, 0x48 back to FM's word. The gain loop (`fd6818_agc_step`) runs at each status poll, so its hold counts polls; it starts from
 full gain at each AM tune and writes 0x13 only when the gain changes. The squelch works on noise_sq plus 17 (`fd6818_am_noise`): level 1 opens under 47, as the chip's own
 squelch does, and each level is 3 dB tighter; the factory rows are not read. The RSSI shown adds the gain the loop took
 off back. The RDA5807M runs through the shared HR_C7000 glue (`platform/hrc7000/bcast_hrc.c`)

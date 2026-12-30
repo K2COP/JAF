@@ -543,6 +543,10 @@ void fd6818_set_am(fd6818_t *dev, bool am)
 			if (!fm_value(dev->variant, FD6818_REG_AM_4A, &dev->r4a)) {
 				dev->r4a = fd6818_read(dev, FD6818_REG_AM_4A);
 			}
+			// 0x48 too where the AM table sets the AF gain: FM's word comes back when AM ends
+			if (!fm_value(dev->variant, FD6818_REG_VOLUME, &dev->r48)) {
+				dev->r48 = fd6818_read(dev, FD6818_REG_VOLUME);
+			}
 			// The squelch's level 1 at the chip's own noise threshold, as this board sets it
 			uint16_t r4f;
 			if (!fm_value(dev->variant, FD6818_REG_SQ_NOISE, &r4f)) {
@@ -550,8 +554,11 @@ void fd6818_set_am(fd6818_t *dev, bool am)
 			}
 			dev->am_noise_off = fd6818_am_noise_offset(r4f);
 		}
+		// The default set's AM: the stock firmware's AM AF gain in 0x48 (0x31ED) in place of FM's hotter 0xBBBF (after
+		// lyra XE1POC's firmware, MIT; hardware-dm32.md 8.7)
 		static const regval_t am_default[] = {
-			{ FD6818_REG_AF, FD6818_AF_AM }, { FD6818_REG_GAIN, FD6818_GAIN_AM_FULL }, { FD6818_REG_AM_4A, FD6818_AM_4A },
+			{ FD6818_REG_AF, FD6818_AF_AM }, { FD6818_REG_VOLUME, FD6818_AF_GAIN_AM }, { FD6818_REG_GAIN, FD6818_GAIN_AM_FULL },
+			{ FD6818_REG_AM_4A, FD6818_AM_4A },
 		};
 		const fd6818_variant_t *v = dev->variant;
 		if (v->am != NULL) {
@@ -575,6 +582,10 @@ void fd6818_set_am(fd6818_t *dev, bool am)
 		fd6818_write(dev, FD6818_REG_GAIN, w);
 		fd6818_write(dev, FD6818_REG_AF, fm_af_on(dev));
 		fd6818_write(dev, FD6818_REG_AM_4A, dev->r4a);
+		uint16_t am48;
+		if (dev->variant->am == NULL || last_in(dev->variant->am, dev->variant->am_n, FD6818_REG_VOLUME, &am48)) {
+			fd6818_write(dev, FD6818_REG_VOLUME, dev->r48);	// the AM table changed it
+		}
 	}
 	dev->am = am;
 }

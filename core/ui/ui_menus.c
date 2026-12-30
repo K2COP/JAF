@@ -2824,7 +2824,11 @@ static const struct { uint8_t off, len, bit; } ced_fields[CE_ZONES] = {
 // The Mode row's steps, in the order OK goes through them (channel-modes.md 2.4): the plain modes, the air modes, then
 // a kind of its own (a trunked channel). Each is offered where it can run; the step back to the one the channel was
 // opened with restores it as stored (its system, its NAC or RAN), so a slip never costs a channel its mode
-enum { CED_FM, CED_DMR, CED_P25, CED_NXDN, CED_YSF,
+enum { CED_FM, CED_DMR, CED_P25, CED_NXDN,
+#if CONFIG_DPMR
+	CED_DPMR,	// dPMR, receive only (on NXDN's engine)
+#endif
+	CED_YSF,
 #if CONFIG_DSTAR
 	CED_DSTAR,
 #endif
@@ -2836,6 +2840,10 @@ static uint8_t ced_step_of(const channel_t *ch)
 		return CED_P25;
 	if (ced_is_nxdn(ch))
 		return CED_NXDN;
+#if CONFIG_DPMR
+	if (ch->kind == CODEPLUG_KIND_DPMR)
+		return CED_DPMR;
+#endif
 	if (ced_is_ysf(ch))
 		return CED_YSF;
 #if CONFIG_DSTAR
@@ -2865,6 +2873,10 @@ static bool ced_step_ok(uint8_t s, bool listen)
 		return !listen && (orig || (!into && (feats() & UI_FEAT_P25) != 0));
 	case CED_NXDN:
 		return !listen && (orig || (!into && (feats() & UI_FEAT_NXDN) != 0));
+#if CONFIG_DPMR
+	case CED_DPMR:
+		return !listen && (orig || (!into && (feats() & UI_FEAT_DPMR) != 0));
+#endif
 	case CED_YSF:
 		return !listen && (orig || (!into && (feats() & UI_FEAT_YSF) != 0));
 #if CONFIG_DSTAR
@@ -2904,6 +2916,15 @@ static void ced_step_set(channel_t *c, uint8_t s)
 		c->kind = CODEPLUG_KIND_NXDN;
 		c->mode = RADIO_MODE_NXDN;
 		ced_air_default(RADIO_MODE_NXDN);
+	}
+#endif
+#if CONFIG_DPMR
+	if (s == CED_DPMR) {
+		// Receive only: nothing is sent on a dPMR channel, so TX goes with RX and the TX rows go
+		c->kind = CODEPLUG_KIND_DPMR;
+		c->mode = RADIO_MODE_NXDN;
+		c->rx_only = true;
+		c->tx_hz = c->rx_hz;
 	}
 #endif
 #if CONFIG_YSF
@@ -3118,6 +3139,11 @@ static void ced_build(void)
 #endif
 	ced_n = 0;
 	for (uint8_t r = 0; r < CE_COUNT; r++) {
+#if CONFIG_DPMR
+		// A dPMR channel: where it listens and how it is listed; nothing of transmit, tones or DMR
+		if (ced_ch.kind == CODEPLUG_KIND_DPMR && r > CE_MODE && r < CE_SCAN && r != CE_RX)
+			continue;
+#endif
 		if (r == CE_AES && (!CONFIG_DMR_AES || (!ced_keys_available && ced_ch.kind != CODEPLUG_KIND_DMR_AES) || !dmr || into || (ced_ch.kind && ced_ch.kind != CODEPLUG_KIND_DMR_AES)))
 			continue;
 		bool fm_only = r == CE_BW || r == CE_RX_TONE || r == CE_TX_TONE || r == CE_VOX || r == CE_BURST;

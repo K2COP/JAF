@@ -107,10 +107,11 @@ static void step(uint8_t i)
 	}
 }
 
-// The board's answer: both NXDN rates (2400 and 4800 symbols/s), nothing else
+// The board's answer: both NXDN rates (2400 and 4800 symbols/s) and dPMR (2400, its one sync), nothing else
 static uint32_t p_fit(const air_profile_t *pr)
 {
-	return (pr->sym_rate == 2400 || pr->sym_rate == 4800) && pr->nsyncs == 2 ? AIR_FIT_RX | AIR_FIT_TX | AIR_FIT_SOFT : 0;
+	return (pr->sym_rate == 2400 || pr->sym_rate == 4800) && (pr->nsyncs == 2 || (pr->nsyncs == 1 && pr->sym_rate == 2400)) ?
+	       AIR_FIT_RX | AIR_FIT_TX | AIR_FIT_SOFT : 0;
 }
 static bool p_open(uint8_t i, const air_profile_t *pr, air_event_cb_t cb, void *ctx)
 {
@@ -1093,8 +1094,48 @@ static void testKeyOver(bool rate9600, bool goes_on)
 	nxdn_engine_end(&r[1].e);
 }
 
+#if CONFIG_DPMR
+// dPMR receive (after lyra XE1POC's test, MIT): the control words are ETSI TS 102 658's air vectors, FN0 voice, FN1
+// voice and FN0 data. Two voice halves play, in their order; the data superframe that follows ends the call
+static void testDpmrReceive(void)
+{
+	static const uint8_t cch[][9] = {
+		{ 0xFF, 0x83, 0xDF, 0x17, 0x32, 0x09, 0x4E, 0xD1, 0xE7 },
+		{ 0xFD, 0x83, 0xDE, 0x13, 0x22, 0x08, 0x4C, 0xD9, 0xC6 },
+		{ 0xDF, 0x83, 0xDF, 0x17, 0x22, 0x18, 0x6A, 0x47, 0xB6 },
+	};
+	nxdn_engine_cfg_t cfg = base_cfg(false);
+
+	cfg.dpmr_rx = true;
+	begin(0, &cfg, &hooks);
+	CHECK(!nxdn_engine_tx_prepare(&r[0].e), "dPMR: receive only");
+	for (unsigned half = 0; half < 4; half++) {
+		uint8_t frame[48] = { 0x5F, 0xF7, 0x7D };	// FS2
+
+		if (half & 1u)
+			memset(frame, 0x55, 3);			// the channel code between the two control words
+		memcpy(frame + 3, cch[half < 2 ? half : 2], 9);
+		if (!half)
+			frame[3] ^= 0x10;			// one bit the Hamming code corrects
+		for (unsigned i = 12; i < sizeof frame; i++)
+			frame[i] = (uint8_t)(i + half);
+		for (unsigned pos = 0; pos < sizeof frame; pos += 12)
+			deliver(&prov[0], frame + pos, 48);
+	}
+	CHECK(r[0].starts == 1 && r[0].ends == 1 && r[0].nvoice == 8, "dPMR: plays both voice halves, ends on data: starts %u ends %u voice %u",
+	      r[0].starts, r[0].ends, r[0].nvoice);
+	for (unsigned i = 0; i < 8; i++)
+		for (unsigned j = 0; j < 9; j++)
+			CHECK(r[0].voice[i][j] == 12 + (i % 4) * 9 + i / 4 + j, "dPMR: AMBE frame %u in order", i);
+	nxdn_engine_end(&r[0].e);
+}
+#endif
+
 int main(void)
 {
+#if CONFIG_DPMR
+	testDpmrReceive();
+#endif
 	testSystemKeys(false);
 	testSystemKeys(true);
 	testCall(false);

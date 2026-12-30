@@ -40,7 +40,7 @@
 //   ysftxgps:on|nofix|off       our position in our DN calls: on with a position, on without one, off
 //   ysfend                      the YSF call heard ends
 //   chsq:<n>,<level>    channel n's own squelch level (0 = current), for the next time it is loaded
-//   chkind:<n>,p25|p25tr|nxdn|aes|ysf[,<name>]  a stored tagged channel (0 = current; p25tr a trunked P25 one), with an
+//   chkind:<n>,p25|p25tr|nxdn|dpmr|aes|ysf[,<name>]  a stored tagged channel (0 = current; p25tr a trunked P25 one), with an
 //                       optional name (_ = space)
 //   chcode:<n>,<code>   that channel's code: a P25 one's NAC (hex), an NXDN one's RAN (at 4800 bit/s), a YSF one's
 //                       DG-ID, both ways
@@ -1007,6 +1007,10 @@ bool radio_p25_fits(void) { return p25_radio; }
 #if CONFIG_NXDN
 static bool nxdn_radio;		// below: the "nxdn" token
 bool radio_nxdn_fits(void) { return nxdn_radio; }
+#if CONFIG_DPMR && CONFIG_NXDN
+static bool dpmr_radio;		// below: the "dpmr" token
+bool radio_dpmr_fits(void) { return dpmr_radio; }
+#endif
 // A stored NXDN channel's set-up (nxdn_codeplug.c): 9600 bit/s, RAN 1, unless the editor saved a block
 bool nxdn_conv_load(uint16_t number, const channel_t *ch, nxdn_conv_cfg_t *out)
 {
@@ -1650,6 +1654,12 @@ static void load_channel(void)
 #if CONFIG_NXDN
 	if (view.ch.kind == CODEPLUG_KIND_NXDN && radio_nxdn_fits())
 		view.ch.mode = RADIO_MODE_NXDN;
+#if CONFIG_DPMR
+	if (view.ch.kind == CODEPLUG_KIND_DPMR && radio_dpmr_fits()) {	// as radio_nxdn_take: receive only
+		view.ch.mode = RADIO_MODE_NXDN;
+		view.ch.rx_only = true;
+	}
+#endif
 #endif
 #if CONFIG_YSF
 	if (view.ch.kind == CODEPLUG_KIND_YSF && radio_ysf_fits())
@@ -2074,6 +2084,11 @@ uint32_t ui_svc_features(void)
 	       ~(ref_trim ? 0 : UI_FEAT_REF_TRIM) &
 	       ~(knob_radio ? 0 : UI_FEAT_VOLUME_KNOB) & ~(p25_radio ? 0 : UI_FEAT_P25) &
 	       ~(nxdn_radio ? 0 : UI_FEAT_NXDN) & ~(ysf_radio ? 0 : UI_FEAT_YSF)
+#if CONFIG_DPMR && CONFIG_NXDN
+	       & ~(dpmr_radio ? 0 : UI_FEAT_DPMR)
+#else
+	       & ~UI_FEAT_DPMR
+#endif
 #if CONFIG_DSTAR
 	       & ~(dstar_radio ? 0 : UI_FEAT_DSTAR)
 #else
@@ -3452,6 +3467,9 @@ void sim_reset(const sim_geom_t *g, sim_map_t map)
 	bcast_rx = false;
 	p25_radio = false;
 	nxdn_radio = false;
+#if CONFIG_DPMR && CONFIG_NXDN
+	dpmr_radio = false;
+#endif
 	ysf_radio = false;
 #if CONFIG_DSTAR
 	dstar_radio = sim_dstar_rpt = sim_no_dstar_call = sim_dstar_no_voice = false;
@@ -4373,6 +4391,9 @@ static bool run_token(char *t, char *err, size_t len)
 		c.kind = strcmp(k, "aes") == 0 ? CODEPLUG_KIND_DMR_AES : strcmp(k, "ysf") == 0 ? CODEPLUG_KIND_YSF :
 			strcmp(k, "dstar") == 0 ? CODEPLUG_KIND_DSTAR :
 			strcmp(k, "nxdn") == 0 ? CODEPLUG_KIND_NXDN :
+#if CONFIG_DPMR
+			strcmp(k, "dpmr") == 0 ? CODEPLUG_KIND_DPMR :
+#endif
 			strcmp(k, "p25tr") == 0 ? CODEPLUG_KIND_P25_TRUNK : CODEPLUG_KIND_P25;
 		c.mode = RADIO_MODE_DMR;
 		if (sim_write((uint16_t)n, &c) < 0) {
@@ -4882,10 +4903,27 @@ static bool run_token(char *t, char *err, size_t len)
 		bcast_rx = true;
 		return true;
 	}
+#if CONFIG_BCAST_FM
+	if (strcmp(t, "rds") == 0) {		// the broadcast station sends RDS: its PI, name and radio text
+		view.bcast = true;
+		view.rds_pi = 0x54A8;
+		strcpy(view.rds_ps, "WJAF FM");
+		strcpy(view.rds_text, "Now playing: All the modes, none of the drama - JAF 101.1");
+		changed();
+		advance(100);
+		return true;
+	}
+#endif
 	if (strcmp(t, "p25") == 0) {		// this radio runs P25
 		p25_radio = true;
 		return true;
 	}
+#if CONFIG_DPMR && CONFIG_NXDN
+	if (strcmp(t, "dpmr") == 0) {		// this radio receives dPMR (and NXDN, whose engine it runs on)
+		dpmr_radio = nxdn_radio = true;
+		return true;
+	}
+#endif
 	if (strcmp(t, "nxdn") == 0) {		// this radio runs NXDN
 		nxdn_radio = true;
 		return true;

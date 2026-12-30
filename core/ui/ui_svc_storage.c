@@ -1325,6 +1325,24 @@ static bool dstar_save(uint16_t number, const channel_t *ch, const dstar_chan_t 
 }
 #endif
 
+#if CONFIG_DPMR
+// A dPMR channel written as a stored one, as D-STAR's: the base record as the safe stand-in (DMR, receive only), then a
+// tag of the kind with no block and transmit not allowed (dPMR receives only). Uses job_ch
+static bool dpmr_save(uint16_t number, const channel_t *ch)
+{
+	codeplug_tag_t t = { .kind = CODEPLUG_KIND_DPMR, .system = CODEPLUG_SYSTEM_NONE, .flags = 0 };
+
+	if (ch != &job_ch)
+		job_ch = *ch;
+	job_ch.kind = CODEPLUG_KIND_DPMR;
+	job_ch.system = CODEPLUG_SYSTEM_NONE;
+	job_ch.mode = RADIO_MODE_DMR;
+	job_ch.rx_only = true;
+	job_ch.tx_hz = job_ch.rx_hz;
+	return codeplug_set_channel(number, &job_ch) && codeplug_tag_write(number, job_ch.name, &t, NULL, 0);
+}
+#endif
+
 // A plain channel in an air mode written as a stored channel of its kind (the VFO, a mode changed for now); false in
 // *ok's place when it isn't one: the caller writes it as a plain channel
 static bool air_save_now(uint16_t number, const channel_t *ch, bool *ok)
@@ -1536,6 +1554,12 @@ static void write_channel_job(void *ctx)
 	storage_lock();
 #if CONFIG_P25 || CONFIG_NXDN || CONFIG_YSF || CONFIG_DSTAR
 	done = job.air_set && air_conv_save(job.channel, from, &job.now, &job.air, &ok);
+#endif
+#if CONFIG_DPMR
+	if (!done && job.now.kind == CODEPLUG_KIND_DPMR) {
+		ok = dpmr_save(job.channel, &job.now);
+		done = true;
+	}
 #endif
 	if (!done && !air_save_now(job.channel, &job.now, &ok))
 		ok = codeplug_set_channel(job.channel, &job.now) &&

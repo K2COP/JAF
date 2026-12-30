@@ -157,6 +157,23 @@ static const flow_t flows[] = {
 #if CONFIG_NXDN
 	// NXDN the same way: the power, the RAN sent and the rate in the chips, the group PTT calls on the talk line
 	{ "NXDN channel shows its mode", "dlmode:nxdn", "", "mode=nxdn screen=home shows=NXDN shows=RAN_1_9600 shows=TG_1 hides=No_tone hides=SQ5", 0, false },
+#if CONFIG_DPMR
+	// dPMR (JAF): a stored dPMR channel is named so in the strip, receive only, its rate in the chips and no RAN;
+	// its call is a plain one (no IDs decoded), and the editor offers it after NXDN with only its rows
+	{ "dPMR channel shows its mode", "dpmr chkind:0,dpmr,DPMR_446_CH1 up down", "",
+	  "screen=home shows=dPMR shows=RX_only shows=4800_bit/s hides=RAN hides=TG_1", 0, false },
+	{ "dPMR call: no talk group", "dpmr chkind:0,dpmr,DPMR_446_CH1 up down", "nxdnrx:0,0,g",
+	  "screen=home shows=dBm hides=TG_0 hides=ID_0", 0, false },
+	{ "dPMR in the editor's Mode after NXDN", "dpmr dlmode:nxdn ok 5 up up up ok down down", "ok",
+	  "focus=Mode shows=dPMR hides=RAN hides=Power hides=TX_tone hides=Rate", 1, false },
+#endif
+#endif
+#if CONFIG_BCAST_FM
+	// RDS on a broadcast station: its name, PI and radio text in the activity area, the text wrapped by words
+	{ "broadcast RDS: name, PI and text", "bcast dlvfo:101100000 wait:500 fmrx rds", "",
+	  "screen=home shows=Broadcast_FM shows=WJAF_FM", 0, false },
+#endif
+#if CONFIG_NXDN
 	{ "NXDN home: scrambled call on a stored channel",
 	  "chkind:3,nxdn,COUNTY_NXDN dlpos:3 dlmode:nxdn", "nxdnrx:1234,7,p",
 	  "screen=home shows=COUNTY_NXDN shows=ENC shows=ID_1234 shows=TG_7 hides=Encrypted:_not_played", 0, false },

@@ -458,13 +458,28 @@ it says NXDN, set the RAN and rate, and save. A channel made NXDN starts with RA
 squelch and the group (when a contact has that group; else group 1).
 
 - Home shows it as in the VFO. The channel's settings show "NXDN" as the mode.
-- **OK** on Mode steps to YSF, FM, DMR and P25 (YSF and P25 on a radio that runs them), then back to NXDN with its
-  settings as they were. Saving the channel as another mode removes its NXDN settings: the radio asks first ("Save as
+- **OK** on Mode steps to dPMR, YSF, FM, DMR and P25 (dPMR, YSF and P25 on a radio that runs them), then back to NXDN
+  with its settings as they were. Saving the channel as another mode removes its NXDN settings: the radio asks first ("Save as
   FM?", "Save as DMR?", or "Unsaved Changes" for P25 or YSF).
 - **RAN** (0-63) and **Rate** (9600 or 4800 bit/s) are in the channel's settings, with the group (**TX contact**) and
   your unit ID (**Own ID**, up to 65519). RAN 0 receives every RAN. The squelch can be changed only from a computer.
 - Scan stops on NXDN channels and holds on a call you would hear there, at a rate the radio can receive. Dual watch
   takes one as A or B.
+
+### dPMR channels
+
+On a radio that receives dPMR, a channel can listen to dPMR voice (dPMR446 and licensed dPMR). The radio only
+receives dPMR: it never transmits on a dPMR channel.
+
+To make one, open the channel's settings, press **OK** on **Mode** until it says **dPMR** (it comes after NXDN), set
+**RX** to the frequency, and save. The settings show only Name, Number, Mode, RX and Scan: there is no TX, power, tone
+or RAN for dPMR.
+
+- Home shows "dPMR" in the status strip, "RX only", and "4800 bit/s". A dPMR call shows the signal meter and plays.
+  dPMR caller IDs aren't shown.
+- PTT shows that the channel is receive only.
+- Scan and dual watch take a dPMR channel like any other.
+- dPMR446 channel 1 is 446.00625 MHz, and each next channel is 6.25 kHz higher.
 
 ### YSF in the VFO
 
@@ -653,6 +668,10 @@ and the tone burst. The Problems list warns about a DMR channel in either band.
 In the air band the squelch works as on any FM channel. A broadcast station plays whatever the squelch level, so a
 fading station isn't cut, and the screen shows it is receiving. The LED stays off: a station isn't a call. The squelch only stops a scan on a station:
 while a scan runs, the broadcast band is quiet between stations.
+
+When a station sends RDS, Home shows its name in large letters and, below it, the station's radio text (the song, the
+show), wrapped over the free lines. Text too long for the screen turns a page every 3 seconds. The PI code (the
+station's RDS number) shows at the right when there is room. Letters outside plain ASCII show as spaces.
 
 In the broadcast band the knob and **Up** / **Down** step 200 kHz, landing on the odd tenths (88.1, 88.3 ... 107.9)
 where stations are in the Americas. For 100 kHz steps set **Settings > Talk & listen > FM broadcast step** to 100 kHz.

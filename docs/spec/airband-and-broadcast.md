@@ -150,7 +150,7 @@ push-pull SCL, no clock stretching).
 | Steps | the VFO's step is always the broadcast step setting (4.4), whatever Settings › Talk › VFO step says: a fixed step for the other bands doesn't apply here |
 | Power | battery save is off while the receiver plays; hotspot mode powers it off |
 | Saving, mode tile | as the air band (3.2): the board lists the range as an RX-only band; the mode tile says "FM only in the broadcast band" |
-| Screen | Home's chips are "Broadcast FM" alone (no tone, width, power or squelch level). The mode word stays "FM". PTT shows "Broadcast: receive only" |
+| Screen | Home's chips are "Broadcast FM" alone (no tone, width, power or squelch level). The mode word stays "FM". PTT shows "Broadcast: receive only". A station that sends RDS shows its name and radio text (4.7) |
 | APRS | a beacon's carrier sense reads the channel receiver on the APRS frequency, as on any channel |
 
 ### 4.4 Broadcast step
@@ -198,6 +198,20 @@ No public register map: the values' roles are inferred.
 The driver has no seek, tune-done flag or stereo reading: none is known. The RSSI's scale against dBuV isn't known, so
 the core's squelch levels (4.3) may not match it.
 
+### 4.7 RDS
+
+After lyra XE1POC's firmware (MIT). A receiver whose driver decodes RDS (the RDA5807M's, 4.2) gives the station's
+PI code, its name (PS, group 0, 8 characters) and its radio text (RT, group 2, up to 64) in `bcast_status_t` (`pi`, `ps`,
+`text`); `pi` is 0 until a group decodes. The radio core copies them into `view.rds_pi`, `view.rds_ps` and
+`view.rds_text` at each status reading (`bcast_status` in `radio_sm.c`), clears them on every tune and when the PI goes
+away, and sends a view change only when one of them changes.
+
+| Item | Behavior |
+|---|---|
+| Characters | printable ASCII (32 to 126) as sent; every other code, the RDS character set's accented letters included, shows as a space |
+| Home | in the activity area, in receive or idle: the name in the medium font with "PI" and the code in the small one at the right, the PI left out where the name doesn't fit beside it; below, the radio text in the small font, wrapped at spaces on the lines left. A text longer than those lines turns a page every 3 s (up to 8 pages). A display too short for a second line shows the name alone |
+| Not written | the RDS character set's letters beyond ASCII, traffic announcements (TA, TP, EON), alternative frequencies (AF), program type names (PTY), clock time (CT) |
+
 ## 5. Build switches
 
 | Switch | Default | Covers |
@@ -213,8 +227,9 @@ The board must also set the capability bits; without them the code does nothing 
 | Test | Covers |
 |---|---|
 | `tests/host/radioListenBandsTest.c` | AM and broadcast channels and VFO, TX refusal, squelch, the steps, a dead receiver |
-| `tests/host/fd6818Test.c` | the AF output word for AM and back to FM |
+| `tests/host/fd6818Test.c` | the AF output word for AM and back to FM; the default set's AM AF gain (0x48) and FM's word back after it |
+| `tests/host/rda5807mTest.c` | RDS: RDS on at power-up, groups into PI, name and radio text, a text A/B change, a new PI clearing the name, a tune clearing it all |
 | `tests/host/ktamfmTest.c` | the KTMicro receiver's set-up, AM mode, AM tune word, FM mode, FM tune word and set-apart channels, level, readings, the FM station test and standby |
 | `boards/*/tests` | each board's air band plan: the LO, the calibrated front-end setting (`trim_am`) and the squelch value |
-| `tests/host/uiFlowTest.c` | the FM broadcast step row on a radio with the receiver; AM in dual watch (a VFO and a channel pane, the signal line) |
+| `tests/host/uiFlowTest.c` | the FM broadcast step row on a radio with the receiver; AM in dual watch (a VFO and a channel pane, the signal line); a station's RDS name on Home |
 | `tests/hil/test_listen_bands.py` | the VFO at 118.0 MHz gives `am=1` (skipped with `am_fault=1`: this unit has no AM receiver); at 100.1 MHz `bcast=1` and `bcast_fault=0`. Nothing keys |

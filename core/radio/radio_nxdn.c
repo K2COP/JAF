@@ -71,8 +71,26 @@ bool radio_nxdn_fits(void)
 	return ((radio_nxdn_fit(false) | radio_nxdn_fit(true)) & (AIR_FIT_RX | AIR_FIT_TX)) != 0;
 }
 
+#if CONFIG_DPMR
+// dPMR receives on the air interface only: a modem that runs NXDN itself has no dPMR mode
+bool radio_dpmr_fits(void)
+{
+	return nxdn_modem() == NULL && board.air != NULL && (air_session_fit(board.air, &dpmr_rx_mode) & AIR_FIT_RX) != 0;
+}
+#endif
+
 bool radio_nxdn_take(channel_t *ch)
 {
+#if CONFIG_DPMR
+	// A dPMR channel runs on the NXDN engine, receive only, whatever its record says
+	if (ch->kind == CODEPLUG_KIND_DPMR && radio_dpmr_fits() && !radio_listen_band(ch->rx_hz)) {
+		ch->mode = RADIO_MODE_NXDN;
+		ch->bw = RADIO_BW_12K5;
+		ch->rx_only = true;
+		ch->tx_hz = ch->rx_hz;
+		return true;
+	}
+#endif
 	if (ch->kind != CODEPLUG_KIND_NXDN || !radio_nxdn_fits() || radio_listen_band(ch->rx_hz))
 		return false;
 	ch->mode = RADIO_MODE_NXDN;
@@ -85,6 +103,10 @@ bool radio_nxdn_receives(const channel_t *ch, uint16_t number)
 	uint32_t slow = radio_nxdn_fit(false) & AIR_FIT_RX, fast = radio_nxdn_fit(true) & AIR_FIT_RX;
 	nxdn_conv_cfg_t cc;
 
+#if CONFIG_DPMR
+	if (ch->kind == CODEPLUG_KIND_DPMR)
+		return radio_dpmr_fits();
+#endif
 	if (slow == fast)
 		return slow != 0;	// the rate doesn't matter: no channel record to read
 	return (number != 0 && nxdn_conv_load(number, ch, &cc) ? cc.conv.rate9600 : set.rate9600) ? fast != 0 : slow != 0;
@@ -100,6 +122,14 @@ static void params(const channel_t *ch, uint16_t number, nxdn_engine_cfg_t *c)
 	c->silence = dmr_ambe_silence;
 #if CONFIG_NXDN_SCRAMBLER
 	c->system = CODEPLUG_SYSTEM_NONE;
+#endif
+#if CONFIG_DPMR
+	if (ch->kind == CODEPLUG_KIND_DPMR) {
+		c->dpmr_rx = true;	// 4800 bit/s, no RAN, every call, nothing sent
+		c->rx_ran = NXDN_RAN_ANY;
+		c->tx_inhibit = true;
+		return;
+	}
 #endif
 	if (number != 0 && nxdn_conv_load(number, ch, &cc)) {
 		// Selective: the channel's group, all and unit calls to us; a channel that calls a unit or all keeps the
@@ -206,6 +236,10 @@ static bool begin_air(const nxdn_engine_cfg_t *cfg)
 {
 	if (board.air == NULL || nxdn_engine_fit(board.air, cfg->rate9600) == 0)
 		return false;
+#if CONFIG_DPMR
+	if (cfg->dpmr_rx && !radio_dpmr_fits())
+		return false;
+#endif
 	radio_air_voice_open();	// before the engine: its first call may come at once
 	if (nxdn_engine_begin(eng, board.air, cfg, &voice_hooks, NULL))
 		return true;
@@ -266,7 +300,7 @@ void radio_nxdn_apply(const channel_t *ch, uint16_t number)
 	if (eng == NULL || nxdn_engine_tx_state(eng) != AIR_TX_IDLE)
 		return;
 	params(ch, number, &cfg);
-	if (cfg.rate9600 != eng->cfg.rate9600) {
+	if (cfg.rate9600 != eng->cfg.rate9600 || cfg.dpmr_rx != eng->cfg.dpmr_rx) {
 		radio_nxdn_begin(ch, number);	// the mode is the session's: a new rate is a new session
 		return;
 	}
@@ -371,7 +405,7 @@ bool radio_nxdn_poll(radio_nxdn_view_t *v)
 
 static bool nxdn_no_tx(void)
 {
-	return eng != NULL && eng->modem == NULL && (eng->av.session.fit & AIR_FIT_TX) == 0;
+	return eng != NULL && eng->modem == NULL && ((eng->av.session.fit & AIR_FIT_TX) == 0 || eng->cfg.dpmr_rx);
 }
 
 static bool nxdn_tx_prepare(void)

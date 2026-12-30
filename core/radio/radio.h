@@ -578,6 +578,10 @@ typedef struct {
 	// bcast_fault: the receiver didn't answer or refused the frequency
 	bool bcast;
 	bool bcast_fault;
+#if CONFIG_BCAST_FM
+	uint16_t rds_pi;
+	char rds_ps[9], rds_text[65];
+#endif
 	uint32_t bcast_khz;		// what the receiver reports it is tuned to, for the debug link (0 = not playing)
 #if CONFIG_DMR
 	radio_dmr_view_t dmr;

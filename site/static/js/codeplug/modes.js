@@ -13,6 +13,7 @@ import { aesKind, aesSystem } from "./mode_aes.js";
 import { nxdnKind, nxdnSystem } from "./mode_nxdn.js";
 import { ysfKind } from "./mode_ysf.js";
 import { dstarKind } from "./mode_dstar.js";
+import { dpmrKind } from "./mode_dpmr.js";
 
 // id, the C token, the short name the radio shows, the feature that runs it, its module
 export const KINDS = [
@@ -22,6 +23,7 @@ export const KINDS = [
 	{ id: 4, token: "NXDN", short: "NXDN", feature: "NXDN", module: nxdnKind },
 	{ id: 5, token: "DMR_AES", short: "AES", feature: "DMR_AES", module: aesKind },
 	{ id: 6, token: "DSTAR", short: "DV", feature: "DSTAR", module: dstarKind },
+	{ id: 10, token: "DPMR", short: "dPMR", feature: "DPMR", module: dpmrKind },
 	{ id: 103, token: "YSF", short: "YSF", feature: "YSF", module: ysfKind },
 ];
 

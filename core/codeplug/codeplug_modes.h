@@ -47,6 +47,15 @@ bool radio_dstar_fits(void);
 #define CODEPLUG_RUNS_DSTAR	0
 #endif
 
+// What receives dPMR: the build (CONFIG_DPMR, which needs NXDN's engine) and a board whose air interface takes the
+// NXDN engine's dPMR mode
+#if CONFIG_DPMR && CONFIG_NXDN
+bool radio_dpmr_fits(void);
+#define CODEPLUG_RUNS_DPMR	radio_dpmr_fits()
+#else
+#define CODEPLUG_RUNS_DPMR	0
+#endif
+
 // Channel kinds: the first byte of a channel tag
 #define CODEPLUG_KINDS(X) \
 	X(1, DMR_TRUNK, "T3", CONFIG_DMR_TRUNK)	/* DMR Tier III trunked (radio/radio_trunk.h) */ \
@@ -55,6 +64,7 @@ bool radio_dstar_fits(void);
 	X(4, NXDN, "NXDN", CODEPLUG_RUNS_NXDN)	/* NXDN conventional: the radio core runs it (core/radio/radio_nxdn.c) */ \
 	X(5, DMR_AES, "AES", CONFIG_DMR_AES) \
 	X(6, DSTAR, "DV", CODEPLUG_RUNS_DSTAR)	/* D-STAR DV (core/radio/radio_dstar.c) */ \
+	X(10, DPMR, "dPMR", CODEPLUG_RUNS_DPMR)	/* dPMR conventional voice, receive only (core/radio/radio_nxdn.c) */ \
 	X(103, YSF, "YSF", CODEPLUG_RUNS_YSF)	/* 0x67: YSF DN (core/radio/radio_ysf.c) */
 
 // System types: the first byte of a system record

@@ -63,6 +63,7 @@ extern radio_view_t ui_svc_view;
 #define UI_FEAT_SPEAKER_SELECT	(1u << 24)	// a speaker besides the radio's own (speaker_out_available): its Sound row
 #define UI_FEAT_YSF		(1u << 25)	// YSF on this board (CONFIG_YSF, radio_ysf_fits): the same
 #define UI_FEAT_DSTAR		(1u << 26)	// D-STAR on this board (CONFIG_DSTAR, radio_dstar_fits): the same
+#define UI_FEAT_DPMR		(1u << 27)	// dPMR receive on this board (CONFIG_DPMR, radio_dpmr_fits): the channel editor's Mode
 uint32_t ui_svc_features(void);
 #if CONFIG_DSTAR
 // D-STAR's text, which the radio view does not carry (radio_dstar.h): the transmission heard, and what PTT sends.

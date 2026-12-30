@@ -41,6 +41,7 @@ typedef struct {
 	uint16_t tx_dst;	// the group or unit we call
 	bool emergency;
 	bool tx_inhibit;
+	bool dpmr_rx;		// dPMR conventional voice, receive only, on a dPMR channel (CONFIG_DPMR)
 	uint8_t tx_cipher;
 	uint8_t tx_key_id;
 #if CONFIG_NXDN_SCRAMBLER
@@ -70,10 +71,17 @@ typedef struct {
 	uint8_t frame[NXDN_FRAME_BYTES];	// the framer's frame buffer ...
 	int8_t soft[NXDN_FRAME_SYMS];		// ... and its soft values, for the Viterbi decoder
 	uint8_t prior[NXDN_FRAME_BYTES];	// the framer's history: the frame before a lock
+#if CONFIG_DPMR
+	uint8_t dpmr_next_fn;	// dPMR: the frame number the next half of a pair carries
+	bool dpmr_live;		// a dPMR call is in hand
+#endif
 } nxdn_engine_t;
 
 // The mode for a rate
 const air_mode_t *nxdn_engine_mode(bool rate9600);
+#if CONFIG_DPMR
+extern const air_mode_t dpmr_rx_mode;	// dPMR receive on the same session and voice path
+#endif
 // What the board's provider gives NXDN at a rate: AIR_FIT_xxx, 0 = this board can't
 uint32_t nxdn_engine_fit(const hal_air_t *air, bool rate9600);
 // Start on the tuned channel (the board in its digital mode, its DMR stack stopped). False: no provider, no fit

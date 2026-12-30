@@ -116,7 +116,7 @@ typedef struct {
 #if CONFIG_AM_RX
 	bool am;		// the AM set-up is on (fd6818_set_am)
 	uint8_t am_noise_off;	// fd6818_am_noise's offset, from the variant's 0x4F
-	uint16_t r13, r4a;	// 0x13 and 0x4A as they were before AM, written back when AM ends
+	uint16_t r13, r48, r4a;	// 0x13, 0x48 and 0x4A as they were before AM, written back when AM ends
 	fd6818_agc_t agc;
 #endif
 } fd6818_t;
@@ -169,6 +169,7 @@ typedef struct {
 // write (checked on the radio). FD6818_AF_AM is the radio's own air band word (hardware-dm32.md 8.7)
 #define FD6818_AF_FM		0x0140u
 #define FD6818_AF_AM		0x6740u
+#define FD6818_AF_GAIN_AM	0x31EDu	// 0x48: the stock firmware's AM AF gain (the default set's AM)
 #define FD6818_AF_TYPE		0x0F00u	// bits 11:8; 0 = no demodulator on the output (muted)
 // The rest of the radio's own AM set-up (hardware-dm32.md 8.7): 0x13 at full gain (the top of the gain loop's table)
 // and 0x4A

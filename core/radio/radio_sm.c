@@ -1102,6 +1102,8 @@ static void bcast_power(radio_sm_t *sm, bool on)
 static void bcast_tune(radio_sm_t *sm)
 {
 	sm->view.bcast = !sm->view.am && !sm->hotspot && radio_bcast_channel(&sm->view.ch);
+	sm->view.rds_pi = 0;
+	sm->view.rds_ps[0] = sm->view.rds_text[0] = 0;
 	if (!sm->view.bcast) {
 		bcast_power(sm, false);
 		sm->view.bcast_fault = false;
@@ -1114,10 +1116,25 @@ static void bcast_tune(radio_sm_t *sm)
 // The squelch and the meter on the broadcast receiver's signal strength; its volume follows the radio's
 static void bcast_status(radio_sm_t *sm, radio_status_t *st)
 {
-	bcast_status_t bs;
+	bcast_status_t bs = { 0 };
 	bool got = sm->bcast_on && board.bcast->status(&bs);
 	uint8_t rssi = got ? bs.rssi : 0;
 	sm->view.bcast_khz = got ? bs.khz : 0;
+	// RDS (Lyra XE1POC's broadcast-rds, MIT): the station's name and its radio text, cleared when its PI goes
+	if (got && !bs.pi && sm->view.rds_pi) {
+		sm->view.rds_pi = 0;
+		sm->view.rds_ps[0] = sm->view.rds_text[0] = 0;
+		changed(sm);
+	}
+	if (got && bs.pi) {
+		const char *ps = bs.ps ? bs.ps : "", *text = bs.text ? bs.text : "";
+		if (bs.pi != sm->view.rds_pi || strcmp(sm->view.rds_ps, ps) || strcmp(sm->view.rds_text, text)) {
+			sm->view.rds_pi = bs.pi;
+			memcpy(sm->view.rds_ps, ps, strlen(ps) + 1);
+			memcpy(sm->view.rds_text, text, strlen(text) + 1);
+			changed(sm);
+		}
+	}
 	st->rssi_dbm = (int16_t)(rssi + RADIO_BCAST_DBUV_DBM);
 	st->noise = radio_bcast_noise(rssi);
 	st->carrier = false;

@@ -6,6 +6,9 @@
 
 #include <stddef.h>
 #include <string.h>
+#if CONFIG_DPMR
+#include "../../hal/hal_radio.h"	// RADIO_BW_12K5 for the dPMR mode
+#endif
 
 _Static_assert(NXDN_EHR_BYTES <= AIR_VOICE_FRAME_MAX, "a voice frame fits air_voice's");
 
@@ -108,6 +111,111 @@ static void on_end(void *ctx)
 
 static const nxdn_call_sink_t sink = { on_start, on_update, on_voice, on_end };
 
+#if CONFIG_DPMR
+// ── dPMR receive (ETSI TS 102 658), after lyra XE1POC's firmware (MIT) ──
+// A dPMR voice superframe is two 80 ms frames behind one FS2 sync: each carries a channel control word (six shortened
+// Hamming(12,8) words, column interleaved and whitened with PN9; 7.1-7.5) and four AMBE+2 frames (11.1), the
+// vocoder's NXDN EHR frames. No call fields are decoded: a dPMR call plays whatever its IDs
+static bool dpmr_voice_cch(const uint8_t *air, uint8_t *fn)
+{
+	static const uint8_t syndrome[12] = { 14, 7, 10, 5, 11, 12, 6, 3, 8, 4, 2, 1 };
+	uint16_t words[6] = { 0 }, pn = 0x1FF;
+	uint8_t data[6], crc = 0;
+
+	for (unsigned i = 0; i < 72; i++) {
+		unsigned bit = ((air[i / 8] >> (7 - i % 8)) ^ pn) & 1u;
+		pn = (uint16_t)((pn >> 1) | (((pn ^ (pn >> 4)) & 1u) << 8));
+		words[i % 6] = (uint16_t)((words[i % 6] << 1) | bit);
+	}
+	for (unsigned i = 0; i < 6; i++) {
+		uint8_t err = 0;
+		for (unsigned j = 0; j < 12; j++)
+			if (words[i] & (0x800u >> j))
+				err ^= syndrome[j];
+		if (err) {
+			unsigned j = 0;
+			while (j < 12 && syndrome[j] != err)
+				j++;
+			if (j == 12)
+				return false;
+			words[i] ^= (uint16_t)(0x800u >> j);
+		}
+		data[i] = (uint8_t)(words[i] >> 4);
+		for (unsigned j = 0; j < 8; j++) {
+			bool feedback = ((crc >> 6) ^ (data[i] >> (7 - j))) & 1u;
+			crc = (uint8_t)(((crc << 1) & 0x7Fu) ^ (feedback ? 0x09u : 0u));
+		}
+	}
+	*fn = (uint8_t)(data[0] >> 6);
+	unsigned mode = ((data[1] & 3u) << 1) | (data[2] >> 7);
+	return crc == 0 && mode <= 1 && (data[2] & 0x60u) == 0;	// voice, or voice with slow data
+}
+
+static uint16_t dpmr_head(const air_frame_t *f, void *ctx)
+{
+	uint8_t fn;
+
+	(void)ctx;
+	return dpmr_voice_cch(f->hard + 3, &fn) && !(fn & 1u) ? 2 * NXDN_FRAME_SYMS : 0;
+}
+
+static void dpmr_lost(void *ctx)
+{
+	nxdn_engine_t *e = ctx;
+
+	if (e->dpmr_live) {
+		e->dpmr_live = false;
+		on_end(e);
+	}
+}
+
+// Each half of a superframe in the 192-symbol buffer: the sync or nothing (3 bytes), the control word (9), four voice
+// frames (36). Frame numbers run 0..3, even first: a half out of turn ends the call
+static void dpmr_frame(const air_frame_t *f, void *ctx)
+{
+	static const nxdn_call_t none;
+	nxdn_engine_t *e = ctx;
+	uint8_t fn;
+
+	if (f->nsyms != NXDN_FRAME_SYMS || !dpmr_voice_cch(f->hard + 3, &fn) ||
+	    (f->offset ? fn != e->dpmr_next_fn : (fn & 1u) != 0)) {
+		dpmr_lost(e);
+		return;
+	}
+	e->dpmr_next_fn = (uint8_t)((fn + 1u) & 3u);
+	if (!e->dpmr_live) {
+		e->dpmr_live = true;
+		notify(e, &none, air_voice_rx_fields(&e->av, &none, true, true, &e->heard, sizeof e->heard));
+	}
+	if (air_voice_rx_voice(&e->av) && e->hooks.rx_voice)
+		for (unsigned i = 0; i < 4; i++)
+			e->hooks.rx_voice(f->hard + 12 + i * NXDN_EHR_BYTES, e->ctx);
+}
+
+const air_mode_t dpmr_rx_mode = {
+	.name = "dPMR",
+	.profile = {
+		.sym_rate = 2400,
+		.levels = 4,
+		.shape = AIR_SHAPE_RRC,		// 14.0: root raised cosine 0.2, the sinc undone at the receiver
+		.shape_param = 20,
+		.shaper = 1,
+		.dev_outer_hz = 1050,
+		.timing = AIR_TIMING_CONTINUOUS,
+		.bw = RADIO_BW_12K5,
+		.sync_any_syms = 2 * NXDN_FRAME_SYMS,	// FS2 opens every superframe
+		.nsyncs = 1,
+		.sync = { { .nsyms = 12, .max_errs = 1, .syms = { 0x5F, 0xF7, 0x7D } } },
+	},
+	.frame_syms = 2 * NXDN_FRAME_SYMS,
+	.head_syms = 48,
+	.lost_frames = 1,
+	.head = dpmr_head,
+	.rx_frame = dpmr_frame,
+	.rx_lost = dpmr_lost,
+};
+#endif
+
 // ── Transmit: the call layer behind air_voice's tx_fill ──
 static uint16_t t_ready(void *t, uint16_t *first) { return nxdn_call_tx_ready(t, first); }
 static const uint8_t *t_syms(void *t) { return nxdn_call_tx_syms(t); }
@@ -140,6 +248,10 @@ bool nxdn_engine_begin(nxdn_engine_t *e, const hal_air_t *air, const nxdn_engine
 	e->hooks = *hooks;
 	e->ctx = ctx;
 	nxdn_call_rx_init(&e->rx, cfg->rx_ran, &sink, e);
+#if CONFIG_DPMR
+	if (cfg->dpmr_rx)
+		return air_voice_open(&e->av, air, &dpmr_rx_mode, e, e->frame, e->soft, NXDN_FRAME_SYMS, &tx_ops);
+#endif
 	if (!air_voice_open(&e->av, air, nxdn_engine_mode(cfg->rate9600), &e->rx.rx, e->frame, e->soft,
 			    NXDN_FRAME_SYMS, &tx_ops))
 		return false;
@@ -219,7 +331,7 @@ bool nxdn_engine_tx_prepare(nxdn_engine_t *e)
 	uint8_t cipher = cfg->tx_cipher;
 	uint8_t id = cfg->tx_key_id;
 
-	if (cfg->tx_inhibit)
+	if (cfg->tx_inhibit || cfg->dpmr_rx)
 		return false;
 	if (e->modem != NULL) {
 		// The modem's voice is its own: no cipher

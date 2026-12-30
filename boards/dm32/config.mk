@@ -66,3 +66,5 @@ CONFIG_DSTAR ?= y
 CONFIG_CODEPLUG_W2WFP ?= y
 # JAF: dual watch drawn as JAF Pro by default (Settings > Display > Dual watch style)
 CONFIG_DUAL_PRO ?= $(CONFIG_DUAL_WATCH)
+# dPMR receive on the soft modem, as NXDN (JAF)
+CONFIG_DPMR ?= $(CONFIG_NXDN)

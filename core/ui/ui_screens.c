@@ -310,7 +310,7 @@ static const char *mode_word(const radio_view_t *v)
 // The same for a dual watch pane, from the channel picked for it (the receiver may be on the other one)
 static const char *dual_mode_word(const ui_dual_pane_t *p)
 {
-	return p->am ? "AM" : ui_mode_name(p->mode);
+	return p->am ? "AM" : p->dpmr ? "dPMR" : ui_mode_name(p->mode);
 }
 #endif
 
@@ -1488,6 +1488,12 @@ static void draw_chips(const radio_view_t *v, const ui_state_t *s)
 		return;
 	}
 #endif
+#if CONFIG_DPMR
+	if (v->ch.kind == CODEPLUG_KIND_DPMR) {	// receive only: no power or RAN, the one rate
+		gfx_text(f, x, y, "4800 bit/s", ui_col.fg);
+		return;
+	}
+#endif
 	if (v->ch.mode == RADIO_MODE_NXDN) {
 		// The same for NXDN: the power, the RAN sent and the rate
 		if (pw_temp)
@@ -2536,7 +2542,9 @@ static bool air_call(const radio_view_t *v, air_call_t *c)
 	}
 #endif
 #if CONFIG_NXDN
-	if (v->ch.mode == RADIO_MODE_NXDN && (v->nxdn.flags & RADIO_NXDN_RX) != 0) {
+	// dPMR decodes no IDs: its call is shown as a plain one
+	if (v->ch.mode == RADIO_MODE_NXDN && (v->nxdn.flags & RADIO_NXDN_RX) != 0 &&
+	    (!CONFIG_DPMR || v->ch.kind != CODEPLUG_KIND_DPMR)) {
 		const radio_nxdn_view_t *n = &v->nxdn;
 		c->played = (n->flags & RADIO_NXDN_PLAYED) != 0;
 		c->enc = (n->flags & RADIO_NXDN_ENC) != 0;
@@ -2660,6 +2668,67 @@ static void draw_activity(const radio_view_t *v, const ui_state_t *s)
 	sbuf_t b;
 	sb_init(&b, buf, sizeof buf);
 
+#if CONFIG_BCAST_FM
+	// RDS (after Lyra XE1POC's broadcast-rds, MIT): the station's name large, its PI small at the right, and its radio
+	// text word-wrapped on the lines left; text longer than those lines turns a page every 3 s
+	if (v->bcast && v->rds_pi && (v->state == RS_RX || v->state == RS_IDLE)) {
+		sb_str(&b, "PI ");
+		sb_hex(&b, v->rds_pi, 4);
+		const char *ps = v->rds_ps[0] ? v->rds_ps : "RDS";
+		int pi_w = (int)strlen(buf) * sm->w;
+		if (gfx_text_width(big, ps) + sm->w + pi_w <= w)	// the PI only where the name fits beside it
+			gfx_text(sm, w - pi_w, y + (big->h - sm->h) / 2, buf, ui_col.dim);
+		else
+			pi_w = -sm->w;
+		gfx_text_fit(big, ps, w - pi_w - sm->w, fit, sizeof fit);
+		gfx_text(big, 0, y, fit, ui_col.fg);
+		unsigned cols = (unsigned)(w / sm->w), rows = (unsigned)((L->activity_h - big->h) / sm->h);
+		if (cols > sizeof fit - 1)
+			cols = sizeof fit - 1;
+		if (!v->rds_text[0] || !cols || !rows)
+			return;
+		const char *t = v->rds_text;
+		unsigned n = 0, page = 0, pages = 1, at[8];	// where each page starts, up to 8
+		at[0] = 0;
+		for (unsigned pos = 0; t[pos];) {	// lay the text out once to count its pages
+			while (t[pos] == ' ')
+				pos++;
+			unsigned len = (unsigned)strlen(t + pos), take = len < cols ? len : cols;
+			if (take < len) {
+				unsigned sp = take;
+				while (sp > 0 && t[pos + sp] != ' ')
+					sp--;
+				if (sp > 0)
+					take = sp;
+			}
+			pos += take;
+			if (++n == rows && t[pos] && pages < 8) {
+				at[pages++] = pos;
+				n = 0;
+			}
+		}
+		page = (unsigned)(s->now_ms / 3000u % pages);
+		int ty = y2;
+		for (unsigned pos = at[page], r = 0; t[pos] && r < rows; r++) {
+			while (t[pos] == ' ')
+				pos++;
+			unsigned len = (unsigned)strlen(t + pos), take = len < cols ? len : cols;
+			if (take < len) {
+				unsigned sp = take;
+				while (sp > 0 && t[pos + sp] != ' ')
+					sp--;
+				if (sp > 0)
+					take = sp;
+			}
+			memcpy(fit, t + pos, take);
+			fit[take] = 0;
+			gfx_text(sm, 0, ty, fit, ui_col.dim);
+			ty += sm->h;
+			pos += take;
+		}
+		return;
+	}
+#endif
 	// The monitor open on a quiet channel shows the meter too: what the receiver hears with nothing to open the squelch
 	bool meter = v->state == RS_RX || (v->state == RS_IDLE && squelch_held_open(v));
 	bool cant_tune = v->rx_off_band && v->ch.rx_hz != 0;	// 0: no channel to tune

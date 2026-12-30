@@ -26,6 +26,14 @@ What JAF adds:
   <img src="docs/jaf/jaf-pro-dual.png" width="200" alt="JAF Pro dual watch: A and B cards and LAST HEARD">
   <img src="docs/jaf/jaf-pro-receiving.png" width="200" alt="JAF Pro caller card while a call comes in">
   <img src="docs/jaf/jaf-pro-last-call.png" width="200" alt="JAF Pro LAST CALL card after a call">
+- **dPMR receive** (dPMR446 and licensed dPMR voice), after lyra XE1POC's work. Make a dPMR channel in the radio: in
+  the channel's settings press OK on Mode until it says dPMR, set RX, save. Receive only; MM COMTECH's CPS has no dPMR
+  type ([nxdn.md 11](docs/spec/nxdn.md#11-dpmr-receive), `CONFIG_DPMR`).
+- **RDS on broadcast FM**: the station's name and its scrolling radio text on Home, after lyra XE1POC's work. Tune the
+  VFO to a station (for example 1 0 1 1 OK for 101.1)
+  ([airband-and-broadcast.md 4.7](docs/spec/airband-and-broadcast.md#47-rds)).
+- **Air band AM** (118 to 137 MHz, type it in the VFO). On RF-A hardware AM now uses the stock firmware's AM audio
+  gain in place of FM's, after lyra XE1POC's fix; RF-B already had its own AM setting.
 - **D-STAR callsign:** Settings > My radio > D-STAR callsign. If it's empty, JAF sends as the radio name when the name
   is a callsign, as MM COMTECH's firmware does.
 

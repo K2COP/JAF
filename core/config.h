@@ -405,6 +405,10 @@
 #ifndef CONFIG_NXDN_SCRAMBLER
 #define CONFIG_NXDN_SCRAMBLER		0
 #endif
+// dPMR conventional voice, receive only, on the NXDN engine (core/nxdn/nxdn_engine.c)
+#ifndef CONFIG_DPMR
+#define CONFIG_DPMR			0
+#endif
 // YSF (C4FM) voice, DN and VW (core/ysf, docs/spec/ysf.md)
 #ifndef CONFIG_YSF
 #define CONFIG_YSF			0

@@ -328,24 +328,28 @@ static void test_am(void)
 	// Outside AM, "off" writes nothing
 	fd6818_set_am(&dev, false);
 	CHECK(chip.n == 0);
-	// On: the AM output, full gain, 0x4A's AM word (hardware-dm32.md 8.7). 0x4A isn't in the default tables: its value
-	// before AM is read from the chip
+	// On: the AM output, the stock AM AF gain, full gain, 0x4A's AM word (hardware-dm32.md 8.7). 0x4A isn't in the
+	// default tables: its value before AM is read from the chip
 	chip.regs[FD6818_REG_AM_4A] = 0x1234;
 	fd6818_set_am(&dev, true);
-	CHECK(chip.n == 4);
+	CHECK(chip.n == 5);
 	CHECK(chip.log[0].reg == FD6818_REG_AF && chip.log[0].val == 0x6740);
-	CHECK(chip.log[1].reg == FD6818_REG_GAIN && chip.log[1].val == 0x03FF);
-	CHECK(chip.log[2].reg == FD6818_REG_AM_4A && chip.log[2].val == 0x5450);
+	CHECK(chip.log[1].reg == FD6818_REG_VOLUME && chip.log[1].val == FD6818_AF_GAIN_AM);
+	CHECK(chip.log[2].reg == FD6818_REG_GAIN && chip.log[2].val == 0x03FF);
+	CHECK(chip.log[3].reg == FD6818_REG_AM_4A && chip.log[3].val == 0x5450);
 	// The AFC on in AM, as before the FM table turned it off (issue #701)
-	CHECK(chip.log[3].reg == FD6818_REG_AFC && chip.log[3].val == 0x4682);
+	CHECK(chip.log[4].reg == FD6818_REG_AFC && chip.log[4].val == 0x4682);
 	CHECK((FD6818_AF_AM & 0x0F00u) == 0x0700u && (FD6818_AF_FM & 0x0F00u) == 0x0100u);
 	CHECK(FD6818_BW_AM == 0x0048u);
+	CHECK(FD6818_AF_GAIN_AM == 0x31EDu);	// the stock AM word; FM's 0xBBBF must not drive AM audio
 	// Again (a new AM channel): the same writes, 0x4A's saved value kept
 	fd6818_set_am(&dev, true);
-	CHECK(chip.n == 8 && chip.log[6].val == 0x5450);
-	// Off: FM's AF word, the FM table's 0x13, 0x4A as it was
+	CHECK(chip.n == 10 && chip.log[8].val == 0x5450);
+	// Off: FM's AF word and AF gain, the FM table's 0x13, 0x4A as it was
 	fd6818_set_am(&dev, false);
-	int i = find_last(FD6818_REG_GAIN);
+	int i = find_last(FD6818_REG_VOLUME);
+	CHECK(i >= 0 && chip.log[i].val == 0xBBBF);
+	i = find_last(FD6818_REG_GAIN);
 	CHECK(i >= 0 && chip.log[i].val == 0x037E);
 	i = find_last(FD6818_REG_AF);
 	CHECK(i >= 0 && chip.log[i].val == 0x0140);

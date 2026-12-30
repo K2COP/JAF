@@ -315,6 +315,9 @@ uint32_t ui_svc_feat_radio(void)
 #endif
 #if CONFIG_NXDN
 	       (radio_nxdn_fits() ? UI_FEAT_NXDN : 0) |
+#if CONFIG_DPMR
+	       (radio_dpmr_fits() ? UI_FEAT_DPMR : 0) |
+#endif
 #endif
 #if CONFIG_YSF
 	       (radio_ysf_fits() ? UI_FEAT_YSF : 0) |

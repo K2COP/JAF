@@ -211,6 +211,9 @@ static uint8_t shown_mode(const channel_t *c)
 	case CODEPLUG_KIND_P25_TRUNK:
 		return RADIO_MODE_P25;
 	case CODEPLUG_KIND_NXDN:
+#if CONFIG_DPMR
+	case CODEPLUG_KIND_DPMR:
+#endif
 		return RADIO_MODE_NXDN;
 	case CODEPLUG_KIND_YSF:
 		return RADIO_MODE_YSF;
@@ -366,6 +369,7 @@ static void pane_fill(uint8_t i)
 		ui_tmp_ch.mode = RADIO_MODE_FM;	// the radio core receives FM (or AM) there, whatever the record says
 	p->mode = shown_mode(&ui_tmp_ch);
 	p->am = p->mode == RADIO_MODE_FM && radio_am_channel(&ui_tmp_ch);	// as the receiver hears it (Home's mode word)
+	p->dpmr = CONFIG_DPMR && ui_tmp_ch.kind == CODEPLUG_KIND_DPMR;
 	p->rx_hz = ui_tmp_ch.rx_hz;
 	p->tx_hz = ui_tmp_ch.tx_hz;
 	p->power = ui_tmp_ch.power != CODEPLUG_POWER_DEFAULT ? ui_tmp_ch.power : ui_view()->power;

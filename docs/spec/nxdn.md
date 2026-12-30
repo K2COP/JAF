@@ -349,3 +349,23 @@ its CRC and frame whitening against the clauses. The NXDN Scrambler uses the pub
 
 Changing an NXDN channel's squelch on the radio, 9600 bit/s full rate, data (UDCH, short data), trunking (RCCH), status and other supplementary messages,
 DES and AES encryption, a transmit filter in a provider.
+
+## 11. dPMR receive
+
+After lyra XE1POC's firmware (MIT). dPMR (ETSI TS 102 658) conventional voice is received on the NXDN engine
+(`dpmr_rx_mode` in `core/nxdn/nxdn_engine.c`, `CONFIG_DPMR`): the same 4FSK at 2400 symbols/s and 1050 Hz outer
+deviation, root raised cosine 0.2, and AMBE+2 voice frames that the vocoder takes as NXDN's EHR frames. Nothing is sent.
+
+| Item | Behavior |
+|---|---|
+| Channel | a stored channel of kind 10 (`CODEPLUG_KIND_DPMR`, [channel-modes.md](channel-modes.md) 4): its base record the safe stand-in (DMR, receive only), its tag with no block and transmit not allowed. `radio_nxdn_take` runs it in NXDN, 12.5 kHz, receive only, TX on RX. The channel editor offers dPMR after NXDN where the board takes it (`UI_FEAT_DPMR`) and shows only Name, Number, Mode, RX, Scan and the save rows |
+| Fit | `radio_dpmr_fits`: the board's air interface takes the profile; never on a modem that runs NXDN itself |
+| Frames | a superframe is two 80 ms frames behind one FS2 sync (24 bits, `5FF77D`, up to one symbol in error), delivered as two 192-symbol halves. Each half: the sync (or the channel code on the second), a channel control word, four AMBE+2 frames |
+| Control word | 72 bits whitened with PN9, six shortened Hamming(12,8) words column interleaved (one bit per word corrected), a 7-bit CRC over the 48 data bits (7.1-7.5). The head hook takes a sync only behind a voice control word with an even frame number |
+| A call | starts at the first good voice half; each half's frame number must follow the last (0..3, even first in a superframe). A half that fails its control word, is not voice (communications mode other than 0 or 1) or is out of turn ends the call. No IDs or color code are decoded: every call plays, and Home shows it as a plain one |
+| Transmit | refused: the engine's `tx_prepare` returns false, the channel is receive only |
+
+Tests: `tests/host/nxdnEngineTest.c` (`testDpmrReceive`) delivers two superframes built on the standard's control word
+vectors (frame 0 voice with one bit in error, frame 1 voice, frame 0 data): both voice halves play in order, eight
+frames, and the data superframe ends the call. `tests/host/uiFlowTest.c` covers Home, a call and the editor's Mode.
+Not yet checked on air.
