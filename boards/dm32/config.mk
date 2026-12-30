@@ -68,3 +68,5 @@ CONFIG_CODEPLUG_W2WFP ?= y
 CONFIG_DUAL_PRO ?= $(CONFIG_DUAL_WATCH)
 # dPMR receive on the soft modem, as NXDN (JAF)
 CONFIG_DPMR ?= $(CONFIG_NXDN)
+# JAF: Digital RX level on FM receive too: the FM audio plays through the HR_C7000 and the line out gain follows it
+CONFIG_FM_RX_LEVEL ?= $(CONFIG_DIGITAL_RX_TRIM)

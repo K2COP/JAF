@@ -83,6 +83,15 @@ typedef struct {
 	// (the green LED's state). Local beeps don't set it. For a board whose own noise reaches the audio only with a
 	// carrier present, such as backlight PWM through the synthesizer
 	void (*rx_open)(bool on);
+	// Optional (CONFIG_FM_RX_LEVEL): FM receive leveling (core/radio/fm_rx_level.h). fm_level_use(true) samples the FM
+	// receive audio the speaker plays, on a speaker route whose gain the board can set, until fm_level_use(false);
+	// false when it can't now (the core tries again later). fm_level_read: up to max samples at 8 kHz since the last
+	// read, as hal_afsk_t's rx_read (the board buffers at least 100 ms; the audio needn't follow the squelch).
+	// fm_level_db: the gain on that FM audio at the speaker, dB over what it would be without (-18..+12; 0 = as
+	// without), applied at once. Radio task. All three or none
+	bool (*fm_level_use)(bool on);
+	uint16_t (*fm_level_read)(int16_t *buf, uint16_t max);
+	void (*fm_level_db)(int8_t db);
 	// Optional: received audio level 0..100 % (radios whose volume knob is read by the MCU, not wired to the amp)
 	void (*volume)(uint8_t percent);
 	// With volume: true when that level also scales the PCM speaker path (beeps, DMR voice). False: beeps on the PCM

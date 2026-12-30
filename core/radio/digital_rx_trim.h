@@ -40,6 +40,8 @@ static inline int8_t digital_eq_db(int db)
 }
 void digital_rx_eq_set(int bass, int treble);
 void digital_rx_trim_set(uint8_t step);
+// The stored step set last (any task)
+uint8_t digital_rx_trim_get(void);
 // Apply to one decoded receive block before any UI sounds are mixed into it.
 void digital_rx_trim_apply(int16_t *speaker);
 // The gain an Auto setting last applied, Q8 (256 = unity); 256 in every other setting. For tests and diagnostics

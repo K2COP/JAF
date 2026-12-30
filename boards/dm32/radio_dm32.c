@@ -167,6 +167,13 @@ static bool rx_audio;		// the squelch is open (the radio's audio hook)
 static uint8_t vol_step = RADIO_VOLUME_DEFAULT;
 static bool vol_muted;
 #endif
+#define FM_LEVEL_BUILT	(CONFIG_FM_RX_LEVEL && CONFIG_APRS_RX && CONFIG_DMR)
+#if FM_LEVEL_BUILT || defined(BOARD_VOLUME_HEADER)
+static int8_t line_db;		// the line out gain without FM leveling: the soft volume's, 0 dB on a radio with a knob
+#endif
+#if FM_LEVEL_BUILT
+static int8_t fm_level;		// FM leveling's gain on the line out in FM receive (fm_level_db), dB
+#endif
 static bool asleep;		// the receiver is powered down between listen windows (rx_sleep)
 static bool aprs_listen;	// APRS takes the HR_C7000's FM audio (aprs_listen_route)
 static bool afsk_tx;		// APRS tones play through the prompt FIFO into the modulator (afsk_tx_route)
@@ -1077,6 +1084,44 @@ static void rx_gate(void)
 	}
 }
 
+#if FM_LEVEL_BUILT || defined(BOARD_VOLUME_HEADER)
+// The line out gain: the soft volume's, plus FM leveling's while it runs (its route plays FM through the HR_C7000 and
+// the line out, aprs_listen_route). DMR voice and beeps play at it too: the core sets FM leveling's to 0 outside FM
+static void line_apply(void)
+{
+	int db = line_db;
+#if FM_LEVEL_BUILT
+	db += fm_level;
+#endif
+	uint8_t code = hrc7000_dac_code(db);
+	if (fd.bus != NULL) {
+		hrc7000_set_dac_gain(&modem, code);
+	} else {
+		modem.dac_gain = code;	// before init(): its codec set-up writes the kept gain
+	}
+}
+#endif
+
+#if FM_LEVEL_BUILT
+// FM leveling (hal_radio_t.fm_level_*): the HR_C7000's copy of the FM receive audio through the ring's own reader. The
+// first reader turns the route to the HR_C7000 (aprs_listen_route), where the line out gain sets the FM level
+static bool fm_level_use(bool on)
+{
+	return hrc_fm_rx_use(HRC_FM_RX_LEVEL, on);
+}
+
+static uint16_t fm_level_read(int16_t *buf, uint16_t max)
+{
+	return hrc_fm_rx_read_by(HRC_FM_RX_LEVEL, buf, max);
+}
+
+static void fm_level_db(int8_t db)
+{
+	fm_level = db;
+	line_apply();
+}
+#endif
+
 #ifdef BOARD_VOLUME_HEADER
 static void vol_apply(void)
 {
@@ -1098,12 +1143,8 @@ static void volume(uint8_t percent)
 	}
 	vol_muted = step == 0;
 	vol_step = (uint8_t)step;
-	uint8_t code = hrc7000_dac_code(hrc7000_volume_db(step, RADIO_VOLUME_DEFAULT, RADIO_VOLUME_MAX, 12));
-	if (fd.bus != NULL) {
-		hrc7000_set_dac_gain(&modem, code);
-	} else {
-		modem.dac_gain = code;	// before init(): its codec set-up writes the kept gain
-	}
+	line_db = (int8_t)hrc7000_volume_db(step, RADIO_VOLUME_DEFAULT, RADIO_VOLUME_MAX, 12);
+	line_apply();
 	vol_apply();
 	audio(rx_audio);	// step 0 and back: the amplifier
 }
@@ -1250,6 +1291,9 @@ const hal_radio_t dm32_radio = {
 	.rx_sleep = rx_sleep,
 #if CONFIG_AM_RX
 	.rx_am = rx_am,
+#endif
+#if FM_LEVEL_BUILT
+	.fm_level_use = fm_level_use, .fm_level_read = fm_level_read, .fm_level_db = fm_level_db,
 #endif
 	.status = status,
 	.audio = audio,

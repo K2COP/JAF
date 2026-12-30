@@ -704,7 +704,7 @@ beeps are mixed in, so beeps keep their level. 0 = as decoded. Tests: `imbeVoice
 
 Settings > Sound > **Digital RX level** sets the loudness of decoded digital voice (DMR, NXDN, YSF through the AMBE
 path; P25 and YSF VW through the full-rate path), applied to each 20 ms block after decoding and before beeps are
-mixed in. Analog FM is not affected.
+mixed in. On a board that gives FM receive leveling (`CONFIG_FM_RX_LEVEL`, 4.2c) it sets FM receive too.
 
 | Value | What it does |
 |---|---|
@@ -718,6 +718,28 @@ In both Auto settings a block under -42 dBFS is a pause and teaches the gain not
 turn and the next voice starts at unity. A louder voice takes the gain down at once; it comes back up over about
 0.3 s. No block's peak is ever clipped by the gain. The code and its tests (`tests/host/digitalRxAgcTest.c`) are from
 lyra XE1POC's DM32-nxdn-p25 fork. The value is stored in `settings_t.digital_rx_trim` (settings-store.md 3).
+
+### 4.2c FM receive level (CONFIG_FM_RX_LEVEL, JAF)
+
+The Digital RX level setting (4.2b) on FM receive, where the board can measure the FM audio its speaker plays and set
+that audio's gain (`hal_radio_t.fm_level_use`, `fm_level_read`, `fm_level_db`). FM audio doesn't pass through the
+processor as decoded samples do, so the core doesn't change samples: it measures 20 ms blocks of the board's copy of
+the audio and sets the speaker gain in whole dB (`core/radio/fm_rx_level.c`, radio task, every status poll).
+
+| Item | Behavior |
+|---|---|
+| When | the setting isn't Off; an FM channel or VFO the receiver plays, not transmitting, not AM or broadcast, not a hotspot. A scan or dual watch counts only while held on a signal or paused: an FM stop between digital ones would change the speaker route at every hop. Leaving it sets 0 dB, then stops the board's path |
+| Fixed levels | their dB, whatever the audio |
+| Measuring | the mean of the samples after a 4th-order Butterworth high-pass at 300 Hz (100 Hz down 38 dB, 250 Hz down 7 dB), in 1/16 dB. Only blocks the speaker plays count (the squelch open or Monitor, no APRS job on another frequency). A block whose peak is under -42 dBFS, or 20 dB under the talker's level, is a pause: a sub-audio tone between words and the hiss under it don't count as a soft talker |
+| The reference | FM's level for a normally modulated station isn't known on every board, so Auto has no fixed target: the first talker plays at 0 dB, and at the end of each over (a second of pause, at least half a second of voice) the reference moves a quarter of the way to that over's level. It is kept from then on, across channels |
+| Auto level | the gain is the reference less the talker's level, -12 to +12 dB, 0 within 2 dB of the reference |
+| Auto up | the same, never under 0 dB |
+| Movement | as 4.2b: a louder block takes the gain down at once, it rises 1/8 of the way per block (a soft talker reaches +12 dB within about a second), a block's peak is never taken past full scale, and the end of an over puts the gain back to 0 dB for the next talker |
+| A path that won't start | tried again a second later (`FM_RX_LEVEL_RETRY_MS`) |
+
+Tests: `tests/host/fmRxLevelTest.c` (fixed levels, soft and loud talkers, the dead band, Auto up, full scale, a closed
+squelch, a CTCSS tone alone and on a toned repeater's over, a short over, the poll's start, stop and retry). Which
+radios have it: [feature-matrix.md](../feature-matrix.md). Not yet checked on the air.
 
 ### 4.2a Speaker outputs (CONFIG_SPEAKER_SELECT)
 

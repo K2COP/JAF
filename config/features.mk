@@ -235,6 +235,9 @@ CONFIG_VOX ?= $(CONFIG_FM)
 # JAF: Settings > Sound > Digital RX level, fixed levels and Auto up / Auto level for decoded digital voice
 # (core/radio/digital_rx_trim.c, after lyra XE1POC's firmware)
 CONFIG_DIGITAL_RX_TRIM ?= $(if $(filter y,$(CONFIG_DMR) $(CONFIG_P25) $(CONFIG_YSF)),y,n)
+# JAF: the Digital RX level setting on FM receive too, on a board that can sample its FM speaker audio and set its gain
+# (hal_radio_t.fm_level_*; core/radio/fm_rx_level.c). A board turns it on
+CONFIG_FM_RX_LEVEL ?= n
 # JAF: the codeplug's channel kinds and system types numbered as the radioworks images do (AES 6,
 # D-STAR 9), so KE0TSE's / MM COMTECH's CPS can program the radio (core/codeplug/codeplug_modes.h). A board turns it on
 CONFIG_CODEPLUG_W2WFP ?= n
@@ -389,7 +392,7 @@ CONFIG_GPS_SKY ?= $(CONFIG_GPS)
 
 FEATURES := USB_SERIAL_REQUEST FM SUBTONE DMR DMR_PRIVACY DMR_AES DMR_GPS DMR_SMS DMR_TMS DMR_ARS DMR_LRRP DMR_EMERGENCY DMR_ROAMING DMR_TRUNK DMR_TRUNK_TX DMR_TRUNK_SUPL DMR_TRUNK_GW VOICE_CAPTURE DMR_IP_GATEWAY ZONE_SHARE DMR_UDP_COMPRESS NET_TCP NET_KISS NET_HTTP NET_WEBCTL NET_RIGCTL NET_APRSIS NET_USRP MDNS TFTP TFTP_IDDB IDDB_COMPACT DMR_CONTROL_STATION SNMP SFR TASK_STACKS \
 	USB HOSTLINK USB_NETWORK NET_PPP HOTSPOT HOTSPOT_SPLIT DEBUGLINK DEBUGLINK_DMRIP DEBUG_MEM CPS_OPENFW CPS_FAST VFO DIAG BENCH_DIAG FONT_XL FONT_AA FONT_BIG LANG_ES LANG_IT LANG_FR LANG_PT LANG_ZH CJK_GLYPHS LANG_DEFAULT_ES LANG_DEFAULT_IT LANG_DEFAULT_FR LANG_DEFAULT_PT LANG_DEFAULT_ZH UI_COLOR UI_SETTINGS SCAN DUAL_WATCH DUAL_PRO BEEP SIG_TONES FM_TX_TONES DTMF \
-	RX_EXT VOX DIGITAL_RX_TRIM CODEPLUG_W2WFP REF_TRIM SPEAKER_SELECT VIBRATE BT BT_AUDIO BT_HOSTLINK FOTA FOTA_UNSIGNED BT01 GPS STUB_ENTRY NAND_STORAGE CRASH_LOG CRASH_SCREEN SUPPORT_INFO FAULT_TRACE AM_RX BCAST_FM APRS APRS_AFSK APRS_RX APRS_IGATE GPS_SKY SATELLITE_TLE KEY_ASSIGN CHANNEL_LIST CHANNEL_EDIT ZONE_EDIT CONTACT_EDIT P25 P25_TRUNK P25_PHASE2 NXDN NXDN_SCRAMBLER DPMR YSF DSTAR AIR_RX_ADAPT
+	RX_EXT VOX DIGITAL_RX_TRIM FM_RX_LEVEL CODEPLUG_W2WFP REF_TRIM SPEAKER_SELECT VIBRATE BT BT_AUDIO BT_HOSTLINK FOTA FOTA_UNSIGNED BT01 GPS STUB_ENTRY NAND_STORAGE CRASH_LOG CRASH_SCREEN SUPPORT_INFO FAULT_TRACE AM_RX BCAST_FM APRS APRS_AFSK APRS_RX APRS_IGATE GPS_SKY SATELLITE_TLE KEY_ASSIGN CHANNEL_LIST CHANNEL_EDIT ZONE_EDIT CONTACT_EDIT P25 P25_TRUNK P25_PHASE2 NXDN NXDN_SCRAMBLER DPMR YSF DSTAR AIR_RX_ADAPT
 
 # The panel's width in pixels: the display class the board's board.toml names (hardware.gallery = "160x128", the width
 # first). Empty when it names none, which counts as a narrow panel
@@ -485,6 +488,7 @@ ifneq ($(call feature_on,HOTSPOT_SPLIT),)
 endif
 $(if $(and $(call feature_on,NXDN_SCRAMBLER),$(if $(call feature_on,NXDN),,x)),$(error CONFIG_NXDN_SCRAMBLER=y needs CONFIG_NXDN=y))
 $(if $(and $(call feature_on,DPMR),$(if $(call feature_on,NXDN),,x)),$(error CONFIG_DPMR=y needs CONFIG_NXDN=y))
+$(if $(and $(call feature_on,FM_RX_LEVEL),$(if $(and $(call feature_on,DIGITAL_RX_TRIM),$(call feature_on,FM)),,x)),$(error CONFIG_FM_RX_LEVEL=y needs CONFIG_DIGITAL_RX_TRIM=y and CONFIG_FM=y))
 $(if $(and $(call feature_on,P25_TRUNK),$(if $(call feature_on,P25),,x)),$(error CONFIG_P25_TRUNK=y needs CONFIG_P25=y))
 $(if $(and $(call feature_on,P25_PHASE2),$(if $(and $(call feature_on,P25_TRUNK),$(call feature_on,DMR)),,x)),$(error CONFIG_P25_PHASE2=y needs CONFIG_P25_TRUNK=y and CONFIG_DMR=y))
 $(if $(and $(call feature_on,P25),$(if $(call feature_on,DMR),,x)),$(error CONFIG_P25=y needs CONFIG_DMR=y (its talk groups are the codeplug's contacts)))

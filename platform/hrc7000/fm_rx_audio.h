@@ -16,7 +16,8 @@
 #define HRC_FM_RX_HOST		(CONFIG_APRS_RX && CONFIG_NET_USRP && CONFIG_DMR)
 
 #if CONFIG_APRS_RX
-typedef enum { HRC_FM_RX_APRS, HRC_FM_RX_STREAM, HRC_FM_RX_READERS } hrc_fm_rx_reader_t;
+// LEVEL: the radio task's FM receive leveling (hal_radio_t.fm_level_*), on a board that gives it
+typedef enum { HRC_FM_RX_APRS, HRC_FM_RX_STREAM, HRC_FM_RX_LEVEL, HRC_FM_RX_READERS } hrc_fm_rx_reader_t;
 
 // Once, from the radio init, after the modem is attached
 void hrc_fm_rx_attach(hrc7000_t *modem);

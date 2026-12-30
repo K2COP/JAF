@@ -12,8 +12,9 @@ Beta builds are on the [Releases](https://github.com/K2COP/JAF/releases) page. T
 What JAF adds:
 
 - **Receive audio leveling.** Settings > Sound > Digital RX level: Auto level, Auto up, and fixed levels, for DMR, P25,
-  NXDN, YSF and D-STAR voice. After lyra XE1POC's work
-  ([build-config.md](docs/build-config.md), `CONFIG_DIGITAL_RX_TRIM`).
+  NXDN, YSF and D-STAR voice, and analog FM too: on a net, soft stations come up and loud ones come down. After lyra
+  XE1POC's work; FM is JAF's ([radio-features.md 4.2c](docs/spec/radio-features.md#42c-fm-receive-level-config_fm_rx_level-jaf),
+  `CONFIG_DIGITAL_RX_TRIM`, `CONFIG_FM_RX_LEVEL`).
 - **D-STAR on by default**, from RadioFoundry's own D-STAR branch.
 - **Codeplugs from MM COMTECH's (KE0TSE's) CPS.** JAF stores channel types as that CPS numbers them (AES 6, D-STAR 9).
   Program the radio with that CPS, D-STAR channels included. Don't write a JAF radio from radiofoundry.org's Codeplug

@@ -72,6 +72,11 @@ void digital_rx_trim_set(uint8_t step)
 	__atomic_store_n(&level, digital_rx_trim_step(step), __ATOMIC_RELAXED);
 }
 
+uint8_t digital_rx_trim_get(void)
+{
+	return __atomic_load_n(&level, __ATOMIC_RELAXED);
+}
+
 uint16_t digital_rx_trim_auto_gain(void)
 {
 	uint8_t step = __atomic_load_n(&level, __ATOMIC_RELAXED);

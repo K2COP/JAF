@@ -291,6 +291,10 @@
 #ifndef CONFIG_DIGITAL_RX_TRIM
 #define CONFIG_DIGITAL_RX_TRIM		0
 #endif
+// JAF: Digital RX level on FM receive (fm_rx_level.h)
+#ifndef CONFIG_FM_RX_LEVEL
+#define CONFIG_FM_RX_LEVEL		0
+#endif
 // JAF: radioworks codeplug numbering (codeplug_modes.h)
 #ifndef CONFIG_CODEPLUG_W2WFP
 #define CONFIG_CODEPLUG_W2WFP		0

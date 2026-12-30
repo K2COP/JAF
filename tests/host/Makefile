@@ -286,6 +286,11 @@ TESTS   += digitalRxAgcTest
 digitalRxAgcTest: digitalRxAgcTest.c $(CORE)/radio/digital_rx_trim.c $(CORE)/radio/digital_rx_trim.h
 	$(CC) $(CFLAGS) -I$(ROOT)/hal -Wshadow -DCONFIG_DIGITAL_RX_TRIM=1 -o $@ digitalRxAgcTest.c $(CORE)/radio/digital_rx_trim.c -lm
 
+# JAF: FM receive leveling (core/radio/fm_rx_level.c)
+TESTS   += fmRxLevelTest
+fmRxLevelTest: fmRxLevelTest.c $(CORE)/radio/fm_rx_level.c $(CORE)/radio/fm_rx_level.h $(CORE)/radio/digital_rx_trim.c
+	$(CC) $(CFLAGS) -I$(ROOT)/hal -Wshadow -DCONFIG_DIGITAL_RX_TRIM=1 -DCONFIG_FM_RX_LEVEL=1 -o $@ fmRxLevelTest.c $(CORE)/radio/fm_rx_level.c $(CORE)/radio/digital_rx_trim.c -lm
+
 # The fixed-point kernels the signal code shares (core/dsp/fxp.h)
 TESTS   += fxpTest
 fxpTest: fxpTest.c $(CORE)/dsp/fxp.h
@@ -363,6 +368,7 @@ aprsTest: aprsTest.c $(APRSLIB) $(CRC16) $(NMEALIB) $(wildcard $(CORE)/aprs/*.h)
 
 run: $(TESTS)
 	./digitalRxAgcTest
+	./fmRxLevelTest
 	./spkAuxTest
 	./spkAuxTestMux
 	./dmrFecTest

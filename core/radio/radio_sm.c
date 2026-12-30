@@ -9,6 +9,7 @@
 #include "radio/voice_gain.h"
 #include "radio/radio_sm.h"
 #include "radio/digital_rx_trim.h"
+#include "radio/fm_rx_level.h"
 #include "radio/tones.h"
 #include "settings/settings.h"
 #include "config.h"
@@ -11593,6 +11594,29 @@ void radio_sm_poll(radio_sm_t *sm, uint32_t now_ms)
 #if CONFIG_APRS
 	if (!radio_host_tx())	// nothing to beacon or hear while a host transmits (radio/host_tx.h)
 		aprs_poll(sm, now_ms);	// before battery saving: beacons are due while the receiver sleeps too
+#endif
+#if CONFIG_FM_RX_LEVEL
+	{
+		// FM receive the speaker plays (not AM or broadcast, not while an APRS job has the receiver elsewhere); only
+		// what plays, the squelch open or Monitor, counts as a talker
+		bool lv = fm_hears(sm) && sm->view.state != RS_TX && !radio_host_tx();
+#if CONFIG_SCAN
+		// A scan or dual watch moving between channels: none of its stops plays long enough to level, and an FM stop
+		// between DMR ones would turn the speaker route at every hop. Held on a signal (or paused), it levels
+		lv = lv && (!scan_on(&sm->scan) || sm->scan.phase == SCAN_PH_HOLD || sm->scan.phase == SCAN_PH_PAUSED);
+#endif
+#if CONFIG_AM_RX
+		lv = lv && !sm->view.am;
+#endif
+#if CONFIG_BCAST_FM
+		lv = lv && !sm->view.bcast;
+#endif
+		bool heard = sm->view.monitor || sm->view.state == RS_RX;
+#if CONFIG_APRS_AFSK
+		heard = heard && sm->aprs_phase == APRS_RF_OFF;
+#endif
+		fm_rx_level_poll(board.radio, lv, heard, now_ms);
+	}
 #endif
 	// The reference trim changed (RREQ_RETUNE): one tune once it has held still, so stepping it drops a reception once,
 	// not at every step. It waits for an APRS job; while transmitting or a hotspot, for the end of it
