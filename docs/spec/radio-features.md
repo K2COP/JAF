@@ -739,7 +739,9 @@ the audio and sets the speaker gain in whole dB (`core/radio/fm_rx_level.c`, rad
 
 Tests: `tests/host/fmRxLevelTest.c` (fixed levels, soft and loud talkers, the dead band, Auto up, full scale, a closed
 squelch, a CTCSS tone alone and on a toned repeater's over, a short over, the poll's start, stop and retry). Which
-radios have it: [feature-matrix.md](../feature-matrix.md). Not yet checked on the air.
+radios have it: [feature-matrix.md](../feature-matrix.md). Checked on the air on one radio (2026-12-30): Auto level
+brought the talkers of an FM net to one level. Whether the FM route it plays through costs some sound quality against
+FM played directly is still being evaluated.
 
 ### 4.2a Speaker outputs (CONFIG_SPEAKER_SELECT)
 

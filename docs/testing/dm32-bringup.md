@@ -170,6 +170,9 @@ keying.
 | A strong local station with each reference clock setting; with and without the headset | reference clock (B2), audio path (B4), antenna (B5) |
 | The VFO on 100.1 MHz, then a local station: `bcast=1`, `bcast_fault=0`, the signal meter moves; the knob steps 200 kHz on the odd tenths | the tuner glue, the squelch threshold |
 
+On the air (JAF, 2026-12-29 and 30, one radio with the newer RF section, `rf B`), by ear: air band AM receive works,
+broadcast FM plays, and RDS shows the station's name and radio text. The debug link readings above weren't taken.
+
 ## 12. GPS
 
 No fix needed: the module talks from about 1 s after power-up, indoors too.

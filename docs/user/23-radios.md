@@ -566,7 +566,8 @@ A 240 x 320 color screen. RadioFoundry uses its full resolution, with smooth (an
 
 Settings > Sound > Digital RX level also sets FM receive on the DM-32UV. While it isn't Off, FM audio plays through the
 radio's DMR chip and its speaker gain, as when APRS listens, so the radio can turn each station up or down. Off plays FM
-the way it always did. Not yet checked on the air.
+the way it always did. Checked on the air on one radio: talkers on a net play at one level. FM through that route may
+sound slightly different from Off; that is still being compared.
 
 ### What the DM-32UV lacks
 
