@@ -4,10 +4,20 @@
 
 **All the modes. None of the drama.**
 
-JAF is a personal firmware project for the Baofeng DM-32UV (RF-B hardware first), based on
-[RadioFoundry](https://github.com/radiofoundry/radiofoundry), MIT licensed. It is not an official RadioFoundry release.
+JAF is a personal firmware project for the Baofeng DM-32UV (RF-B hardware first) and the Baofeng DM-36 (MD36UV and
+the other DM-36 names), based on [RadioFoundry](https://github.com/radiofoundry/radiofoundry), MIT licensed. It is not
+an official RadioFoundry release.
 
-Beta builds are on the [Releases](https://github.com/K2COP/JAF/releases) page. They are not tested on the air yet.
+Beta builds are on the [Releases](https://github.com/K2COP/JAF/releases) page. On the DM-32UV, broadcast FM, RDS, air
+band AM and FM receive leveling have worked on the air; the rest is untested there. The DM-36 build is untested on the
+radio (`make BOARD=dm36`).
+
+**DM-36:** the same features as the DM-32UV build, without GPS (the DM-36 has none). Bluetooth is not in it yet: the
+DM-36's module is powered from PTB16 (`PIN_BT_ENABLE`), but its serial port and command set aren't known yet, so there
+is no board port for it ([bluetooth.md 1](docs/spec/bluetooth.md#1-layers)). The menus show only the keys the DM-36 has
+(no Left, Right, P1 or P2), after MM COMTECH's DM-36 work. The first install goes through the boot ROM stub with backups of
+both flashes ([hardware-dm36.md 3](docs/spec/hardware-dm36.md#3-wired-programming)), and DMR voice needs the codec from a
+program flash read of the radio ([hardware-dm36.md 2.1](docs/spec/hardware-dm36.md#21-codec-windows)).
 
 What JAF adds:
 
