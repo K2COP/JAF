@@ -17,7 +17,7 @@
 
 import { decodeArea, getValue, setValue, deleteValue, dedupe, putArea, KV_ADDR, KV_SIZE, KV_HDR, KEYS } from "./kv.js";
 import { getName, putName } from "./fields.js";
-import { KINDS, kindRow, typeRow, radioRuns } from "./modes.js";
+import { KINDS, kindRow, typeRow, radioRuns, kindFromWire, kindToWire, typeFromWire, typeToWire } from "./modes.js";
 import { u16, u32, put16, put32, sameBytes, sameValue, nameCheck } from "./modebytes.js";
 
 export const MODE_KEY = { system: 0x0100, entry: 0x0200, secret: 0x0300, tag: 0x0400, setting: 0x0A00, traffic: 0x1900 };
@@ -37,13 +37,13 @@ export function decodeTag(v) {
 	if (!v || v.length < TAG_HDR || v[0] === 0 || v[0] === 0xFF) return null;
 	const fb = (v[4] & TAG.fallback) !== 0;
 	if (fb && v.length < TAG_HDR + TAG_FB) return null;
-	return { kind: v[0], system: v[1], check: u16(v, 2), flags: v[4], fbChan: fb ? u16(v, 5) : 0, fbCheck: fb ? u16(v, 7) : 0, params: v.subarray(fb ? TAG_HDR + TAG_FB : TAG_HDR) };
+	return { kind: kindFromWire(v[0]), system: v[1], check: u16(v, 2), flags: v[4], fbChan: fb ? u16(v, 5) : 0, fbCheck: fb ? u16(v, 7) : 0, params: v.subarray(fb ? TAG_HDR + TAG_FB : TAG_HDR) };
 }
 
 export function encodeTag(t) {
 	const at = t.flags & TAG.fallback ? TAG_HDR + TAG_FB : TAG_HDR;
 	const v = new Uint8Array(at + t.params.length);
-	v[0] = t.kind;
+	v[0] = kindToWire(t.kind);
 	v[1] = t.system;
 	put16(v, 2, t.check);
 	v[4] = t.flags;
@@ -61,7 +61,7 @@ export const tagLive = (t, rec) => !!t && !!rec && t.check === nameCheck(rec.nam
 // A system record's header (7.1) and its block; null when the value is no system
 export function decodeSystemRecord(v) {
 	if (!v || v.length < SYS_HDR || v[0] === 0 || v[0] === 0xFF) return null;
-	return { type: v[0], flags: v[1], sharing: v[2], idLen: v[3], ownId: u32(v, 4), fbChan: u16(v, 8), fbCheck: u16(v, 10), name: getName(v, 12, 16), block: v.subarray(SYS_HDR) };
+	return { type: typeFromWire(v[0], v.length - SYS_HDR), flags: v[1], sharing: v[2], idLen: v[3], ownId: u32(v, 4), fbChan: u16(v, 8), fbCheck: u16(v, 10), name: getName(v, 12, 16), block: v.subarray(SYS_HDR) };
 }
 
 // A system entry (7.2): {system, cls, group, flags, body}; null when too short
@@ -160,14 +160,14 @@ export function decodeModes(m, b) {
 	}
 	for (const k of KINDS) {
 		const set = k.module.settings;
-		if (set) m.modeSettings[k.id] = set.decode(getValue(entries, MODE_KEY.setting + k.id));
+		if (set) m.modeSettings[k.id] = set.decode(getValue(entries, MODE_KEY.setting + kindToWire(k.id)));
 	}
 }
 
 // The radio-wide unit IDs an image holds, by kind name: {P25: 1234, NXDN: 0}, 0 = none
 export function unitIds(b) {
 	const area = decodeArea(b), entries = area.state === "valid" ? area.entries : [];
-	return Object.fromEntries(unitKinds().map((k) => [k.token, k.module.settings.decode(getValue(entries, MODE_KEY.setting + k.id)).unitId]));
+	return Object.fromEntries(unitKinds().map((k) => [k.token, k.module.settings.decode(getValue(entries, MODE_KEY.setting + kindToWire(k.id))).unitId]));
 }
 
 const unitKinds = () => KINDS.filter((k) => k.module.settings?.fields.some((f) => f.key === "unitId"));
@@ -192,7 +192,7 @@ export function keepUnitIds(bytes, have, base = null) {
 	let entries = area.entries;
 	for (const k of unitKinds()) {
 		if (own[k.token] === now[k.token] || (was && was[k.token] !== now[k.token])) continue;
-		const key = MODE_KEY.setting + k.id;
+		const key = MODE_KEY.setting + kindToWire(k.id);
 		const v = k.module.settings.encode({ unitId: own[k.token] }, getValue(entries, key));
 		entries = v ? setValue(entries, key, v) : deleteValue(entries, key);
 	}
@@ -280,7 +280,7 @@ function encodeSystem(s, prev) {
 	const old = was && was.type === s.type ? was.block : null;
 	const block = old && sameValue(mod.decode(old), s.fields) ? old : mod.encode(s.fields, old);
 	const v = new Uint8Array(SYS_HDR + block.length);
-	v[0] = s.type;
+	v[0] = typeToWire(s.type);
 	v[1] = ((was ? was.flags : 0) & ~(SYS.tx | SYS.needsKey)) | (systemTx(s) ? SYS.tx : 0) | (s.needsKey ? SYS.needsKey : 0);
 	v[2] = s.sharing & 0xFF;
 	v[3] = mod.idLen;
@@ -434,7 +434,7 @@ export function modeEntries(m, entries, baseNames = () => new Map(), sizing = fa
 	for (const k of KINDS) {
 		const st = k.module.settings, s = m.modeSettings?.[k.id];
 		if (!st || !s) continue;
-		const key = MODE_KEY.setting + k.id, prev = getValue(out, key);
+		const key = MODE_KEY.setting + kindToWire(k.id), prev = getValue(out, key);
 		if (sameValue(st.decode(prev), s)) continue;
 		const v = st.encode(s, prev);
 		if (v) set(key, v);

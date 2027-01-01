@@ -34,6 +34,30 @@ export const SYSTEM_TYPES = [
 	{ id: 5, token: "DMR_AES", short: "AES", feature: "DMR_AES", module: aesSystem },
 ];
 
+// JAF: the numbers a codeplug stores for a kind and a system type. The ids above are the editor's own (RadioFoundry's);
+// a JAF radio (CONFIG_CODEPLUG_W2WFP, core/codeplug/codeplug_modes.h) stores MM COMTECH's CPS numbers: AES 6 and
+// D-STAR 9, with 5 Capacity Plus, which no JAF radio runs (read as KIND_CAPPLUS, unknown, and written back as 5). A
+// system type 5 with a block under 4 octets is an AES system an older editor numbered RadioFoundry's way. JAF's site
+// turns this on (data-codeplug-numbering="w2wfp" on the page's body); off, the stored numbers are the ids
+export const KIND_CAPPLUS = 0xF5;
+const W2 = { capplus: 5, aes: 6, dstar: 9 };
+let wire = globalThis.document?.body?.dataset.codeplugNumbering === "w2wfp";
+export const setWireNumbering = (on) => { wire = !!on; };
+export const wireNumbering = () => wire;
+export function kindFromWire(v) {
+	if (!wire) return v;
+	return v === W2.capplus ? KIND_CAPPLUS : v === W2.aes ? 5 : v === W2.dstar ? 6 : v;
+}
+export function kindToWire(k) {
+	if (!wire) return k;
+	return k === KIND_CAPPLUS ? W2.capplus : k === 5 ? W2.aes : k === 6 ? W2.dstar : k;
+}
+export function typeFromWire(v, blockLen) {
+	if (!wire) return v;
+	return v === W2.capplus ? (blockLen < 4 ? 5 : KIND_CAPPLUS) : v === W2.aes ? 5 : v;
+}
+export const typeToWire = (t) => (!wire ? t : t === 5 ? W2.aes : t === KIND_CAPPLUS ? W2.capplus : t);
+
 export const kindRow = (id) => KINDS.find((k) => k.id === id) ?? null;
 export const typeRow = (id) => SYSTEM_TYPES.find((k) => k.id === id) ?? null;
 // The short name shown for a kind or a type: "?" for an id this editor doesn't know

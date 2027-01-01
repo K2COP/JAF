@@ -163,7 +163,7 @@ const S = initialState();
 
 // minimal non-invasive reporting for helping the RadioFoundry project track programming failures; opt out with
 // ?reporting=0
-const FLASH_LOG = new URLSearchParams(location.search).get("reporting") !== "0";
+const FLASH_LOG = !!API && new URLSearchParams(location.search).get("reporting") !== "0";
 
 // A version link (/flash/?version=<tag, full commit hash or branch name>) builds that version instead of the latest release. The tab keeps
 // it for the session, so a reload or a visit to another page doesn't lose it; ?version= (empty) or the banner drops it.
@@ -222,6 +222,7 @@ function versionBanner() {
 }
 
 async function api(method, path, body) {
+	if (!API) throw new ApiError(t("flash.build.no_image"));
 	const r = await fetch(new URL(path, API), body ? { method, headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) } : { method });
 	const j = await r.json().catch(() => ({}));
 	if (!r.ok) throw new ApiError(typeof j.detail === "string" ? j.detail : `HTTP ${r.status}`);
@@ -235,7 +236,7 @@ async function api(method, path, body) {
 // where it came from). problem (explain.js): what went wrong; for a fault in the page its message goes with the user's
 // note. Not offered in a simulation
 function analysisOffer(cand, boardId, problem = null) {
-	if (!cand || S.sim) return null;
+	if (!cand || S.sim || !API) return null;
 	const internal = problem?.problem === "internal";
 	const dump = cand.reason === "progmem-dump";
 	const status = h("p", { class: "small" });
@@ -1045,7 +1046,7 @@ function startView() {
 	return h("div", { class: "flasher" },
 		...support,
 		panel(t("flash.start.title"),
-			h("div", { class: "choice-grid" }, choice("update", "⟳"), choice("install", "⤓"), choice("backup", "⎘"), choice("restore", "↺"), choice("restart", "⏻"),
+			h("div", { class: "choice-grid" }, bundledSite() ? null : choice("update", "⟳"), choice("install", "⤓"), choice("backup", "⎘"), choice("restore", "↺"), choice("restart", "⏻"),
 				choice("help", "?"))),
 		h("details", { class: "small" }, h("summary", {}, t("flash.start.privacy_title")), h("p", {}, t("flash.start.privacy"))),
 		h("p", { class: "small muted" }, S.sim ? h("a", { href: "#", onclick: (e) => { e.preventDefault(); location.hash = ""; location.reload(); } }, t("flash.sim.leave"))
@@ -1188,7 +1189,7 @@ const textLink = (text, onclick) => h("a", { href: "#", role: "button", onclick:
 // or when the service doesn't answer in time: the update then goes by off= alone
 async function buildRecord(p, r) {
 	const v = p.version || {};
-	if (S.sim || !v.preset || v.off === undefined || !p.git) return null;
+	if (S.sim || !API || !v.preset || v.off === undefined || !p.git) return null;
 	const q = new URLSearchParams({ board: r.id, git: p.git, off: v.off,
 		options: Object.entries(S.buildOptions || {}).map(([k, x]) => `${k}=${x}`).sort().join(",") });
 	try {
@@ -1525,6 +1526,7 @@ function useVariantBoard(code) {
 // install: the build (variant, a la carte)
 
 function buildView() {
+	if (bundledSite()) return bundledView();
 	const sel = S.selection;
 	const wrap = h("div", { class: "flasher" });
 	const vtitle = (v) => (t(`variant.${v.id}.title`) !== `variant.${v.id}.title` ? t(`variant.${v.id}.title`) : v.title);
@@ -1722,6 +1724,64 @@ function buildView() {
 		draw();
 		focusInfo(name);
 	};
+	return wrap;
+}
+
+// A site that carries its own firmware (site.json bundled: JAF's site, site/jaf) and has no build service: the build step
+// offers the radio's one image, and the user's own file under it. bundled[radio id]: {name, version, image, manifest,
+// notes}, the paths from the site's root
+const bundledSite = () => !!S.data?.site?.bundled;
+const bundledFor = (r) => S.data.site.bundled?.[r?.id] || null;
+
+async function loadBundled(rel) {
+	const get = async (path) => {
+		const r = await fetch(`${ROOT}${path}`);
+		if (!r.ok) throw new Error(t("flash.bundled.fetch_failed", { file: path.split("/").pop(), status: r.status }));
+		return r;
+	};
+	const [m, img] = await Promise.all([get(rel.manifest).then((r) => r.json()), get(rel.image).then((r) => r.arrayBuffer()).then((x) => new Uint8Array(x))]);
+	const board = await verify(m, img, fb(), S.board.id);
+	S.firmware = { manifest: m, image: img, source: rel.name, origin: "release", variant: m.variant || "full", board, second: null };
+}
+
+function bundledView() {
+	const wrap = h("div", { class: "flasher" });
+	const forward = S.forward;
+	const rel = bundledFor(S.radio);
+	const draw = () => {
+		const go = async () => {
+			if (!S.firmware && rel) {
+				S.bundled = { busy: true };
+				draw();
+				try {
+					await loadBundled(rel);
+					S.bundled = null;
+				} catch (e) {
+					S.bundled = { error: errorText(e) };
+				}
+			}
+			if (S.firmware) next();
+			else draw();
+		};
+		const busy = !!S.bundled?.busy;
+		forward(button(busy ? [spinner(), t("flash.bundled.loading")] : t(`flash.nav.to_${stepsFor()[S.step + 1]}`), go,
+			{ primary: true, disabled: busy || (!rel && !S.firmware) }));
+		const own = S.firmware?.origin === "own";
+		wrap.replaceChildren(panel(t("flash.bundled.title"),
+			S.radio.status !== "supported" ? notice(t("flash.bundled.beta", { name: S.radio.name }), "warn") : null,
+			rel ? h("div", { class: "bundled-card" + (own ? " is-muted" : "") },
+				h("span", { class: "bundled-name" }, rel.name),
+				h("span", { class: "bundled-for" }, t("flash.bundled.for", { radio: S.radio.name })),
+				rel.notes ? h("a", { class: "small", href: rel.notes, target: "_blank", rel: "noopener" }, t("flash.bundled.notes")) : null)
+				: notice(t("flash.bundled.none", { radio: S.radio.name }), "bad"),
+			S.bundled?.error ? notice(S.bundled.error, "bad") : null,
+			S.firmware ? imageReady() : h("p", { class: "small muted" }, t("flash.bundled.lead")),
+			h("details", { class: "small", open: own }, h("summary", {}, t("flash.bundled.own_title")),
+				h("p", {}, t("flash.bundled.own_text")),
+				filePicker(t("flash.build.own_image"), ".bin", (f) => loadOwnImage(f, draw)),
+				own ? button(t("flash.bundled.use_release"), () => { S.firmware = null; draw(); }, { quiet: true }) : null)));
+	};
+	draw();
 	return wrap;
 }
 
@@ -3941,7 +4001,7 @@ function kitView(api) {
 
 async function main() {
 	showBetaNotice();	// before the data loads: the first thing a visitor reads, once per session
-	initReporting({ tool: "flasher", context: reportContext, attachments: reportAttachments, backend: { api: API, meta: reportMeta, practice: () => !!S.sim || SIM_HASH.test(location.hash) } });
+	initReporting({ tool: "flasher", context: reportContext, attachments: reportAttachments, backend: API && { api: API, meta: reportMeta, practice: () => !!S.sim || SIM_HASH.test(location.hash) } });
 	if (!FLASH_LOG) document.getElementById("flash-log-off")?.replaceWith(t("flash.log.is_off"));
 	// the privacy contact is put together here, so address scrapers don't find it in the page or the repository
 	const mail = ["tseuqer-ycavirp-rdo", "moc.relwofrecneps"].map((x) => [...x].reverse().join("")).join("@");

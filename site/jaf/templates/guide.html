@@ -1,0 +1,83 @@
+<section class="wrap section page-head jaf-guide-head">
+	<h1>Install guide</h1>
+	<p class="lead">How to put JAF on a Baofeng DM-32UV or DM-36 with this site's installer, then load your channels. The button names below are the ones the pages show.</p>
+</section>
+
+<section class="wrap jaf-guide">
+	<nav class="jaf-guide-toc" aria-label="On this page">
+		<a href="#need">What you need</a>
+		<a href="#install">Install JAF</a>
+		<a href="#channels">Load your channels</a>
+		<a href="#update">Install a newer JAF</a>
+		<a href="#stock">Go back to the stock firmware</a>
+		<a href="#trouble">If something goes wrong</a>
+	</nav>
+
+	<div class="jaf-guide-body">
+		<h2 id="need">What you need</h2>
+		<ul>
+			<li>The radio, with a charged battery.</li>
+			<li>Its USB programming cable, the one that plugs into the speaker-microphone jack.</li>
+			<li>A computer with Chrome or Edge. The installer talks to the cable from the browser; nothing to install.</li>
+			<li>Time for the first backup: reading the radio over the cable takes 1 to 2 minutes.</li>
+		</ul>
+		<div class="notice info">
+			<p><strong>The voice codec.</strong> DMR voice needs the radio's AMBE codec, which JAF can't ship. The installer takes it from the radio itself, during the backup it makes before the first install. On the DM-32UV it can also take it from Baofeng's firmware file DM32.01.01.049.bin (<em>Use a Stock File Instead</em>); that file is only the codec's source, never install it on an RF-B radio. On the DM-36 the codec comes from the radio's own program memory (stock versions NRFB.01.015, 01.020 and 01.026 are known), so let the installer read the radio the first time.</p>
+		</div>
+
+		<h2 id="install">Install JAF</h2>
+		<ol class="jaf-guide-steps">
+			<li>
+				<h3>Open the installer</h3>
+				<p>Open <a href="{{home}}flash/index.html">Install</a>. Read the beta notice and choose <b>I Understand, Continue</b>. Under <b>Choose a Task</b>, choose <b>Install</b>, then your radio under <b>Select Your Radio</b>.</p>
+			</li>
+			<li>
+				<h3>Check the release</h3>
+				<p><b>JAF for your radio</b> shows the release this site carries and the radio it is for. Choose <b>Next</b>: it downloads from this site and is checked before anything is written. To install a <code>.bin</code> from GitHub or one you built, open <b>Install a file of your own</b> first.</p>
+			</li>
+			<li>
+				<h3>Connect the cable</h3>
+				<p>Plug the cable into the radio's speaker-microphone jack and into the computer, choose <b>Choose Cable</b>, and pick the cable in the browser's list. If it isn't listed, choose <b>Show All Serial Ports</b>.</p>
+			</li>
+			<li>
+				<h3>Put the radio in update mode</h3>
+				<p>On the stock firmware the page asks you to turn the radio off; do so and choose <b>Radio Is Off</b>, then turn the radio on again as the page says. In update mode the screen stays dark and the LED on top blinks yellow slowly. A radio that already runs JAF is found without any of this.</p>
+			</li>
+			<li>
+				<h3>Back up</h3>
+				<p>Choose <b>Back Up and Verify</b>. The first time, the page reads the radio's program memory: it holds the original firmware and the voice codec, and it is the only copy of that firmware, since Baofeng doesn't offer it for download. The backup downloads to your computer. Keep it somewhere safe, such as cloud storage or a USB drive. Then choose <b>Next</b>.</p>
+			</li>
+			<li>
+				<h3>Install</h3>
+				<p>The page shows the firmware it will write and where the codec comes from. Choose <b>Install</b>. Leave the radio on, keep the cable plugged in, and keep the page open and in front until it is done; the LED blinks fast while it writes. If it is interrupted, run it again.</p>
+			</li>
+			<li>
+				<h3>Verify</h3>
+				<p>The radio restarts into JAF and the page checks that it is running. If it asks, turn the radio off and on again, wait for the Home screen and choose <b>Check Again</b>.</p>
+			</li>
+		</ol>
+
+		<h2 id="channels">Load your channels</h2>
+		<p>Channels from the stock firmware don't carry over by themselves. Program the radio after installing, with either tool:</p>
+		<ul>
+			<li><b>The <a href="{{home}}codeplug/index.html">Codeplug Editor</a> on this site.</b> Connect the cable and choose <b>Read from Radio</b> to start from what is in the radio, or <b>Open File</b> for a JAF codeplug file, a radio backup, a qdmr YAML file or a CSV table. Edit, then choose <b>Write to Radio</b>, and <b>Save</b> a copy to your computer.</li>
+			<li><b>MM COMTECH's CPS.</b> JAF stores channel types the way it numbers them, D-STAR channels included, so a codeplug made there reads right on a JAF radio.</li>
+		</ul>
+		<div class="notice bad"><p>Don't write a JAF radio from radiofoundry.org's Codeplug Editor. It numbers the AES and D-STAR channel types differently, so those channels would come out as the wrong mode. The editor on this site uses JAF's numbering.</p></div>
+
+		<h2 id="update">Install a newer JAF</h2>
+		<p>Run <b>Install</b> again. The page finds JAF on the radio without update mode, and the backup step only checks the codec, which takes a few seconds; a full backup is optional. Your channels and settings stay.</p>
+
+		<h2 id="stock">Go back to the stock firmware</h2>
+		<p>In <a href="{{home}}flash/index.html">Install</a>, choose <b>Restore</b> and pick the backup file the first install saved.</p>
+
+		<h2 id="trouble">If something goes wrong</h2>
+		<ul>
+			<li><b>Radio Stuck in Update Mode</b> restarts a radio left in update mode.</li>
+			<li><b>Troubleshooting</b> recovers a radio after a failed or incomplete install.</li>
+			<li><b>Report a Problem</b> saves the installer's log. This site sends nothing anywhere, so attach the file to an <a href="{{ repo }}/issues">issue on GitHub</a> with what you did and what the radio showed.</li>
+			<li>To try the steps first, the installer's start page has <b>Practice with a simulated radio</b>.</li>
+		</ul>
+		<p class="small muted">From a command line instead: each release's zip on <a href="{{ repo }}/releases">GitHub</a> has a <code>README.txt</code> with the <code>rfoundry flash</code> steps for that radio.</p>
+	</div>
+</section>

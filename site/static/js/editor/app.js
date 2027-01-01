@@ -1410,7 +1410,7 @@ function reportFiles() {
 
 async function start() {
 	initReporting({ tool: "editor", context: reportContext, attachments: reportFiles,
-		backend: { api: API, meta: reportMeta, lead: "report.text_backend_editor", practice: () => S.sim } });
+		backend: API && { api: API, meta: reportMeta, lead: "report.text_backend_editor", practice: () => S.sim } });
 	root.replaceChildren(h("div", { class: "ed-head" }, toolbar, status), messages, tabs, view);
 	S.radios = await loadRadios(ROOT) || [];
 	const draft = await loadDraft();

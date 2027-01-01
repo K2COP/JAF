@@ -44,6 +44,13 @@ const SINCE = [
 	[1797818391, "FOTA,FOTA_UNSIGNED"],
 	[1797986058, "LANG_PT"],
 	[1798086178, "DSTAR"],
+	// JAF's switches, at the commit that added each to JAF
+	[1798566036, "DIGITAL_RX_TRIM"],
+	[1798572929, "CODEPLUG_W2WFP"],
+	[1798575966, "DUAL_PRO"],
+	[1798591956, "DPMR"],
+	[1798611252, "FM_RX_LEVEL"],
+	[1798770184, "HISS_MUTE"],
 ];
 
 // Whether the table (or START_SINCE) says when a switch came

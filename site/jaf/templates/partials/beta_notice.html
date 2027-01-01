@@ -1,0 +1,31 @@
+<dialog id="beta-notice" class="confirm beta-notice" aria-labelledby="beta-notice-title">
+	<h2 id="beta-notice-title" tabindex="-1" autofocus>{{t flash.beta.title}}</h2>
+	<p>{{t jaf.beta.lead}}</p>
+	<h3>{{t flash.beta.risks_title}}</h3>
+	<ul>
+		<li>{{t flash.beta.risk_stop}}</li>
+		<li>{{t flash.beta.risk_codeplug}}</li>
+		<li>{{t jaf.beta.risk_features}}</li>
+	</ul>
+	<div class="notice ok"><p><strong>{{t flash.beta.safe_title}}</strong> {{t flash.beta.safe_text}}</p></div>
+	<h3>{{t flash.beta.help_title}}</h3>
+	<p>{{t jaf.beta.help_text}}</p>
+	<p class="beta-links"><a href="{{ repo }}/issues" target="_blank" rel="noopener">{{t jaf.beta.issues}}</a> · <a href="{{ home }}docs/user/20-troubleshooting.html" target="_blank" rel="noopener">{{t jaf.footer.troubleshooting}}</a></p>
+	<h3>{{t flash.beta.faq_title}}</h3>
+	<details>
+		<summary>{{t jaf.beta.tested_q}}</summary>
+		<p>{{t jaf.beta.tested_a}}</p>
+	</details>
+	<details>
+		<summary>{{t flash.beta.faq_damage_q}}</summary>
+		<p>{{t flash.beta.faq_damage_a}}</p>
+		<p><a href="{{ home }}docs/user/02-installing.html#if-something-goes-wrong" target="_blank" rel="noopener">{{t flash.beta.faq_damage_link}}</a></p>
+	</details>
+	<details>
+		<summary>{{t flash.beta.faq_codeplug_q}}</summary>
+		<p>{{t jaf.beta.codeplug_a}}</p>
+	</details>
+	<form method="dialog" class="confirm-actions">
+		<button class="btn btn-primary" value="ok">{{t flash.beta.ok}}</button>
+	</form>
+</dialog>

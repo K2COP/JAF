@@ -1,0 +1,81 @@
+<section class="jaf-hero">
+	<div class="wrap jaf-hero-grid">
+		<div class="jaf-hero-text">
+			<p class="jaf-hero-for">{{t jaf.home.for}}</p>
+			<h1>{{t jaf.home.headline}}</h1>
+			<p class="jaf-lead">{{t jaf.home.lead}}</p>
+			<div class="actions">
+				<a class="btn btn-primary jaf-btn-rx" href="{{home}}flash/index.html">{{t jaf.home.cta_install}}</a>
+				<a class="btn jaf-btn-ghost" href="{{home}}codeplug/index.html">{{t jaf.home.cta_codeplug}}</a>
+			</div>
+			<p class="jaf-hero-meta">{{ version_line }} <a href="{{ repo }}/releases/tag/{{ version }}">{{t jaf.home.whats_new}}</a></p>
+		</div>
+		<figure class="jaf-hero-radio">
+			<img src="{{root}}{{ hero_radio }}" alt="{{t jaf.home.hero_alt}}" width="290">
+		</figure>
+	</div>
+	<div class="wrap">
+		<ul class="jaf-modes" aria-label="{{t jaf.home.modes_label}}">
+			<li>DMR</li><li>P25</li><li>NXDN</li><li>Fusion</li><li>D-STAR</li><li>FM</li><li class="jaf-mode-rx">{{t jaf.home.mode_dpmr}}</li><li class="jaf-mode-rx">{{t jaf.home.mode_air}}</li><li class="jaf-mode-rx">{{t jaf.home.mode_bcast}}</li>
+		</ul>
+	</div>
+</section>
+
+<section class="wrap jaf-section">
+	<h2>{{t jaf.home.steps_title}}</h2>
+	<p class="jaf-section-lead">{{t jaf.home.steps_lead}}</p>
+	<ol class="jaf-steps">
+		<li>
+			<h3>{{t jaf.home.step1_title}}</h3>
+			<p>{{t jaf.home.step1_text}}</p>
+		</li>
+		<li>
+			<h3>{{t jaf.home.step2_title}}</h3>
+			<p>{{t jaf.home.step2_text}}</p>
+		</li>
+		<li>
+			<h3>{{t jaf.home.step3_title}}</h3>
+			<p>{{t jaf.home.step3_text}}</p>
+		</li>
+	</ol>
+	<div class="actions">
+		<a class="btn btn-primary jaf-btn-rx" href="{{home}}flash/index.html">{{t jaf.home.cta_install}}</a>
+		<a class="btn" href="{{home}}guide/index.html">{{t jaf.home.cta_guide}}</a>
+	</div>
+</section>
+
+<section class="jaf-band">
+	<div class="wrap jaf-features">
+		<figure class="jaf-features-shot">
+			<img src="{{root}}static/jaf/img/jaf-pro-dual.png" alt="{{t jaf.home.dual_alt}}" width="220" height="310" loading="lazy">
+			<figcaption>{{t jaf.home.dual_caption}}</figcaption>
+		</figure>
+		<div>
+			<h2>{{t jaf.home.features_title}}</h2>
+			<dl class="jaf-feature-list">
+				<div><dt>{{t jaf.home.f_level}}</dt><dd>{{t jaf.home.f_level_text}}</dd></div>
+				<div><dt>{{t jaf.home.f_modes}}</dt><dd>{{t jaf.home.f_modes_text}}</dd></div>
+				<div><dt>{{t jaf.home.f_pro}}</dt><dd>{{t jaf.home.f_pro_text}}</dd></div>
+				<div><dt>{{t jaf.home.f_cps}}</dt><dd>{{t jaf.home.f_cps_text}}</dd></div>
+				<div><dt>{{t jaf.home.f_listen}}</dt><dd>{{t jaf.home.f_listen_text}}</dd></div>
+				<div><dt>{{t jaf.home.f_small}}</dt><dd>{{t jaf.home.f_small_text}}</dd></div>
+			</dl>
+			<p><a href="{{home}}features/index.html">{{t jaf.home.features_all}}</a></p>
+		</div>
+	</div>
+</section>
+
+<section class="wrap jaf-section">
+	<h2>{{t jaf.home.radios_title}}</h2>
+	<div class="jaf-radios">{{{ radio_cards }}}</div>
+</section>
+
+<section class="wrap jaf-section jaf-credits">
+	<h2>{{t jaf.home.credits_title}}</h2>
+	<p class="jaf-section-lead">{{t jaf.home.credits_lead}}</p>
+	<ul class="jaf-credit-list">
+		<li><a href="https://github.com/radiofoundry/radiofoundry">RadioFoundry</a><span>{{t jaf.home.credit_rf}}</span></li>
+		<li><a href="https://github.com/KE0TSE">MM COMTECH (KE0TSE)</a><span>{{t jaf.home.credit_mm}}</span></li>
+		<li><span class="jaf-credit-name">lyra XE1POC</span><span>{{t jaf.home.credit_lyra}}</span></li>
+	</ul>
+</section>

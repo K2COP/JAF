@@ -1,0 +1,213 @@
+/* SPDX-License-Identifier: MIT */
+/* Copyright (c) 2026 K2COP (JAF) */
+/*
+ * JAF's look over RadioFoundry's stylesheet (site/static/css): the colors of JAF Pro, the radio's dual watch screen
+ * (core/ui/dual_pro.inc: PRO_BG, PRO_PANEL, PRO_LINE, PRO_SOFT, PRO_RX tan, PRO_TX red, PRO_BLUE), Saira Condensed for
+ * headings (the lettering of a radio's faceplate) and Atkinson Hyperlegible for reading (install steps are read closely).
+ * Dark is the default, like the radio; the header's toggle gives the light theme. Fonts: SIL OFL 1.1 (fonts/OFL-*.txt).
+ */
+@font-face { font-family: "Saira Condensed"; src: url("fonts/SairaCondensed-SemiBold.ttf") format("truetype"); font-weight: 600; font-display: swap; }
+@font-face { font-family: "Saira Condensed"; src: url("fonts/SairaCondensed-Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("fonts/AtkinsonHyperlegible-Regular.ttf") format("truetype"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("fonts/AtkinsonHyperlegible-Bold.ttf") format("truetype"); font-weight: 700; font-display: swap; }
+@font-face { font-family: "Atkinson Hyperlegible"; src: url("fonts/AtkinsonHyperlegible-Italic.ttf") format("truetype"); font-weight: 400; font-style: italic; font-display: swap; }
+
+:root {
+	--jaf-night: #020916;	/* PRO_BG */
+	--jaf-panel: #07172d;	/* PRO_PANEL */
+	--jaf-line: #385375;	/* PRO_LINE */
+	--jaf-soft: #a4bad0;	/* PRO_SOFT */
+	--jaf-tan: #c9bf9f;	/* PRO_RX: receiving */
+	--jaf-tan-ink: #3a3a39;	/* PRO_RX_INK */
+	--jaf-red: #ff6a6f;	/* PRO_TX: transmitting */
+	--jaf-blue: #109bff;	/* PRO_BLUE */
+	--jaf-white: #f4f7fb;
+	--font-display: "Saira Condensed", "Arial Narrow", system-ui, sans-serif;
+	--font-sans: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+	--font-size: 17px;
+	--line: 1.55;
+	--h1: clamp(2.1rem, 4.4vw, 3.1rem);
+	--h2: clamp(1.55rem, 2.6vw, 2rem);
+	--h3: 1.2rem;
+	--radius: 6px;
+	--radius-sm: 4px;
+	--wrap: 1140px;
+}
+
+:root[data-theme="dark"], :root:not([data-theme]) {
+	color-scheme: dark;
+	--bg: var(--jaf-night);
+	--surface: var(--jaf-panel);
+	--surface-2: #0d2442;
+	--text: var(--jaf-white);
+	--muted: var(--jaf-soft);
+	--faint: #4d6483;
+	--border: #1b3456;
+	--accent: var(--jaf-tan);
+	--accent-text: #1c1c1b;
+	--accent-soft: #2b2a23;
+	--link: #5cbcff;
+	--focus: var(--jaf-blue);
+	--code-bg: #0d2442;
+	--ok: #7fd79a;
+	--ok-soft: #10301f;
+	--warn: var(--jaf-tan);
+	--warn-soft: #2a281f;
+	--bad: var(--jaf-red);
+	--bad-soft: #3a1418;
+	--info-soft: #0c2744;
+	--shadow: none;
+}
+
+:root[data-theme="light"] {
+	color-scheme: light;
+	--bg: #eef2f7;
+	--surface: #ffffff;
+	--surface-2: #e3e9f1;
+	--text: var(--jaf-panel);
+	--muted: #46586f;
+	--faint: #8a99ad;
+	--border: #cbd5e2;
+	--accent: var(--jaf-panel);
+	--accent-text: var(--jaf-white);
+	--accent-soft: #dfe8f3;
+	--link: #0a63b3;
+	--focus: #0a63b3;
+	--code-bg: #e3e9f1;
+	--bad: #b3262c;
+	--bad-soft: #fbe4e5;
+	--shadow: 0 1px 2px rgb(7 23 45 / 8%);
+}
+
+body.jaf { font-family: var(--font-sans); }
+.jaf h1, .jaf h2, .jaf h3 { font-family: var(--font-display); font-weight: 700; letter-spacing: 0.005em; line-height: 1.08; }
+.jaf h3 { font-weight: 600; letter-spacing: 0.01em; }
+.jaf .lead { max-width: 40rem; }
+
+/* The header is the radio's status strip in both themes: navy, with the wordmark */
+.jaf .site-header { background: var(--jaf-night); border-bottom: 1px solid #1b3456; }
+.jaf .site-nav a, .jaf .header-github, .jaf .theme-toggle, .jaf .nav-toggle { color: var(--jaf-white); }
+.jaf .site-nav a { font-family: var(--font-display); font-weight: 600; font-size: 1.08rem; letter-spacing: 0.02em; padding: 0.3rem 0.7rem; border-radius: var(--radius-sm); }
+.jaf .site-nav a:hover { background: #0d2442; }
+.jaf .site-nav a[aria-current] { background: var(--jaf-tan); color: var(--jaf-tan-ink); }
+.jaf .theme-toggle, .jaf .nav-toggle { background: transparent; border-color: #1b3456; }
+.jaf-brand img { display: block; height: 28px; width: auto; }
+.header-github { display: inline-flex; font-size: 1.25rem; padding: 0.2rem; }
+
+/* Buttons: primary is the receive bar (tan, dark ink), as on the radio */
+.jaf .btn { font-family: var(--font-display); font-weight: 600; font-size: 1.08rem; letter-spacing: 0.02em; border-radius: var(--radius-sm); padding: 0.55rem 1.1rem; }
+.jaf .btn-primary, .jaf-btn-rx { background: var(--jaf-tan); border-color: var(--jaf-tan); color: var(--jaf-tan-ink); }
+.jaf .btn-primary:hover, .jaf-btn-rx:hover { background: #d8cfb2; filter: none; }
+.jaf-btn-ghost { background: transparent; border-color: var(--jaf-line); color: var(--jaf-white); }
+.jaf-btn-ghost:hover { background: #0d2442; }
+
+/* Home: the hero is the radio itself, on the radio's own night blue whatever the theme */
+.jaf-hero { background: var(--jaf-night); color: var(--jaf-white); border-bottom: 1px solid #1b3456; overflow: hidden; }
+.jaf-hero-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); gap: 2.5rem; align-items: center; padding-top: 3rem; padding-bottom: 0.5rem; }
+.jaf-hero-for { font-family: var(--font-display); font-weight: 600; font-size: 1.15rem; color: var(--jaf-tan); margin-bottom: 0.6rem; }
+.jaf-hero h1 { font-size: clamp(2.8rem, 7vw, 5.4rem); line-height: 0.95; letter-spacing: -0.005em; margin-bottom: 1.2rem; max-width: 11ch; }
+.jaf-lead { font-size: 1.15rem; color: var(--jaf-soft); max-width: 34rem; margin-bottom: 1.5rem; }
+.jaf-hero .actions { margin-bottom: 1.2rem; }
+.jaf-hero-meta { color: var(--jaf-soft); font-size: var(--text-sm); }
+.jaf-hero-meta a { color: var(--jaf-white); }
+.jaf-hero-radio { margin: 0; display: flex; justify-content: center; }
+.jaf-hero-radio img { width: min(290px, 100%); height: auto; filter: drop-shadow(0 28px 40px rgb(0 0 0 / 55%)); animation: jaf-power-on 900ms cubic-bezier(.2, .7, .2, 1) both; }
+@keyframes jaf-power-on { from { opacity: 0; transform: translateY(18px); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .jaf-hero-radio img { animation: none; } }
+
+/* The modes, as the radio tags a channel: blue for the modes it talks on, tan outline for receive only */
+.jaf-modes { list-style: none; margin: 0; padding: 1.2rem 0 2.2rem; display: flex; flex-wrap: wrap; gap: 0.45rem; }
+.jaf-modes li { font-family: var(--font-display); font-weight: 600; font-size: 1.05rem; letter-spacing: 0.03em; padding: 0.15rem 0.7rem; background: var(--jaf-blue); color: var(--jaf-night); border-radius: 2px; }
+.jaf-modes .jaf-mode-rx { background: transparent; color: var(--jaf-tan); box-shadow: inset 0 0 0 1.5px var(--jaf-tan); }
+
+.jaf-section { padding-top: 4rem; padding-bottom: 1rem; }
+.jaf-section > h2 { font-size: clamp(2rem, 3.6vw, 2.7rem); margin-bottom: 0.5rem; }
+.jaf-section-lead { color: var(--muted); max-width: 40rem; margin-bottom: 2rem; }
+
+/* Install: a real sequence, so numbered */
+.jaf-steps { list-style: none; counter-reset: step; padding: 0; margin: 0 0 1.5rem; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2rem; }
+.jaf-steps li { counter-increment: step; border-top: 3px solid var(--border); padding-top: 1rem; }
+.jaf-steps li::before { content: counter(step); display: block; font-family: var(--font-display); font-weight: 700; font-size: 3.2rem; line-height: 1; color: var(--jaf-tan); margin-bottom: 0.5rem; }
+:root[data-theme="light"] .jaf-steps li::before { color: var(--jaf-panel); }
+.jaf-steps li:first-child { border-top-color: var(--jaf-tan); }
+.jaf-steps h3 { font-size: 1.45rem; }
+.jaf-steps p { color: var(--muted); margin: 0; }
+
+/* What JAF adds: on the panel navy, beside the screen it describes */
+.jaf-band { background: var(--surface); border-block: 1px solid var(--border); margin-top: 4rem; }
+.jaf-features { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 3.5rem; align-items: start; padding-top: 3.5rem; padding-bottom: 3.5rem; }
+.jaf-features h2 { font-size: clamp(2rem, 3.6vw, 2.7rem); }
+.jaf-features-shot { margin: 0; position: sticky; top: 5rem; }
+.jaf-features-shot img { display: block; width: 220px; height: auto; border-radius: 10px; box-shadow: 0 0 0 10px #10151d, 0 0 0 11px #2a3445; }
+.jaf-features-shot figcaption { margin-top: 1.3rem; font-size: var(--text-sm); color: var(--muted); max-width: 220px; }
+.jaf-feature-list { margin: 0 0 1.2rem; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.6rem 2.2rem; }
+.jaf-feature-list dt { font-family: var(--font-display); font-weight: 600; font-size: 1.3rem; line-height: 1.15; margin-bottom: 0.35rem; }
+.jaf-feature-list dd { margin: 0; color: var(--muted); }
+
+/* Radios */
+.jaf-radios { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem; }
+.jaf-radio-card { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 1.5rem; align-items: start; padding: 1.5rem; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); }
+.jaf-radio-img img { display: block; width: 150px; height: 220px; object-fit: contain; }
+.jaf-radio-card h3 { font-size: 1.6rem; margin-bottom: 0.2rem; }
+.jaf-radio-card h3 a { color: inherit; text-decoration: none; }
+.jaf-radio-card h3 a:hover { text-decoration: underline; }
+.jaf-status { font-family: var(--font-display); font-weight: 600; letter-spacing: 0.03em; padding: 0.05rem 0.55rem; border-radius: 2px; box-shadow: inset 0 0 0 1.5px var(--jaf-tan); color: var(--jaf-tan); }
+:root[data-theme="light"] .jaf-status { color: var(--jaf-panel); box-shadow: inset 0 0 0 1.5px var(--jaf-panel); }
+
+/* Credits */
+.jaf-credit-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border); }
+.jaf-credit-list li { display: grid; grid-template-columns: 14rem minmax(0, 1fr); gap: 1.5rem; padding: 0.9rem 0; border-bottom: 1px solid var(--border); }
+.jaf-credit-list a, .jaf-credit-name { font-family: var(--font-display); font-weight: 600; font-size: 1.2rem; }
+.jaf-credit-list span:last-child { color: var(--muted); }
+
+/* Footer */
+.jaf-footer { margin-top: 4rem; padding: 3rem 0 1.5rem; background: var(--jaf-night); color: var(--jaf-soft); border-top: 1px solid #1b3456; }
+.jaf-footer a { color: var(--jaf-white); }
+.jaf-footer-grid { display: grid; grid-template-columns: 1.4fr 1fr 1.4fr; gap: 2.5rem; margin-bottom: 2rem; }
+.jaf-footer h2 { font-size: 1.15rem; color: var(--jaf-white); margin-bottom: 0.7rem; }
+.jaf-footer p { margin-bottom: 0.5rem; }
+.jaf-footer-brand img { margin-bottom: 0.8rem; }
+.jaf-footer .muted { color: #7f95b0; }
+.jaf-footer .footer-row { border-top: 1px solid #1b3456; padding-top: 1rem; }
+.jaf-footer .build-stamp { color: #4d6483; }
+.jaf-footer .flash-log { margin-bottom: 2rem; color: var(--jaf-soft); }
+
+/* The installer's step for JAF's own image (static/js/flasher/app.js bundledView) */
+.bundled-card { display: grid; gap: 0.2rem; padding: 1rem 1.2rem; margin: 0 0 1rem; border-radius: var(--radius); background: var(--surface-2); border-left: 4px solid var(--jaf-tan); }
+.bundled-card.is-muted { opacity: 0.55; }
+.bundled-name { font-family: var(--font-display); font-weight: 700; font-size: 1.5rem; line-height: 1.1; }
+.bundled-for { color: var(--muted); }
+
+@media (max-width: 900px) {
+	.jaf-hero-grid, .jaf-features { grid-template-columns: 1fr; }
+	.jaf-hero-grid { padding-top: 2.2rem; }
+	.jaf-hero-radio img { width: min(300px, 80%); }
+	.jaf-features-shot { position: static; }
+	.jaf-steps, .jaf-radios, .jaf-footer-grid { grid-template-columns: 1fr; }
+	.jaf-feature-list { grid-template-columns: 1fr; }
+	.jaf-credit-list li { grid-template-columns: 1fr; gap: 0.2rem; }
+}
+@media (max-width: 520px) {
+	.jaf-radio-card { grid-template-columns: 1fr; }
+	.jaf-radio-img img { width: 120px; height: 170px; }
+}
+
+/* The install guide */
+.jaf-guide { display: grid; grid-template-columns: 13rem minmax(0, 46rem); gap: 3rem; align-items: start; padding-bottom: 2rem; }
+.jaf-guide-toc { position: sticky; top: 5rem; display: grid; gap: 0.15rem; border-left: 2px solid var(--border); }
+.jaf-guide-toc a { padding: 0.3rem 0.9rem; color: var(--muted); text-decoration: none; font-size: var(--text-sm); }
+.jaf-guide-toc a:hover { color: var(--text); }
+.jaf-guide-body h2 { margin-top: 2.6rem; scroll-margin-top: 5rem; }
+.jaf-guide-body h2:first-child { margin-top: 0.5rem; }
+.jaf-guide-body li { margin-bottom: 0.45rem; }
+.jaf-guide-body .notice { margin: 1.2rem 0; }
+.jaf-guide-steps { list-style: none; counter-reset: step; padding: 0; margin: 0; }
+.jaf-guide-steps li { counter-increment: step; position: relative; padding: 0 0 1.2rem 3.4rem; margin: 0; }
+.jaf-guide-steps li::before { content: counter(step); position: absolute; left: 0; top: -0.1rem; width: 2.3rem; height: 2.3rem; display: grid; place-items: center; font-family: var(--font-display); font-weight: 700; font-size: 1.3rem; background: var(--jaf-tan); color: var(--jaf-tan-ink); border-radius: 3px; }
+.jaf-guide-steps li:not(:last-child)::after { content: ""; position: absolute; left: 1.1rem; top: 2.5rem; bottom: 0.2rem; width: 2px; background: var(--border); }
+.jaf-guide-steps h3 { font-size: 1.3rem; margin-bottom: 0.3rem; }
+.jaf-guide-steps p { margin: 0; }
+@media (max-width: 900px) {
+	.jaf-guide { grid-template-columns: 1fr; gap: 1rem; }
+	.jaf-guide-toc { position: static; }
+}
