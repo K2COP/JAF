@@ -547,6 +547,7 @@ typedef enum {
 	UI_SET_POS_FIXED_ALT,
 	UI_SET_DIGITAL_RX_TRIM,
 	UI_SET_DUAL_STYLE,	// JAF: dual watch Home's look, UI_DUAL_STYLE_* (Settings > Display; settings_t.dual_style)	// JAF: decoded digital voice level, dB or DIGITAL_RX_AUTO_*_VALUE (Settings > Sound; settings_t.digital_rx_trim)
+	UI_SET_HISS_MUTE,	// JAF, after KE0TSE: Settings > Sound > Digital hiss mute, 1 on (settings_t.jaf_flags)
 	UI_SET_COUNT
 } ui_setting_t;
 

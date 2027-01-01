@@ -1214,6 +1214,8 @@ Use Up and Down to navigate menus. In **Settings > Keys**, you can assign the tw
 
 The channel knob steps through channels. The separate volume/power knob controls speaker volume and switches the handset off. The programming cable connects to the accessory jack. The battery's USB-C socket is for charging.
 
+**Settings > Sound > Digital hiss mute** turns the speaker off in the quiet pauses of a digital call, where the DM-36's receiver noise can reach it. It is off by default.
+
 This port is in bring-up. The board reference gives the flash layout, how to identify the running build, and the checks that still need the handset. [DM-36 board reference](../spec/hardware-dm36.md)
 
 ## Planned radios

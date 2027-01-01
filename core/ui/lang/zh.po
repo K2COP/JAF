@@ -4515,6 +4515,11 @@ msgid "Vibrate"
 msgstr "振动"
 
 #: core/ui/ui_menus.c
+msgctxt "AUDIO_LABEL_HISS_MUTE"
+msgid "Digital hiss mute"
+msgstr "数字静噪"
+
+#: core/ui/ui_menus.c
 msgctxt "SET_LABEL_HANDSET_SPK"
 msgid "Hand mic speaker"
 msgstr "麦克风扬声器"

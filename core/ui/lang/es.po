@@ -4513,6 +4513,11 @@ msgid "Vibrate"
 msgstr "Vibrar"
 
 #: core/ui/ui_menus.c
+msgctxt "AUDIO_LABEL_HISS_MUTE"
+msgid "Digital hiss mute"
+msgstr "Silenciar siseo digital"
+
+#: core/ui/ui_menus.c
 msgctxt "SET_LABEL_HANDSET_SPK"
 msgid "Hand mic speaker"
 msgstr "Altavoz del micro"

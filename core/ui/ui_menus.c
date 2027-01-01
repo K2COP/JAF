@@ -7296,6 +7296,9 @@ static const set_item_t s_sound[] = {
 #if CONFIG_VIBRATE
 	TOGGLE(TRN(SET_LABEL_VIBRATE, "Vibrate"), "vibration motor silent", UI_SET_VIBRATE),
 #endif
+#if CONFIG_HISS_MUTE
+	TOGGLE(TRN(AUDIO_LABEL_HISS_MUTE, "Digital hiss mute"), "noise static speaker quiet pauses", UI_SET_HISS_MUTE),
+#endif
 #if CONFIG_SPEAKER_SELECT
 	TOGGLE(TRN(SET_LABEL_HANDSET_SPK, "Hand mic speaker"), "speaker mic handset hand microphone external",
 	       UI_SET_HANDSET_SPK),

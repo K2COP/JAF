@@ -268,8 +268,11 @@ typedef struct {
 	// unity): 0 unity, 1-3 attenuation, 4-5 boost in 6 dB steps, 6 Auto up, 7 Auto level
 	uint8_t digital_rx_trim;
 	uint8_t dual_style;	// JAF: Settings > Display > Dual watch style, UI_DUAL_STYLE_* (0 JAF Pro; an older record reads 0)
-	uint8_t jaf_reserved[2];
+	uint8_t jaf_flags;	// JAF: SETTINGS_JAF_* bits (was jaf_reserved[0]: an older record reads 0, all off)
+	uint8_t jaf_reserved;
 } settings_t;
+
+#define SETTINGS_JAF_HISS_MUTE	0x01u	// Settings > Sound > Digital hiss mute (hal_radio_t.hiss_mute)
 
 // Pages: settings_t is stored as records of SETTINGS_PAGE_BYTES each (settings-store.md 2.1). Only the pages its size
 // needs are written, each with its own length, so settings_t grows by appending fields; the record's page field

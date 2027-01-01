@@ -564,6 +564,11 @@ void ui_svc_apply(uint8_t id, int32_t value)
 			radio_req_retune();	// a board that applies it when it tunes
 		return;
 #if CONFIG_SPEAKER_SELECT
+	case UI_SET_HISS_MUTE:
+		if (board.radio->hiss_mute != NULL) {
+			board.radio->hiss_mute(value != 0);
+		}
+		return;
 	case UI_SET_HANDSET_SPK:	// the hand microphone's speaker beside the radio's own (radio/speaker_out.h)
 		radio_set_speaker_out(value != 0 ? SPK_OUT_HANDSET : 0u);
 		return;

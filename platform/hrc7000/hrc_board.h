@@ -14,6 +14,7 @@ typedef struct {
 	const hrc_dmr_board_t *dmr;	// the DMR glue's hooks (dmr_glue.h); unused without CONFIG_DMR
 	void (*speaker_pcm)(bool on);	// the speaker's source for the modem's PCM (audio_pcm.h)
 	void (*on_sound)(bool on);	// optional: PCM sound starts and stops (hrc_audio_pcm_on_sound)
+	void (*on_level)(uint16_t peak);	// optional, CONFIG_HISS_MUTE: each speaker block's peak (hrc_audio_pcm_on_level)
 	// APRS (hrc_afsk.h): the transmit and listen routes and the host tap's level. A board without APRS transmit gives
 	// only .listen; NULL: no APRS
 	const hrc_afsk_board_t *aprs;

@@ -12,6 +12,11 @@ void hrc_board_attach(hrc7000_t *modem, const hrc_board_t *board)
 	if (board->on_sound != NULL) {
 		hrc_audio_pcm_on_sound(board->on_sound);
 	}
+#if CONFIG_HISS_MUTE
+	if (board->on_level != NULL) {
+		hrc_audio_pcm_on_level(board->on_level);
+	}
+#endif
 	hrc_fm_rx_attach(modem);	// APRS receive and the host tap's FM receive read it
 	if (board->aprs == NULL) {
 		return;

@@ -163,6 +163,10 @@ typedef struct {
 	// a peak limiter (radio/voice_gain.h), so loud speech isn't clipped; beeps mixed in afterwards keep their level.
 	// 0 = as decoded
 	int8_t spk_voice_db;
+	// Optional (after KE0TSE, Settings > Sound > Digital hiss mute): the speaker amplifier off while a digital call's
+	// speaker sound has been quiet for a while, for a board whose receiver noise reaches the amplifier past the volume.
+	// Any task
+	void (*hiss_mute)(bool on);
 	// Optional: the reference oscillator trim, parts per billion (the Freq trim setting, -10000..+10000 in steps of
 	// 100; core/radio/ref_trim.h). Positive raises the reference. It moves receive and transmit together, FM and DMR. Any task may call it. The board applies
 	// it now (false) or at the next tune (true: the caller asks the radio task for one, radio_req_retune). NULL = the

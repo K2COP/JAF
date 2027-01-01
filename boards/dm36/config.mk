@@ -1,5 +1,7 @@
 # SPDX-License-Identifier: MIT
 # Copyright (c) 2026 The RadioFoundry Authors
+# KE0TSE (MM COMTECH): the receiver's noise reaches the speaker amplifier in digital receive (hardware-dm36.md 9.7)
+CONFIG_HISS_MUTE ?= $(CONFIG_DMR)
 include boards/dm32/config.mk
 # (no GPS here, but with D-STAR in the maximal configuration that no longer leaves room for one language more than
 # the shared settings keep)

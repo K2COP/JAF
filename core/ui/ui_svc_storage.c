@@ -285,6 +285,8 @@ static __attribute__((noinline)) int32_t setting_get_flash(uint8_t id)
 	case UI_SET_DIGITAL_RX_TRIM:
 		return digital_rx_trim_db(SETTINGS_FIELD(digital_rx_trim));
 #endif
+	case UI_SET_HISS_MUTE:
+		return (SETTINGS_FIELD(jaf_flags) & SETTINGS_JAF_HISS_MUTE) != 0;
 	case UI_SET_DUAL_STYLE:
 		return SETTINGS_FIELD(dual_style) < UI_DUAL_STYLE_COUNT ? SETTINGS_FIELD(dual_style) : UI_DUAL_STYLE_PRO;
 	case UI_SET_MIC_GAIN: {
@@ -623,6 +625,12 @@ bool ui_svc_setting_set(uint8_t id, int32_t value)
 		return true;
 	}
 #endif
+	case UI_SET_HISS_MUTE:	// ui_svc_apply hands it on
+		st = settings_begin();
+		st->jaf_flags = (uint8_t)(value != 0 ? st->jaf_flags | SETTINGS_JAF_HISS_MUTE :
+					  st->jaf_flags & ~SETTINGS_JAF_HISS_MUTE);
+		settings_end(hal_millis());
+		return true;
 	case UI_SET_DUAL_STYLE:
 		if (value < 0 || value >= UI_DUAL_STYLE_COUNT)
 			return false;

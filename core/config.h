@@ -299,6 +299,9 @@
 #ifndef CONFIG_CODEPLUG_W2WFP
 #define CONFIG_CODEPLUG_W2WFP		0
 #endif
+#ifndef CONFIG_HISS_MUTE
+#define CONFIG_HISS_MUTE		0	// JAF, after KE0TSE: Settings > Sound > Digital hiss mute (hal_radio_t.hiss_mute)
+#endif
 #ifndef CONFIG_REF_TRIM
 #define CONFIG_REF_TRIM			1
 #endif

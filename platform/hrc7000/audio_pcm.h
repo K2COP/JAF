@@ -21,6 +21,9 @@ void hrc_audio_pcm_attach(hrc7000_t *modem, void (*speaker_pcm)(bool on));
 // sound(false) once silence has followed long enough for the last of it to have played. A board whose amplifier pops
 // can switch it with these, against the sound, not as the route opens and closes around it
 void hrc_audio_pcm_on_sound(void (*sound)(bool on));
+// Optional (CONFIG_HISS_MUTE): the largest sample of each speaker block, as it is queued, a block or more before it
+// plays. From the audio task, interrupts off
+void hrc_audio_pcm_on_level(void (*level)(uint16_t peak));
 // Keep speaker PCM out of the prompt FIFO while another user owns it (APRS AFSK); what is queued plays after
 void hrc_audio_pcm_hold(bool on);
 // The stream's input: the modem's FM receive copy (fm_rx_audio.h, the stream's reader) while on, the microphone off.
@@ -82,6 +85,7 @@ void hrc_audio_pcm_mic_stats(uint8_t *level, uint16_t *peak, uint32_t *halves, b
 static inline void hrc_audio_pcm_attach(hrc7000_t *modem, void (*speaker_pcm)(bool on)) { (void)modem; (void)speaker_pcm; }
 static inline void hrc_audio_pcm_hold(bool on) { (void)on; }
 static inline void hrc_audio_pcm_on_sound(void (*sound)(bool on)) { (void)sound; }
+static inline void hrc_audio_pcm_on_level(void (*level)(uint16_t peak)) { (void)level; }
 static inline void hrc_audio_pcm_spk_gain(uint16_t q15) { (void)q15; }
 // No DMR, no gate: ring play is the board's alone (APRS AFSK)
 static inline void hrc_audio_pcm_ring(hrc7000_t *modem, bool want)
