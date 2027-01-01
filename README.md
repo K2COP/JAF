@@ -1,59 +1,125 @@
-<p align="center"><img src="docs/jaf/jaf-logo.svg" width="420" alt="JAF: Just Another Firmware"></p>
+<div align="center">
 
-# JAF: Just Another Firmware
+<img src="docs/jaf/jaf-logo.svg" width="420" alt="JAF: Just Another Firmware">
 
 **All the modes. None of the drama.**
 
-JAF is a personal firmware project for the Baofeng DM-32UV (RF-B hardware first) and the Baofeng DM-36 (MD36UV and
-the other DM-36 names), based on [RadioFoundry](https://github.com/radiofoundry/radiofoundry), MIT licensed. It is not
-an official RadioFoundry release.
+Multi-mode firmware for the Baofeng DM-32UV and DM-36 digital handhelds: DMR, P25, NXDN, YSF, D-STAR, dPMR receive
+and FM, with receive audio leveling and the JAF Pro dual watch screen.
 
-Beta builds are on the [Releases](https://github.com/K2COP/JAF/releases) page. On the DM-32UV, broadcast FM, RDS, air
-band AM and FM receive leveling have worked on the air; the rest is untested there. The DM-36 build is untested on the
-radio (`make BOARD=dm36`).
+[![Release](https://img.shields.io/github/v/release/K2COP/JAF?include_prereleases&label=release)](https://github.com/K2COP/JAF/releases)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+![Radios](https://img.shields.io/badge/radios-DM--32UV%20%7C%20DM--36-blue)
+![MCU](https://img.shields.io/badge/MCU-HR__C7000%20(C--SKY)-lightgrey)
+[![Based on RadioFoundry](https://img.shields.io/badge/based%20on-RadioFoundry-orange)](https://github.com/radiofoundry/radiofoundry)
 
-**DM-36:** the same features as the DM-32UV build, without GPS (the DM-36 has none). Bluetooth is not in it yet: the
-DM-36's module is powered from PTB16 (`PIN_BT_ENABLE`), but its serial port and command set aren't known yet, so there
-is no board port for it ([bluetooth.md 1](docs/spec/bluetooth.md#1-layers)). The menus show only the keys the DM-36 has
-(no Left, Right, P1 or P2), after MM COMTECH's DM-36 work. The first install goes through the boot ROM stub with backups of
-both flashes ([hardware-dm36.md 3](docs/spec/hardware-dm36.md#3-wired-programming)), and DMR voice needs the codec from a
-program flash read of the radio ([hardware-dm36.md 2.1](docs/spec/hardware-dm36.md#21-codec-windows)).
+**[⬇ Download](https://github.com/K2COP/JAF/releases)** · **[Install](#install)** · **[Features](#features)** ·
+**[Radios](#supported-radios)** · **[Known limits](#known-limits)** · **[Build](#build-from-source)** ·
+**[Credits](#credits)**
 
-What JAF adds:
+<img src="docs/jaf/jaf-pro-dual.png" width="220" alt="JAF Pro dual watch: A and B cards and LAST HEARD">
+<img src="docs/jaf/jaf-pro-receiving.png" width="220" alt="JAF Pro caller card while a call comes in">
+<img src="docs/jaf/jaf-pro-last-call.png" width="220" alt="JAF Pro LAST CALL card after a call">
 
-- **Receive audio leveling.** Settings > Sound > Digital RX level: Auto level, Auto up, and fixed levels, for DMR, P25,
-  NXDN, YSF and D-STAR voice, and analog FM too: on a net, soft stations come up and loud ones come down. After lyra
-  XE1POC's work; FM is JAF's ([radio-features.md 4.2c](docs/spec/radio-features.md#42c-fm-receive-level-config_fm_rx_level-jaf),
-  `CONFIG_DIGITAL_RX_TRIM`, `CONFIG_FM_RX_LEVEL`).
-- **D-STAR on by default**, from RadioFoundry's own D-STAR branch.
-- **Codeplugs from MM COMTECH's (KE0TSE's) CPS.** JAF stores channel types as that CPS numbers them (AES 6, D-STAR 9).
-  Program the radio with that CPS, D-STAR channels included. Don't write a JAF radio from radiofoundry.org's Codeplug
-  Editor, which numbers AES and D-STAR the other way
-  ([channel-modes.md 4.1](docs/spec/channel-modes.md#41-stored-numbering-jaf)).
-- **JAF Pro dual watch** (the default): red, white and blue cards for A and B, a LAST HEARD list and a caller card with the
-  caller's name and city from the DMR ID database and the call's duration, after KE0TSE's Modern Pro for MM COMTECH. Settings > Display > Dual watch style switches back to Classic
-  ([dual-watch.md 3.3](docs/ux/dual-watch.md#33-jaf-pro-config_dual_pro-jaf)).
+</div>
 
-  <img src="docs/jaf/jaf-pro-dual.png" width="200" alt="JAF Pro dual watch: A and B cards and LAST HEARD">
-  <img src="docs/jaf/jaf-pro-receiving.png" width="200" alt="JAF Pro caller card while a call comes in">
-  <img src="docs/jaf/jaf-pro-last-call.png" width="200" alt="JAF Pro LAST CALL card after a call">
-- **dPMR receive** (dPMR446 and licensed dPMR voice), after lyra XE1POC's work. Make a dPMR channel in the radio: in
-  the channel's settings press OK on Mode until it says dPMR, set RX, save. Receive only; MM COMTECH's CPS has no dPMR
-  type ([nxdn.md 11](docs/spec/nxdn.md#11-dpmr-receive), `CONFIG_DPMR`).
-- **RDS on broadcast FM**: the station's name and its scrolling radio text on Home, after lyra XE1POC's work. Tune the
-  VFO to a station (for example 1 0 1 1 OK for 101.1)
-  ([airband-and-broadcast.md 4.7](docs/spec/airband-and-broadcast.md#47-rds)).
-- **Air band AM** (118 to 137 MHz, type it in the VFO). On RF-A hardware AM now uses the stock firmware's AM audio
-  gain in place of FM's, after lyra XE1POC's fix; RF-B already had its own AM setting.
-- **D-STAR callsign:** Settings > My radio > D-STAR callsign. If it's empty, JAF sends as the radio name when the name
-  is a callsign, as MM COMTECH's firmware does.
+## About
 
-To install, use the web installer's "Use my own firmware build" and pick the release's `.bin` file. Planned next:
-configurable display colors and more themes.
+JAF (Just Another Firmware) is a personal firmware project by K2COP, based on
+[RadioFoundry](https://github.com/radiofoundry/radiofoundry), MIT licensed. It puts every digital mode in one image and
+adds what the author missed elsewhere: receive audio leveling for every mode, D-STAR on by default, and a dual watch
+screen with a Last Heard list and caller cards. It works with MM COMTECH's (KE0TSE's) CPS for programming.
 
-The rest of this README is RadioFoundry's, kept as it is upstream.
+JAF is not an official RadioFoundry release, and it is not affiliated with Baofeng, RadioFoundry or MM COMTECH.
+
+## Supported radios
+
+| Radio | Also sold as | Status |
+|---|---|---|
+| **Baofeng DM-32UV** | | Beta. Used by the author on RF-B hardware. FM receive leveling, broadcast FM, RDS and air band AM checked on the air |
+| **Baofeng DM-36** | MD36UV, DM36UV, DM36PRO, DM36 PLUS, DM36Ultra, AT36D, GT36D | Beta. In daily use for many hours by the author. No GPS (the radio has none); Bluetooth not yet ([Known limits](#known-limits)) |
+
+Each release has one `.bin` per radio: `jaf-dm32-vX.bin` and `jaf-dm36-vX.bin`. Flash only the one for your radio.
+
+## Features
+
+| | |
+|---|---|
+| **Receive audio leveling** | Settings > Sound > Digital RX level: Auto level, Auto up and fixed levels for DMR, P25, NXDN, YSF, D-STAR and analog FM. On a net, soft stations come up and loud ones come down, up to 12 dB. Digital modes after lyra XE1POC's work; FM is JAF's own |
+| **Every mode in one image** | DMR (with Tier III trunking), P25 (Phase 2 receive), NXDN, YSF, D-STAR (on by default) and FM, from RadioFoundry |
+| **JAF Pro dual watch** | The default Home screen: navy, white and blue cards for A and B, tan while receiving, a LAST HEARD list, and a caller card with the caller's name and city from the DMR ID database and the call's length. After KE0TSE's Modern Pro. Settings > Display > Dual watch style switches to Classic |
+| **MM COMTECH CPS codeplugs** | Channel types are stored as MM COMTECH's CPS numbers them, D-STAR channels included |
+| **dPMR receive** | dPMR446 and licensed dPMR voice, after lyra XE1POC's work. Make the channel on the radio: channel settings, OK on Mode until it says dPMR |
+| **Broadcast FM with RDS** | The station's name and its radio text on Home, after lyra XE1POC's work |
+| **Air band AM** | 118 to 137 MHz in the VFO, receive only |
+| **Digital monitor that stays on** | Turned on with **\***, **5**, it stays on across channel changes and power off until you turn it off |
+| **Backlight timers** | Settings > Display > Backlight Dim/Off, including 20s/1m |
+| **D-STAR callsign** | Settings > My radio > D-STAR callsign, or the radio name when it is a callsign |
+| **Volume bar** | On the DM-36, turning the volume knob shows its level |
+
+Everything else RadioFoundry has is in JAF too: APRS, text messages, the DMR ID database, scanning, zone sharing, the
+hotspot mode, the debug link and more. See [RadioFoundry's features](#features-1) below and the
+[user manual](docs/user/README.md).
+
+## Install
+
+> [!IMPORTANT]
+> **Back up first.** Before the first install, make a backup of the radio with the web installer while it still runs
+> its stock firmware, and keep the file. It holds your calibration, your channels and the voice codec.
+
+1. Download the `.bin` for your radio from [Releases](https://github.com/K2COP/JAF/releases).
+2. In Chrome or Edge, open the web installer, back up and read the radio, then choose **Use my own firmware build** and
+   pick the `.bin`.
+3. The DMR voice codec isn't in the file (it isn't ours to share). The installer takes it from your backup, or asks
+   for the Baofeng stock firmware file it came in.
+4. Program the radio with MM COMTECH's CPS.
+
+Each release's zip has a `README.txt` with the steps for that radio, including command line installs with
+`rfoundry flash`. The full guide is RadioFoundry's [installing](docs/user/02-installing.md).
+
+> [!WARNING]
+> Don't write a JAF radio from radiofoundry.org's Codeplug Editor. It numbers the AES and D-STAR channel types the
+> other way ([channel-modes.md 4.1](docs/spec/channel-modes.md#41-stored-numbering-jaf)).
+
+## Known limits
+
+- **DM-32UV volume bar:** the DM-32UV's volume knob works the speaker amplifier directly, and no processor input
+  follows it (checked on the radio and in the stock firmware), so no firmware can show a bar for it.
+- **DM-36 Bluetooth:** the firmware knows the pin that powers the module, but not yet which serial port it uses or what
+  commands it takes, so Bluetooth stays off.
+- **Untested on the air so far:** D-STAR and dPMR receive.
+
+## Build from source
+
+JAF builds like RadioFoundry. You need `csky-elf-gcc` (`tools/build-csky-toolchain.sh`):
+
+```
+make BOARD=dm32          # build/dm32/rfoundry_dm32.bin
+make BOARD=dm36          # build/dm36/rfoundry_dm36.bin
+make -C tests/host       # host unit and UI tests
+```
+
+The `next` branch carries the current work. More in RadioFoundry's [building](docs/dev/building.md) and the
+[developer docs](docs/dev/README.md).
+
+## Credits
+
+- **[RadioFoundry](https://github.com/radiofoundry/radiofoundry)** and its authors: the firmware JAF is built on
+  ([AUTHORS](AUTHORS), [CONTRIBUTORS](CONTRIBUTORS)).
+- **MM COMTECH (KE0TSE):** Modern Pro, the base of JAF Pro, the CPS numbering, and the DM-36 key work (MIT files).
+- **lyra XE1POC:** receive audio leveling for the digital modes, dPMR receive, RDS and the AM fix (MIT files).
+
+## License and legal
+
+JAF is MIT licensed, like RadioFoundry ([LICENSE](LICENSE)); RadioFoundry's copyright lines stay in every file. There
+is no warranty: test before you depend on it. What you transmit, and where, is up to you and your license. The AMBE
+voice codec isn't included and isn't ours to license.
 
 ---
+
+<details>
+<summary><b>RadioFoundry's README</b>, the project JAF is based on (as upstream)</summary>
+
 
 # RadioFoundry
 
@@ -319,3 +385,5 @@ of `core/`, put anything that costs flash behind a `CONFIG_` switch, and make su
 | `docs/spec/` | Behavior, hardware facts and protocols; `gotchas.md` indexes past bugs, one page per subsystem in `gotchas/` |
 | `docs/ux/` | UI principles, flows, the screenshot gallery |
 | `docs/user/`, `docs/dev/`, `docs/testing/` | User manual (built to PDF on release tags), developer documentation, test procedures |
+
+</details>
