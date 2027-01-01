@@ -2518,8 +2518,15 @@ static void dual_pro_checks(void)
 		{ "the caller card while a call comes in", "dualstyle:pro dlvfo:438800000 dlmode:dmr quick 7 tune:a fmrx "
 		  "expect:dual=1 expect:screen=home expect:shows=RECEIVING expect:shows=DMR_call expect:shows=RX_MHz" },
 		{ "the ID directory's record and the call's time while a caller talks", "dualstyle:pro dlvfo:438800000 "
-		  "dlmode:dmr quick 7 tune:a rx:3101234,3100,g wait:2500 expect:shows=RECEIVING expect:shows=N1ABC expect:shows=Joe_Smith_Boston "
-		  "expect:shows=DMR_ID_3101234 expect:shows=Call_duration expect:shows=0:02" },
+		  "dlmode:dmr quick 7 tune:a rx:3101234,3100,g wait:2500 expect:shows=RECEIVING expect:shows=N1ABC expect:shows=Joe "
+		  "expect:shows=Smith_Boston expect:shows=DMR_ID_3101234 expect:shows=0:02" },
+		{ "the caller card fills the screen: no panes or LAST HEARD under it", "dualstyle:pro dlvfo:438800000 "
+		  "dlmode:dmr quick 7 tune:a rx:3101234,3100,g wait:2500 expect:shows=RECEIVING expect:shows=Slot_/_Color "
+		  "expect:hides=LAST_HEARD expect:hides=RX_MHz" },
+		{ "transmitting fills the screen too", "dualstyle:pro dlvfo:438800000 dlmode:dmr quick 7 tune:a wait:3000 "
+		  "pttdown wait:1200 expect:shows=TRANSMITTING expect:shows=TX_MHz expect:shows=Power expect:hides=LAST_HEARD" },
+		{ "a message at the bottom keeps the card in its box over the panes", "dualstyle:pro dlvfo:146520000 quick 7 "
+		  "tune:a fmrx expect:shows=RECEIVING expect:shows=Dual_watch_on expect:shows=RX_MHz" },
 		{ "LAST CALL keeps the record and how long the caller talked", "dualstyle:pro dlvfo:438800000 dlmode:dmr "
 		  "quick 7 tune:a call:3101234,3100,g wait:1500 expect:shows=LAST_CALL expect:shows=N1ABC expect:shows=0:02" },
 		{ "Classic draws the classic Home", "dualstyle:classic dlvfo:146520000 quick 7 expect:dual=1 "

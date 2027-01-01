@@ -148,6 +148,12 @@ channel, tan for a call coming in (Bubble Tan's, after lyra XE1POC's DM32-nxdn-p
   seconds after it (LAST CALL: how long the caller talked, how long ago); and while transmitting (TRANSMITTING, or
   WAITING until a DMR channel is ours, with the time so far). Which card shows comes from the panes' receive flags and
   the last call.
+- **Full-screen card:** on a color screen of 220x300 or more (visible), with nothing at the bottom, the caller card
+  fills the screen in its color (a frame and the header) and nothing is drawn under it, after KE0TSE's full-screen
+  caller cards (radioworks 3ec86e222, MIT). A DMR caller with an ID shows the callsign and first name large, then
+  `DMR ID n`, the rest of the directory record (surname, city) on one line or balanced over two, and along the bottom
+  the talk group, slot and color code, the signal and the call's length. Transmitting and the other modes show the
+  boxed card's rows, larger. The key lock, talk back, a toast or a banner keep the card in its box over the panes.
 - **Caller ID:** a DMR caller's ID is looked up in the DMR ID database (`dmr_iddb_lookup`) once, when they start
   talking, not at every redraw. With a record the card shows its callsign on the first line and the rest (name, city)
   under it; without one, what the radio names the caller. The record, the ID and when the caller started are kept per

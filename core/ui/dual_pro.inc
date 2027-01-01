@@ -7,7 +7,9 @@
 // list under them, and a caller card over everything while a call comes in, for three seconds after it (LAST CALL) and
 // while transmitting. Changed for JAF: drawn from the dual watch state RadioFoundry keeps (ui_dual.c), so the caller
 // card needs no state of its own; no tactical themes, Duty, Pro 2.0 or classic overlay. Included by ui_screens.c
-// inside CONFIG_DUAL_WATCH, built with CONFIG_DUAL_PRO
+// inside CONFIG_DUAL_WATCH, built with CONFIG_DUAL_PRO. On a 240x320-class screen the caller card
+// fills the screen, with a DMR caller's callsign, name, ID and location first, after KE0TSE's full-screen caller cards
+// (radioworks 3ec86e222, MIT: pro_title_font and pro_location are his), drawn in JAF Pro's colors
 
 #define PRO_BG RGB565(2, 9, 22)
 #define PRO_PANEL RGB565(7, 23, 45)
@@ -235,7 +237,57 @@ static void pro_pair(int x, int y, int width, int h, const char *label, const ch
 	const font_t *f = h >= 16 ? &font_aa_8x16 : &font_5x8;
 	int offset = gfx_text_width(f, label) + f->w;
 	pro_text(f, x, y, offset, h, label, -1, fg);
+	if (h >= 28 && gfx_text_width(&font_12x24, value) <= width - offset)
+		f = &font_12x24;	// a full-screen card's row: the value one size up where it fits
 	pro_text(f, x + offset, y, width - offset, h, value, 1, fg);
+}
+
+// The caller card fills the screen: a color screen of 220x300 or more (the visible area), with nothing at the bottom
+// (the key lock, talk back, a toast or a banner keep the card in its box over the panes)
+static bool pro_full_card(bool status)
+{
+	return !status && gfx_width() >= 220 && gfx_height() >= 300 && gfx_bpp() != 1;
+}
+
+// The largest font text fits width in
+static const font_t *pro_title_font(const char *text, int width)
+{
+	if (gfx_text_width(FONT_LARGEST, text) <= width)
+		return FONT_LARGEST;
+	return gfx_text_width(&font_12x24, text) <= width ? &font_12x24 : &font_8x16;
+}
+
+// The rest of a directory record (surname and city, "Smith Boston") in x, y, w, h: on one line where it fits, else
+// over two, split at the space that leaves the longer line shortest
+static void pro_location(const char *extra, int x, int y, int w, int h, char *buf, size_t len)
+{
+	if (gfx_text_width(&font_12x24, extra) <= w) {
+		pro_text(&font_12x24, x, y, w, h, extra, -1, PRO_TEXT);
+		return;
+	}
+	str_copy(buf, len, extra);
+	char *split = NULL;
+	int best = 0;
+	for (char *c = buf; *c; c++) {
+		if (*c != ' ')
+			continue;
+		*c = 0;
+		int left = gfx_text_width(&font_12x24, buf), right = gfx_text_width(&font_12x24, c + 1);
+		*c = ' ';
+		int widest = left > right ? left : right;
+		if (left && right && (!split || widest < best)) {
+			best = widest;
+			split = c;
+		}
+	}
+	if (!split) {
+		pro_text(&font_8x16, x, y, w, h, buf, -1, PRO_TEXT);
+		return;
+	}
+	*split++ = 0;
+	const font_t *f = best <= w ? &font_12x24 : &font_8x16;
+	pro_text(f, x, y, w, h / 2, buf, -1, PRO_TEXT);
+	pro_text(f, x, y + h / 2, w, h / 2, split, -1, PRO_TEXT);
 }
 
 // The volume overlay can be taller than the strip
@@ -299,28 +351,88 @@ static const char *pro_signal_word(const ui_dual_pane_t *p)
 	return p->am ? TR(DUAL_VALUE_AM_SIGNAL, "AM signal") : TR(DUAL_VALUE_FM_SIGNAL, "FM signal");
 }
 
-// The caller card: RECEIVING, LAST CALL or TRANSMITTING; who, to whom, and the channel
-static void pro_card(const radio_view_t *v, const ui_state_t *s, bool tx, unsigned pane, bool live)
+// A full-screen card's DMR caller (pro_card): the callsign, the first name, the DMR ID and the rest of the directory
+// record, then the talk group, slot and color code, and the signal and the call's length along the bottom
+static void __attribute__((noinline)) pro_identity(const ui_dual_t *d, unsigned pane, const char *call, const char *rest,
+						     color_t accent, bool live, uint32_t talked, char *buf, size_t len)
+{
+	const ui_dual_pane_t *p = &d->pane[pane];
+	int w = gfx_width() - 16, x = 8, footer = gfx_height() - 89;
+	sbuf_t b;
+	sb_init(&b, buf, len);
+	sb_u32(&b, d->call[pane].src, 1);
+	bool numeric = !strcmp(buf, call);	// no callsign known: the ID itself
+	// The first name from the directory record, the rest (surname, city) under the ID
+	char first[20] = "";
+	const char *extra = "";
+	if (rest != NULL && *rest) {
+		const char *sp = strchr(rest, ' ');
+		size_t n = sp != NULL ? (size_t)(sp - rest) : strlen(rest);
+		if (n >= sizeof first)
+			n = sizeof first - 1u;
+		memcpy(first, rest, n);
+		first[n] = 0;
+		extra = sp != NULL ? sp + 1 : "";
+	}
+	const char *person = numeric ? "DMR ID" : first[0] ? first : p->name;
+	int y = extra[0] ? 36 : 58;
+	pro_text(pro_title_font(call, w), x, y, w, 44, call, -1, PRO_TEXT);
+	pro_text(pro_title_font(person, w), x, y + 44, w, 40, person, -1, accent);
+	sb_init(&b, buf, len);
+	if (numeric) {
+		sb_str(&b, p->name);
+	} else {
+		sb_str(&b, "DMR ID ");	// the same in every language
+		sb_u32(&b, d->call[pane].src, 1);
+	}
+	pro_text(&font_12x24, x, y + 86, w, 32, buf, -1, PRO_SOFT);
+	if (extra[0])
+		pro_location(extra, x, y + 120, w, footer - y - 120, buf, len);
+	gfx_hline(x, footer, w, PRO_LINE);
+	pro_pair(x, footer + 3, w, 28, TR(DUAL_PRO_TALK, "Talk"), p->target[0] ? p->target : "--", PRO_TEXT);
+	pro_pair(x, footer + 31, w, 28, TR(DUAL_PRO_SLOT_COLOR, "Slot / Color"), p->detail[0] ? p->detail : "--", PRO_TEXT);
+	if (live && p->rssi_dbm < 0 && p->rssi_dbm != INT16_MIN) {
+		sb_init(&b, buf, len);
+		sb_i32(&b, p->rssi_dbm);
+		sb_str(&b, " dBm");
+		pro_meter(x, footer + 68, w - 146, 11, p->rssi_dbm, accent);
+		pro_text(&font_8x16, x + w - 146, footer + 59, 72, 28, buf, 1, PRO_TEXT);
+	}
+	sb_init(&b, buf, len);
+	sb_mmss(&b, talked);
+	pro_text(&font_12x24, x + w - 70, footer + 59, 70, 28, buf, 1, PRO_TEXT);
+}
+
+// The caller card: RECEIVING, LAST CALL or TRANSMITTING; who, to whom, and the channel. full: over the whole screen
+static void pro_card(const radio_view_t *v, const ui_state_t *s, bool tx, unsigned pane, bool live, bool full)
 {
 	const ui_dual_t *d = &s->dual;
 	const ui_dual_pane_t *p = &d->pane[pane];
 	int w = gfx_width(), h = gfx_height();
 	bool big = h >= 280;
-	int pad = big ? 12 : 5, x = pad + (big ? 11 : 4), width = w - 2 * x;
+	int pad = big ? 12 : 5, x = full ? 8 : pad + (big ? 11 : 4), width = w - 2 * x;
 	int height = big ? 218 : 106, y = (h - height) / 2;
 	int bars = pro_volume_height(s);
 	if (bars > y && bars + height <= h)
 		y = bars;
 	color_t accent = tx ? PRO_TX : live ? PRO_RX : PRO_BLUE;
 	color_t head_ink = !tx && live ? PRO_RX_INK : PRO_BG;	// charcoal on tan, as Bubble Tan
-	pro_box(pad, y, w - 2 * pad, height, big ? 7 : 2, accent, PRO_PANEL);
-	int head = big ? 25 : 13;
-	gfx_fill(pad + 2, y + 2, w - 2 * pad - 4, head, accent);
-	const font_t *f = big ? &font_aa_8x16 : &font_5x8;
-	pro_text(big ? ui_layout.medium : f, x, y + 2, width - (big ? 55 : 32), head,
+	int head = full ? 34 : big ? 25 : 13;
+	int hy = full ? 0 : y + 2;
+	if (full) {
+		// the accent as a frame round the whole screen, the header its top
+		gfx_fill(0, 0, w, h, accent);
+		gfx_fill(1, head, w - 2, h - head - 1, PRO_PANEL);
+		y = 0;
+	} else {
+		pro_box(pad, y, w - 2 * pad, height, big ? 7 : 2, accent, PRO_PANEL);
+		gfx_fill(pad + 2, hy, w - 2 * pad - 4, head, accent);
+	}
+	const font_t *f = full ? &font_8x16 : big ? &font_aa_8x16 : &font_5x8;
+	pro_text(full ? &font_12x24 : big ? ui_layout.medium : f, x, hy, width - (big ? 55 : 32), head,
 		 tx ? PRO_TX_WAITS(v) ? TR(DUAL_PRO_WAITING, "WAITING") : TR(DUAL_PRO_TRANSMITTING, "TRANSMITTING") :
 		 live ? TR(DUAL_PRO_RECEIVING, "RECEIVING") : TR(DUAL_PRO_LAST_CALL, "LAST CALL"), -1, head_ink);
-	pro_text(f, w - x - 5 * f->w, y + 2, 5 * f->w, head, pane ? "VFO B" : "VFO A", 1, head_ink);
+	pro_text(f, w - x - 5 * f->w, hy, 5 * f->w, head, pane ? "VFO B" : "VFO A", 1, head_ink);
 	y += head + 3;
 	// Who: our channel's name transmitting, else the caller: the ID directory's record when the DMR ID is in it
 	// ("N1ABC Joe Smith Boston"), else what the radio named ("N1ABC Alexandra TG 91"). The callsign on the first line,
@@ -342,15 +454,23 @@ static void pro_card(const radio_view_t *v, const ui_state_t *s, bool tx, unsign
 		str_copy(name, sizeof name, tx ? dual_mode_word(p) : pro_signal_word(p));
 		rest = NULL;
 	}
-	int title = big ? 40 : 18;
-	pro_text(big ? ui_layout.large : &font_aa_8x16, x, y, width, title, name, 0, PRO_TEXT);
-	y += title;
-	int sub = big ? 24 : 12;
-	pro_text(big ? ui_layout.medium : &font_aa_6x12, x, y, width, sub, rest && *rest ? rest : tx ? p->target : p->name,
-		 0, accent);
-	y += sub;
-	int loc = big ? 20 : 9;
+	// How long this caller talked: still counting while the call runs, fixed once it ended
+	uint32_t talked = live ? d->call[pane].secs :
+		d->ended_ms[pane] >= d->call[pane].began_ms ? (d->ended_ms[pane] - d->call[pane].began_ms) / 1000u : 0u;
 	char value[48];
+	if (full && !tx && d->call[pane].src != 0u && p->mode == RADIO_MODE_DMR) {
+		pro_identity(d, pane, name, rest, accent, live, talked, value, sizeof value);
+		return;
+	}
+	int title = full ? 45 : big ? 40 : 18;
+	pro_text(full ? pro_title_font(name, width) : big ? ui_layout.large : &font_aa_8x16, x, y, width, title, name, 0,
+		 PRO_TEXT);
+	y += title;
+	int sub = full ? 34 : big ? 24 : 12;
+	pro_text(full ? &font_12x24 : big ? ui_layout.medium : &font_aa_6x12, x, y, width, sub,
+		 rest && *rest ? rest : tx ? p->target : p->name, 0, accent);
+	y += sub;
+	int loc = full ? 30 : big ? 20 : 9;
 	sbuf_t b;
 	sb_init(&b, value, sizeof value);
 	if (!tx && d->call[pane].src != 0u) {	// the caller's DMR ID, with the mode
@@ -364,7 +484,7 @@ static void pro_card(const radio_view_t *v, const ui_state_t *s, bool tx, unsign
 	y += loc;
 	gfx_hline(x, y, width, PRO_LINE);
 	y += big ? 3 : 1;
-	int row = big ? 20 : 9;
+	int row = full ? 28 : big ? 20 : 9;
 	pro_freq(value, sizeof value, "", tx ? p->tx_hz : p->rx_hz);
 	pro_pair(x, y, width, row, tx ? "TX MHz" : "RX MHz", value, PRO_TEXT);
 	y += row;
@@ -376,9 +496,6 @@ static void pro_card(const radio_view_t *v, const ui_state_t *s, bool tx, unsign
 	pro_pair(x, y, width, row, p->mode == RADIO_MODE_DMR ? TR(DUAL_PRO_SLOT_COLOR, "Slot / Color") :
 		 TR(DUAL_PRO_CHANNEL, "Channel"), p->detail[0] ? p->detail : p->name, PRO_TEXT);
 	y += row;
-	// How long this caller talked: still counting while the call runs, fixed once it ended
-	uint32_t talked = live ? d->call[pane].secs :
-		d->ended_ms[pane] >= d->call[pane].began_ms ? (d->ended_ms[pane] - d->call[pane].began_ms) / 1000u : 0u;
 	if (!tx && !live) {
 		sb_init(&b, value, sizeof value);
 		sb_mmss(&b, talked);
@@ -436,11 +553,15 @@ static bool __attribute__((noinline)) pro_home(const radio_view_t *v, const ui_s
 		top = bars + 1;	// the bars cover the strip: the room comes from the history
 	else
 		pro_strip(v, s, top - 1);
+	if (show && pro_full_card(status)) {
+		pro_card(v, s, tx, pane, live, true);	// over the whole screen: no panes or history under it
+		return true;
+	}
 	for (int i = 0; i < 2; i++)
 		pro_pane(s, i, top + i * (ph + gap), ph, show, tx && i == d->sel);
 	pro_history(s, top + 2 * (ph + gap), h - 1, show);
 	if (show)
-		pro_card(v, s, tx, pane, live);
+		pro_card(v, s, tx, pane, live, false);
 	if (status)
 		ui_draw_bottom(s, dual_hint(v, s));
 	if (banner)
