@@ -1082,6 +1082,11 @@ static const flow_t flows[] = {
 	{ "19 hear all latched", "", "quick 5", "hearall=1", 2, false },
 	{ "19 hear all off on BACK", "quick 5 back", "back", "hearall=0", 1, false },
 	{ "19 hear all ends with the channel", "quick 5 back", "up", "hearall=0", 1, false },
+	// JAF: digital monitor stays as set until turned off, across channel changes and power off (dmon_remember)
+	{ "19 JAF: hear all back on at the next DMR channel", "quick 5 back up", "down", "hearall=1", 2, false },
+	{ "19 JAF: hear all stays on after power off", "quick 5 back", "reboot", "hearall=1", 2, false },
+	{ "19 JAF: hear all off on BACK stays off", "quick 5 back back up", "down", "hearall=0", 2, false },
+	{ "19 JAF: hear all off stays off after power off", "quick 5 back quick 5 back", "reboot", "hearall=0", 2, false },
 	{ "21 VOX on (FM)", "down", "quick 6", "vox=1", 2, false },
 	{ "21 VOX off again", "down quick 6", "6", "vox=0", 1, false },
 	{ "21 monitor latch (FM)", "down", "quick 5", "monitor=1", 2, false },

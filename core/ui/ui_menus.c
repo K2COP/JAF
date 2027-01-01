@@ -7029,10 +7029,11 @@ typedef struct {
 	uint8_t count;
 } set_group_t;
 
-static const int16_t v_backlight[] = { 5, 10, 30, 60, 120, -10, -30, -60, -120, 0 };	// < 0: dims, never off
+static const int16_t v_backlight[] = { 5, 10, UI_BACKLIGHT_20S_1M, 30, 60, 120, -10, -30, -60, -120, 0 };	// < 0: dims, never off
 // Dim after / off after (four times as long): both times shown, so that the dim step isn't taken for the time-out
 static const tr_id_t n_backlight[] = { TRX(SET_VALUE_BACKLIGHT_5S_20S, "5s/20s"),
-	TRX(SET_VALUE_BACKLIGHT_10S_40S, "10s/40s"), TRX(SET_VALUE_BACKLIGHT_30S_2M, "30s/2m"),
+	TRX(SET_VALUE_BACKLIGHT_10S_40S, "10s/40s"), TRX(SET_VALUE_BACKLIGHT_20S_1M, "20s/1m"),
+	TRX(SET_VALUE_BACKLIGHT_30S_2M, "30s/2m"),
 	TRX(SET_VALUE_BACKLIGHT_1M_4M, "1m/4m"), TRX(SET_VALUE_BACKLIGHT_2M_8M, "2m/8m"),
 	TRN(SET_VALUE_BACKLIGHT_10S_DIM, "10s/dim"), TRN(SET_VALUE_BACKLIGHT_30S_DIM, "30s/dim"),
 	TRN(SET_VALUE_BACKLIGHT_1M_DIM, "1m/dim"), TRN(SET_VALUE_BACKLIGHT_2M_DIM, "2m/dim"), TRN(VALUE_NEVER, "Never")

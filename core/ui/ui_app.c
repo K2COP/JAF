@@ -1005,6 +1005,15 @@ static inline const char *dmon_text(bool on)
 {
 	return on ? TR(DMON_TOAST_ON, "Digital monitor on") : TR(DMON_TOAST_OFF, "Digital monitor off");
 }
+
+// JAF: digital monitor stays as the user last set it, across channel changes and power cycles, until they turn it off.
+// Turning it on or off (quick tile 5, the monitor key, Back on Home) also sets Monitor by default and stores it, and
+// hear_all_tick latches it again on each DMR channel and the VFO
+static void dmon_remember(bool on)
+{
+	if (ui_st.hear_all_default != on && ui_svc_setting_set(UI_SET_HEAR_ALL_DEFAULT, on))
+		ui_st.hear_all_default = on;
+}
 #endif
 
 // The key lock toasts, with a shorter form for the narrow displays (text alternates, font.h)
@@ -1325,6 +1334,7 @@ bool ui_home_key(const input_event_t *ev)
 		} else if (ui_st.hear_all) {
 			ui_svc_hear_all(false);
 			ui_st.hear_all = false;
+			dmon_remember(false);
 			ui_toast(dmon_text(false));
 #endif
 		} else if (view->temporary || ui_st.privacy || (CONFIG_DMR && target_manual())) {
@@ -1566,6 +1576,7 @@ static void quick_monitor(uint8_t kind)
 	if (kind == QT_HEAR_ALL) {
 		if (ui_svc_hear_all(!ui_st.hear_all)) {
 			ui_st.hear_all = !ui_st.hear_all;
+			dmon_remember(ui_st.hear_all);
 			ui_toast(dmon_text(ui_st.hear_all));
 		} else {
 			quick_unavailable(kind);
@@ -2391,8 +2402,10 @@ void ui_app_key(const input_event_t *ev)
 	if (ev->action == ACT_MONITOR && ev->gesture == GESTURE_DOWN)
 		dmon_at_press = view->dmr.hear_all_latch;
 	if (ev->action == ACT_MONITOR && ev->gesture == GESTURE_UP && ev->value == 0 &&
-	    view->ch.mode == RADIO_MODE_DMR && !view->monitor)
+	    view->ch.mode == RADIO_MODE_DMR && !view->monitor) {
+		dmon_remember(!dmon_at_press);
 		ui_toast(dmon_text(!dmon_at_press));
+	}
 #endif
 	if (ev->gesture == GESTURE_LONG && ev->value != 0 && view->ch.mode != RADIO_MODE_DMR)
 		return;
@@ -2685,17 +2698,19 @@ static void battery_tick(const radio_view_t *v)
 }
 
 #if CONFIG_DMR
-// Hear all by default (Settings > Talk & listen): latched on each time a DMR channel is selected (not by a scan
-// passing through); BACK on Home still turns it off until the next channel
+// Hear all by default (Settings > Talk & listen): latched on each time a DMR channel or the VFO in DMR is selected
+// (not by a scan passing through), and at power-up. JAF: turning digital monitor off also turns this off
+// (dmon_remember), so it stays off until turned on again
 static void hear_all_tick(const radio_view_t *v)
 {
 	if (!ui_st.hear_all_default || !(ui_svc_features() & UI_FEAT_HEAR_ALL) || v->scan != 0)
 		return;
-	if (v->vfo || v->hotspot || v->ch.mode != RADIO_MODE_DMR) {
+	if (v->hotspot || v->ch.mode != RADIO_MODE_DMR) {
 		hear_all_key = 0;	// back on a DMR channel later: on again
 		return;
 	}
-	uint32_t key = 0x80000000u | ((uint32_t)v->zone_index << 16) | v->channel_number;
+	uint32_t key = v->vfo ? 0x40000000u | v->vfo_index :
+				0x80000000u | ((uint32_t)v->zone_index << 16) | v->channel_number;
 	if (key == hear_all_key)
 		return;
 	hear_all_key = key;

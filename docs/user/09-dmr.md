@@ -290,8 +290,10 @@ when it differs from the channel's ("TS2 CC7"). To talk to them, set the channel
 - Or **\***, **5**.
 - Or a key set to **Monitor toggle** in [Settings > Keys](17-settings.md), which does what **\***, **5** does.
 
-Digital monitor stays on until you turn it off, change the channel or the mode, or press **Back** on Home. A
-[scan](12-scan.md) started with it on keeps it on at every channel. While it
+Digital monitor stays on until you turn it off (**Monitor**, **\***, **5**, or **Back** on Home). In JAF it stays on
+when you change the channel, on every DMR channel and the VFO in DMR, and when you switch the radio off and on: turning
+it on or off also sets [Monitor by default](17-settings.md). On an FM channel it is off, and it comes back on at the next
+DMR channel. A [scan](12-scan.md) started with it on keeps it on at every channel. While it
 is on, the reply window lets you answer any call you heard with **PTT**. **PTT** always sends on the channel's
 timeslot and color code, so a call heard on another one doesn't hear the reply. While digital monitor plays a call on
 the other timeslot, the channel counts as busy.

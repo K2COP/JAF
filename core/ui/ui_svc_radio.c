@@ -604,7 +604,7 @@ void ui_svc_apply(uint8_t id, int32_t value)
 			break;
 		}
 		rs.backlight_dim_s = v16;
-		rs.backlight_off_s = (uint16_t)(v16 > 0x3FFF ? 0xFFFF : v16 * 4u);
+		rs.backlight_off_s = value == UI_BACKLIGHT_20S_1M ? 60u : (uint16_t)(v16 > 0x3FFF ? 0xFFFF : v16 * 4u);
 		break;
 	case UI_SET_BATTERY_SAVER:
 		rs.rx_save = value != 0 ? (rs.rx_save != 0 ? rs.rx_save : 1) : 0;

@@ -6948,9 +6948,10 @@ static void test_ui_settings(void)
 	CHECK(batt_backlight_pct(100, def.backlight_dim_s, def.backlight_off_s, 0xFFFFFFFFu, BATT_OK) == 100);
 	board.caps = caps_was;
 
-	// Backlight (EP): > 0 dims then goes off at 4x, 0 always on, < 0 dims after -value and never goes off
+	// Backlight (EP): > 0 dims then goes off at 4x (20: at 1 min), 0 always on, < 0 dims after -value and never goes off
 	static const struct { int32_t v; uint16_t dim, off; int32_t back; } bl[] = {
 		{ 30, 30, 120, 30 }, { 0, 0, 0, 0 }, { -30, 30, 0, -30 },
+		{ UI_BACKLIGHT_20S_1M, 20, 60, UI_BACKLIGHT_20S_1M },	// JAF: 20s/1m, off at 3x
 		{ 1, 1, 4, 1 }, { -1, 1, 0, -1 },				// BVA: the smallest times
 		{ 0x3FFF, 0x3FFF, 0xFFFC, 0x3FFF }, { 0x4000, 0x4000, 0xFFFF, 0x4000 },	// off saturates
 		{ -0xFFFF, 0xFFFF, 0, -0xFFFF }, { -0x10000, 0xFFFF, 0, -0xFFFF },	// dim saturates

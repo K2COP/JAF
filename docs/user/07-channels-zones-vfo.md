@@ -16,7 +16,7 @@ The **VFO** tunes any frequency by hand. Channels and zones come from the codepl
 
 <img src="../ux/screens/160x120i5/zone_channels.png" width="200" alt="A zone's channels">
 
-Changing the channel ends temporary changes, the reply window, digital monitor and a scan.
+Changing the channel ends temporary changes, the reply window and a scan. Digital monitor stays on in JAF ([Digital monitor](09-dmr.md#digital-monitor)).
 
 ## Changing the zone
 

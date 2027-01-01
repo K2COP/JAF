@@ -436,8 +436,11 @@ bool ui_svc_zone_offer_import(uint32_t serial, uint16_t zone);
 #define UI_KEY_ROLES	9	// KEYASSIGN_ROLES (core/input/keyassign.h)
 
 // --- Settings persistence (storage-cps). The stub keeps them in RAM (lost at power off) ---
+#define UI_BACKLIGHT_20S_1M	20	// JAF: Backlight Dim/Off 20s/1m, the one off time that isn't four times its dim time
 typedef enum {
 	UI_SET_KEY_TONES, UI_SET_TONE_VOLUME, UI_SET_TALK_PERMIT, UI_SET_VOICE_PROMPTS, UI_SET_MESSAGE_TONE,
+	// UI_SET_BACKLIGHT_S: dims after the value in seconds, off after four times as long; < 0 dims after -value and never
+	// goes off; 0 always on; UI_BACKLIGHT_20S_1M (JAF) dims after 20 s and goes off after 1 min
 	UI_SET_BRIGHTNESS, UI_SET_BACKLIGHT_S, UI_SET_THEME, UI_SET_LARGE_TEXT, UI_SET_HINTS,
 	UI_SET_REPLY_S, UI_SET_TOT_S, UI_SET_SQUELCH, UI_SET_MIC_GAIN, UI_SET_HEAR_ALL_DEFAULT, UI_SET_ALIAS_SHOW,
 	UI_SET_AUTO_LOCK_S, UI_SET_PTT_LOCKED,

@@ -4695,6 +4695,8 @@ static bool run_token(char *t, char *err, size_t len)
 	if (strcmp(t, "reboot") == 0) {		// power off and on: the screens start over, the settings stay
 		to_selected();	// the saved position is the selected channel's (radio-features.md 2.1)
 		view.scan = 0;
+		view.dmr.hear_all_latch = false;	// the radio core starts with the latch off
+		view.dmr.hear_all = view.monitor;
 		ui_app_init(&view);
 		advance(200);
 		return true;
