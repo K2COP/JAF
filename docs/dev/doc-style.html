@@ -1,0 +1,268 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 The RadioFoundry Authors -->
+<!-- Copyright (c) 2026 K2COP (JAF) -->
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Writing style · JAF</title>
+<meta name="description" content="Free, open multi-mode firmware for the Baofeng DM-32UV and DM-36.">
+<meta name="theme-color" content="#020916">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="JAF">
+<meta property="og:title" content="Writing style · JAF">
+<meta property="og:description" content="Free, open multi-mode firmware for the Baofeng DM-32UV and DM-36.">
+<meta property="og:url" content="https://k2cop.github.io/JAF/docs/dev/doc-style.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://k2cop.github.io/JAF/static/img/social.png?v=a9e66490e9">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="A Baofeng DM-32UV running JAF, showing a DMR caller.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="generator" content="site/jaf/build.py 0c95e314">
+<link rel="icon" href="../../static/jaf/img/icon.svg?v=a9e66490e9" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../static/img/apple-touch-icon.png?v=a9e66490e9">
+<link rel="stylesheet" href="../../static/css/tokens.css?v=a9e66490e9">
+<link rel="stylesheet" href="../../static/css/site.css?v=a9e66490e9">
+<link rel="stylesheet" href="../../static/jaf/jaf.css?v=a9e66490e9">
+<script>try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="jaf page-doc" data-root="../../" data-home="../../" data-api="" data-codeplug-numbering="w2wfp" data-gl-more="More">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+	<div class="wrap header-row">
+		<a class="brand jaf-brand" href="../../index.html" aria-label="JAF home">
+			<img src="../../static/jaf/img/wordmark.svg?v=a9e66490e9" alt="" width="92" height="28">
+		</a>
+		<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
+		<nav id="site-nav" class="site-nav" aria-label="Main"><a href="../../flash/index.html">Install</a><a href="../../codeplug/index.html">Codeplug</a><a href="../../guide/index.html">Guide</a><a href="../../radios/index.html">Radios</a><a href="../../features/index.html">Features</a><a href="../../docs/user/index.html" aria-current="page">Manual</a></nav>
+		<div class="header-tools">
+			<a class="header-github" href="https://github.com/K2COP/JAF" aria-label="JAF on GitHub" title="JAF on GitHub"><span class="icon icon-github" aria-hidden="true"></span></a>
+			<button class="theme-toggle" type="button" aria-label="Switch light and dark" title="Switch light and dark">◐</button>
+		</div>
+	</div>
+</header>
+<main id="main">
+<div class="wrap doc-layout">
+	<aside class="doc-side" aria-label="Developer Guide">
+		<p class="eyebrow"><a href="../../docs/index.html">Documentation</a> / Developer Guide</p>
+		<ul><li><a href="index.html">Developer Documentation</a></li><li><a href="adding-a-mode.html">Adding a Mode</a></li><li><a href="adding-a-radio.html">Adding a Radio</a></li><li><a href="architecture.html">Architecture</a></li><li><a href="board-registry.html">The Board Registry</a></li><li><a href="building.html">Building</a></li><li><a href="ci-runners.html">CI Runners and Images</a></li><li><a href="ci.html">Continuous Integration</a></li><li><a href="codec.html">The Codec</a></li><li><a href="codeplug-editor.html">The Codeplug Editor</a></li><li><a href="contributing.html">Contributing</a></li><li><a href="cps-and-codeplug.html">CPS, Codeplug and Settings</a></li><li><a href="debug-link.html">Debug Link</a></li><li><a href="doc-style.html" aria-current="page">Writing style</a></li><li><a href="glossary.html">Developer glossary</a></li><li><a href="manual-pdf.html">The User Manual PDF</a></li><li><a href="ram.html">Static RAM</a></li><li><a href="release.html">Releases</a></li><li><a href="stack-check.html">Stack Check</a></li><li><a href="testing.html">Testing</a></li><li><a href="translating.html">Translating</a></li><li><a href="web-flasher.html">The Web Flasher</a></li><li><a href="website.html">The Web Site</a></li></ul>
+	</aside>
+	<article class="prose doc-body">
+		<div class="notice info jaf-doc-note"><p>This is RadioFoundry&#x27;s manual. JAF has everything it describes, plus the features on JAF&#x27;s home page. Where it says radiofoundry.org, use this site instead. To install JAF, read the <a href="../../guide/index.html">Install guide</a></p></div>
+		
+		<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 The RadioFoundry Authors -->
+<h1 id="writing-style">Writing style</h1>
+<p>How we write everything people read in this project: the documentation, the text on the radio and the web site, code
+comments, commit messages and pull requests. For anything this page doesn't cover, use the
+<a href="https://developers.google.com/style">Google developer documentation style guide</a>.</p>
+<h2 id="for-all-text">For all text</h2>
+<ul>
+<li>Write natural, professional English, the way an engineer or a technical writer who is a native speaker would write it.
+Read the text aloud. If it sounds clipped or translated, rewrite it, and check the text around it.</li>
+<li>Be concise by leaving out what the reader doesn't need, not by dropping words from a sentence. Keep the connectives
+(so, then, because, to) that show how two ideas relate.</li>
+<li>Vary sentence length. One idea per sentence is a good default, but a row of very short sentences is as hard to read as
+one long one. Join ideas that belong together.</li>
+<li>Lead with what the reader cares about, and put detail after it.</li>
+<li>Prefer active verbs. Use the passive when who did it doesn't matter: &quot;The settings are stored in flash.&quot;</li>
+<li>Don't narrate a device as if it were a person: &quot;The calibration is missing&quot;, not &quot;The radio doesn't know its
+calibration&quot;.</li>
+<li>Use one term for one thing. The <a href="glossary.html">glossary</a> has the terms.</li>
+<li>Use US English (color, center, behavior).</li>
+<li>Don't imitate older text that breaks these rules.</li>
+</ul>
+<h2 id="text-on-the-radio-and-the-site">Text on the radio and the site</h2>
+<p>This applies to screens, buttons, error messages and the web site. The user manual follows it too, except for the rule
+on status labels.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Rule</th>
+<th>Write</th>
+<th>Not</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Use full sentences, and don't join two clauses with a colon to save words</td>
+<td>Turn the radio off and on to start RadioFoundry.</td>
+<td>Turn it off and on: it starts RadioFoundry.</td>
+</tr>
+<tr>
+<td>Put detail in a trailing phrase instead of a second clause</td>
+<td>This installation includes the radio's <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="../user/22-glossary.html#t-dmr">DMR</abbr> voice codec, previously saved in this browser.</td>
+<td>This browser saved this radio's codec earlier, and the installation uses it.</td>
+</tr>
+<tr>
+<td>Tell the user what to do, and when the action ends</td>
+<td>Keep the cable plugged in until this page says the installation is complete.</td>
+<td>Keep the cable as it is.</td>
+</tr>
+<tr>
+<td>Join the last step with a comma</td>
+<td>Hold SK1 until the screen shows IAP_B, then select Continue.</td>
+<td>Hold SK1. IAP_B shows. Continue.</td>
+</tr>
+<tr>
+<td>Name the thing instead of writing &quot;it&quot;</td>
+<td>Cannot join</td>
+<td>This radio can't join it</td>
+</tr>
+<tr>
+<td>Keep status labels, tooltips and readouts to a short state phrase</td>
+<td>Idle</td>
+<td>The radio answers and is idle</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Say only what the user needs at that point. Don't claim a result before it happens, and don't warn against something
+the user had no reason to do.</li>
+<li>Leave out internal terms such as loader, slot, <abbr class="gl" tabindex="0" title="System on chip: the processor and its on-chip peripherals." data-more="glossary.html#t-soc">SoC</abbr> and probe. Name things by what they do for the user.</li>
+<li>The site calls itself &quot;this page&quot;.</li>
+<li>Text on a small screen can be a phrase, but it still has to read as English.</li>
+<li>Mark new text for translation as <a href="translating.html">Translating</a> describes.</li>
+</ul>
+<h2 id="comments-commit-messages-and-pull-requests">Comments, commit messages and pull requests</h2>
+<ul>
+<li>Write plain engineering English: &quot;One link per run, shared by every step&quot;, not &quot;The link opens once, and every step
+after reuses what came&quot;.</li>
+<li>A comment says why the code is the way it is. The code already says what it does.</li>
+<li><a href="contributing.html#branches-and-pull-requests">Contributing</a> has the format of titles and branch names.</li>
+</ul>
+<h2 id="documentation-pages">Documentation pages</h2>
+<h3 id="what-goes-where">What goes where</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Directory</th>
+<th>Readers</th>
+<th>Contents</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>docs/user/</code></td>
+<td>Users</td>
+<td>The user manual, built for the site and as a PDF</td>
+</tr>
+<tr>
+<td><code>docs/dev/</code></td>
+<td>Contributors</td>
+<td>How to build, test, release and extend the project</td>
+</tr>
+<tr>
+<td><code>docs/spec/</code></td>
+<td>Contributors</td>
+<td>What the firmware does and the protocols it uses</td>
+</tr>
+<tr>
+<td><code>docs/testing/</code></td>
+<td>Contributors</td>
+<td>How to test, and the bring-up records</td>
+</tr>
+<tr>
+<td><code>docs/ux/</code></td>
+<td>Contributors</td>
+<td>The design of the user interface</td>
+</tr>
+</tbody>
+</table></div>
+<ul>
+<li>Each fact has one home. Find the page that covers the subject, change it there, and link to it from other pages.</li>
+<li>Text between <code>generated:</code> and <code>end generated</code> markers comes from another file. Change that file, then regenerate.</li>
+<li>Describe the firmware as it is on <code>main</code>. Planned work belongs in issues. Whether a feature is tested on a radio
+belongs in the bring-up records and the pull request.</li>
+<li>State a hardware fact directly, without the story of how it was found.</li>
+<li>Leave out dates and words that go out of date, such as &quot;currently&quot; and &quot;new&quot;.</li>
+<li><a href="https://github.com/K2COP/JAF/blob/next/AGENTS.md">AGENTS.md</a>, &quot;Generic docs&quot;, says which pages must not name a radio.</li>
+</ul>
+<h3 id="structure">Structure</h3>
+<ul>
+<li>Give each page one H1. Use sentence case for headings.</li>
+<li>Keep section numbers in specs. The code cites them (<code>docs/spec/aprs.md 4.2</code>), so renumbering a section means updating
+every citation.</li>
+<li>Prefer bullets for facts, options and steps, and number the steps when their order matters. Write each one as a full
+sentence that reads naturally. Use a paragraph only where the reasoning needs one, because the ideas depend on each
+other.</li>
+<li>Use a table for facts with the same attributes, such as settings and their defaults.</li>
+<li>Use relative links, with link text that says what the reader will find.</li>
+<li>Take pictures of the radio's screen from the generated gallery (<code>docs/ux/screens/</code>), and give every image alt text.</li>
+<li>Wrap lines at 120 characters.</li>
+</ul>
+<h3 id="format">Format</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Format</th>
+<th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Keys, buttons, menu items and screen names</td>
+<td>Bold</td>
+<td>Press <strong>Menu</strong>, then select <strong>Settings &gt; Display</strong>.</td>
+</tr>
+<tr>
+<td>Files, commands, switches, symbols and registers</td>
+<td>Code</td>
+<td>Set <code>CONFIG_APRS=n</code> in <code>config/features.mk</code>.</td>
+</tr>
+<tr>
+<td>Numbers with units</td>
+<td>A space between them</td>
+<td>12.5 kHz, 20 ms</td>
+</tr>
+<tr>
+<td>Transmit power</td>
+<td>Watts or milliwatts, not a level name</td>
+<td>5 W, 100 mW</td>
+</tr>
+</tbody>
+</table></div>
+<p>After you edit a page, run <code>python3 tools/check_doc_links.py</code> and <code>python3 tools/check_generic.py</code>.</p>
+
+		<nav class="prev-next"></nav>
+		<p class="muted small"><a href="https://github.com/K2COP/JAF/blob/next/docs/dev/doc-style.md">View the source of this page</a></p>
+	</article>
+	<aside class="doc-toc" aria-label="On this page">
+		<p class="eyebrow">On this page</p>
+		<ul><li class="l2"><a href="#for-all-text">For all text</a></li><li class="l2"><a href="#text-on-the-radio-and-the-site">Text on the radio and the site</a></li><li class="l2"><a href="#comments-commit-messages-and-pull-requests">Comments, commit messages and pull requests</a></li><li class="l2"><a href="#documentation-pages">Documentation pages</a></li><li class="l3"><a href="#what-goes-where">What goes where</a></li><li class="l3"><a href="#structure">Structure</a></li><li class="l3"><a href="#format">Format</a></li></ul>
+	</aside>
+</div>
+
+</main>
+<footer class="site-footer jaf-footer">
+	
+	<div class="wrap jaf-footer-grid">
+		<div class="jaf-footer-brand">
+			<img src="../../static/jaf/img/wordmark.svg?v=a9e66490e9" alt="JAF" width="92" height="28">
+			<p>Just Another Firmware. All the modes. None of the drama.</p>
+			<p class="small muted">JAF is MIT licensed. The voice codec is not part of it.</p>
+		</div>
+		<div>
+			<h2>Help</h2>
+			<p><a href="https://github.com/K2COP/JAF/issues">Report a problem on GitHub</a></p>
+			<p><a href="../../guide/index.html">Install guide</a></p>
+			<p><a href="../../docs/user/20-troubleshooting.html">Troubleshooting</a></p>
+			<p><a href="https://github.com/K2COP/JAF/releases">All releases</a></p>
+		</div>
+		<div>
+			<h2>Credits</h2>
+			<p class="small">Built on RadioFoundry, with work from MM COMTECH (KE0TSE) and lyra XE1POC. The installer and Codeplug Editor are RadioFoundry&#x27;s.</p>
+		</div>
+	</div>
+	<div class="wrap footer-row">
+		<p class="small muted">JAF is not made or endorsed by Baofeng, RadioFoundry or MM COMTECH. Baofeng, DM-32UV and DM-36 are names of their owners.</p>
+		<p class="build-stamp"><a href="https://github.com/K2COP/JAF/releases/tag/v0.8.0-beta">JAF v0.8.0-beta</a> · <a href="https://github.com/K2COP/JAF/releases">Release notes</a> · <a href="https://github.com/K2COP/JAF/commit/0c95e3146da71e2df4741acaa8e09519a2474337">0c95e314-dirty</a> · <time datetime="2027-01-01T05:20Z">2027-01-01 05:20 UTC</time></p>
+	</div>
+</footer>
+<script type="module" src="../../static/js/site.js?v=a9e66490e9"></script>
+
+</body>
+</html>

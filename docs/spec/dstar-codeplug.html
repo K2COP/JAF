@@ -1,0 +1,310 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 The RadioFoundry Authors -->
+<!-- Copyright (c) 2026 K2COP (JAF) -->
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D-STAR in the codeplug · JAF</title>
+<meta name="description" content="Free, open multi-mode firmware for the Baofeng DM-32UV and DM-36.">
+<meta name="theme-color" content="#020916">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="JAF">
+<meta property="og:title" content="D-STAR in the codeplug · JAF">
+<meta property="og:description" content="Free, open multi-mode firmware for the Baofeng DM-32UV and DM-36.">
+<meta property="og:url" content="https://k2cop.github.io/JAF/docs/spec/dstar-codeplug.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://k2cop.github.io/JAF/static/img/social.png?v=a9e66490e9">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="A Baofeng DM-32UV running JAF, showing a DMR caller.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="generator" content="site/jaf/build.py 0c95e314">
+<link rel="icon" href="../../static/jaf/img/icon.svg?v=a9e66490e9" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../static/img/apple-touch-icon.png?v=a9e66490e9">
+<link rel="stylesheet" href="../../static/css/tokens.css?v=a9e66490e9">
+<link rel="stylesheet" href="../../static/css/site.css?v=a9e66490e9">
+<link rel="stylesheet" href="../../static/jaf/jaf.css?v=a9e66490e9">
+<script>try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="jaf page-doc" data-root="../../" data-home="../../" data-api="" data-codeplug-numbering="w2wfp" data-gl-more="More">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+	<div class="wrap header-row">
+		<a class="brand jaf-brand" href="../../index.html" aria-label="JAF home">
+			<img src="../../static/jaf/img/wordmark.svg?v=a9e66490e9" alt="" width="92" height="28">
+		</a>
+		<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
+		<nav id="site-nav" class="site-nav" aria-label="Main"><a href="../../flash/index.html">Install</a><a href="../../codeplug/index.html">Codeplug</a><a href="../../guide/index.html">Guide</a><a href="../../radios/index.html">Radios</a><a href="../../features/index.html">Features</a><a href="../../docs/user/index.html" aria-current="page">Manual</a></nav>
+		<div class="header-tools">
+			<a class="header-github" href="https://github.com/K2COP/JAF" aria-label="JAF on GitHub" title="JAF on GitHub"><span class="icon icon-github" aria-hidden="true"></span></a>
+			<button class="theme-toggle" type="button" aria-label="Switch light and dark" title="Switch light and dark">◐</button>
+		</div>
+	</div>
+</header>
+<main id="main">
+<div class="wrap doc-layout">
+	<aside class="doc-side" aria-label="Specifications">
+		<p class="eyebrow"><a href="../../docs/index.html">Documentation</a> / Specifications</p>
+		<ul><li><a href="index.html">Specifications</a></li><li><a href="air-interface.html">Air interface</a></li><li><a href="airband-and-broadcast.html">Air band AM receive and broadcast FM receive</a></li><li><a href="aprs.html">APRS</a></li><li><a href="bluetooth.html">Bluetooth</a></li><li><a href="capabilities.html">Capabilities</a></li><li><a href="channel-modes.html">Channel modes</a></li><li><a href="codec-dm1701.html">DM-1701: hosting the AMBE+2 codec</a></li><li><a href="codec-dm1801pro.html">DM-1801 Pro: the AMBE+2 codec and how it is called</a></li><li><a href="codec-dm32.html">DM-32UV: hosting the AMBE+2 codec</a></li><li><a href="codec-md380.html">MD-380: hosting the AMBE+2 codec</a></li><li><a href="codec-md9600.html">MD-9600: hosting the AMBE+2 codec</a></li><li><a href="codec-mduv380.html">MD-UV380 / MD-UV390: hosting the AMBE+2 codec</a></li><li><a href="codec-placement.html">Codec placement: moving the stock codec to where RadioFoundry wants it</a></li><li><a href="codeplug-g77.html">CPS codeplug files (.g77)</a></li><li><a href="codeplug-native.html">Native codeplug (draft)</a></li><li><a href="codeplug-port.html">Codeplug port: vendor codeplug to RadioFoundry</a></li><li><a href="codeplug-settings.html">Codeplug settings area</a></li><li><a href="codeplug-stock-anytone.html">Stock AnyTone codeplugs</a></li><li><a href="codeplug-stock-tyt.html">Stock TYT-family codeplugs</a></li><li><a href="cps-fast.html">Fast codeplug protocol</a></li><li><a href="cps-protocol.html">CPS protocol</a></li><li><a href="crash-log.html">Crash log</a></li><li><a href="debuglink.html">USB debug link</a></li><li><a href="display-st7789.html">ST7789-class panel on the i8080 bus</a></li><li><a href="dm32-migration.html">DM-32UV flashing and migration from the vendor firmware</a></li><li><a href="dm32-stock-codeplug.html">DM-32UV stock codeplug</a></li><li><a href="dm32-stock-cps.html">DM-32UV vendor programming protocol (interop facts)</a></li><li><a href="dmr-data.html">DMR data services</a></li><li><a href="dmr-emergency.html">DMR emergency</a></li><li><a href="dmr-modem.html">DMR modem behavior and the `dmr_modem` HAL contract</a></li><li><a href="dmr-roaming.html">DMR repeater roaming</a></li><li><a href="dmr-trunking-codeplug.html">DMR Tier III in the codeplug</a></li><li><a href="dmr-trunking.html">DMR Tier III trunking (mobile station)</a></li><li><a href="dmr-voice.html">DMR voice calls</a></li><li><a href="dstar-codeplug.html" aria-current="page">D-STAR in the codeplug</a></li><li><a href="dstar.html">D-STAR DV</a></li><li><a href="flash-parts.html">Flash parts</a></li><li><a href="fota.html">FOTA updates</a></li><li><a href="gotchas.html">Gotchas: DMR modem and radio bring-up</a></li><li><a href="gotchas/01-hrc6000-timing.html">Gotchas 1: DMR modem timing: HR_C6000</a></li><li><a href="gotchas/02-hrc7000-timing.html">Gotchas 2: DMR modem timing: HR_C7000</a></li><li><a href="gotchas/03-tx-rx-pa.html">Gotchas 3: TX/RX state and PA handling</a></li><li><a href="gotchas/04-codec.html">Gotchas 4: AMBE codec calling</a></li><li><a href="gotchas/05-data-bursts.html">Gotchas 5: Data bursts, CRCs and rates</a></li><li><a href="gotchas/06-privacy.html">Gotchas 6: Privacy</a></li><li><a href="gotchas/07-ars-tms-lrrp.html">Gotchas 7: ARS, TMS, LRRP, UDT</a></li><li><a href="gotchas/08-hotspot.html">Gotchas 8: Hotspot / MMDVM</a></li><li><a href="gotchas/09-usb.html">Gotchas 9: USB and CDC-NCM</a></li><li><a href="gotchas/10-flash.html">Gotchas 10: Flash and storage</a></li><li><a href="gotchas/11-calibration.html">Gotchas 11: Calibration</a></li><li><a href="gotchas/12-memory.html">Gotchas 12: Memory and RAM limits</a></li><li><a href="gotchas/13-build.html">Gotchas 13: Build and toolchain</a></li><li><a href="gotchas/14-sfr.html">Gotchas 14: SFR (single frequency repeater)</a></li><li><a href="gotchas/16-input.html">Gotchas 16: Input</a></li><li><a href="gotchas/17-scan.html">Gotchas 17: Scan</a></li><li><a href="gotchas/18-dstar.html">Gotchas 18: D-STAR</a></li><li><a href="ham-trunking.html">Recommended ham trunked systems</a></li><li><a href="hardware-anytone.html">Anytone AT-D868UV / AT-D878UV / AT-D578UV hardware</a></li><li><a href="hardware-db25d.html">Radioddity DB25-D PRO hardware</a></li><li><a href="hardware-dm1701.html">Baofeng DM-1701 hardware (and its STM32 siblings)</a></li><li><a href="hardware-dm1801pro.html">Baofeng DM-1801 Pro hardware</a></li><li><a href="hardware-dm32.html">Baofeng DM-32UV hardware</a></li><li><a href="hardware-dm36.html">Baofeng DM-36 hardware</a></li><li><a href="hardware-md380.html">TYT MD-380 hardware (MD-390, Retevis RT3, and the &quot;G&quot; GPS models)</a></li><li><a href="hardware-md9600.html">TYT MD-9600 / Retevis RT90 hardware (mobile)</a></li><li><a href="hardware-mduv380.html">TYT MD-UV380 hardware (MD-UV390, Retevis RT3S, 5 W and 10 W)</a></li><li><a href="hardware-rt10.html">Retevis RT10 hardware</a></li><li><a href="hardware-uv5r-chirp-image.html">CHIRP image of the Baofeng UV-5R</a></li><li><a href="hrc6000-registers.html">HR_C6000 register reference</a></li><li><a href="iddb-compact.html">Compact DMR ID database (format C)</a></li><li><a href="image-stamp.html">Image stamp</a></li><li><a href="mbe-2400.html">The 2400 bit/s MBE codec</a></li><li><a href="mbe.html">The MBE voice core</a></li><li><a href="md380-migration.html">MD-380 migration from stock firmware</a></li><li><a href="mdns.html">mDNS and DNS-SD on the USB network link</a></li><li><a href="mmdvm-protocol.html">The MMDVM modem protocol, as a DMR-only radio must speak it</a></li><li><a href="modem-hrc6000.html">HR_C6000 as a DMR modem</a></li><li><a href="modem-hrc7000.html">HR_C7000 as a DMR modem</a></li><li><a href="modem-sct.html">SCT DMR basebands</a></li><li><a href="nand-blocks.html">Block-mapped NAND for the ID database</a></li><li><a href="nand-sectors.html">NOR-like sectors over NAND</a></li><li><a href="nxdn-codeplug.html">NXDN in the codeplug</a></li><li><a href="nxdn.html">NXDN</a></li><li><a href="open-firmware-cps.html">Open-firmware CPS interoperability</a></li><li><a href="p25-codeplug.html">P25 in the codeplug</a></li><li><a href="p25-phase2.html">P25 Phase 2 receive</a></li><li><a href="p25-trunking.html">P25 trunking</a></li><li><a href="p25.html">P25</a></li><li><a href="pa-keyup.html">DMR PA key-up</a></li><li><a href="platform-hrc7000.html">HR_C7000 platform</a></li><li><a href="position.html">Position</a></li><li><a href="ppp.html">PPP on the serial host link</a></li><li><a href="qdmr-yaml.html">qdmr YAML codeplug</a></li><li><a href="radio-features.html">Everyday radio features</a></li><li><a href="radios.html">Radios: hardware survey and port plan</a></li><li><a href="rf-fd6818.html">FD6818 RF transceiver</a></li><li><a href="rf-wx4818n.html">WX4818N-class RF transceiver</a></li><li><a href="rx2-link.html">The second receiver&#x27;s link</a></li><li><a href="satellite.html">Satellite Tracking</a></li><li><a href="settings-store.html">Settings store and safe flash writes</a></li><li><a href="sfr.html">Single frequency repeater (SFR)</a></li><li><a href="snmp.html">SNMP agent</a></li><li><a href="spi-nand-bbt.html">A per-block bad-block table over an SPI NAND</a></li><li><a href="spi-nand-lut.html">The factory block map over an SPI NAND</a></li><li><a href="split-duplex.html">Split duplex repeater (two radios as one duplex MMDVM modem)</a></li><li><a href="stub-at32f43x.html">AT32F43x flash stub</a></li><li><a href="stub-entry.html">Stub entry</a></li><li><a href="stub-gd32f30x.html">GD32F30x flash stub</a></li><li><a href="stub-stm32f4.html">STM32F4 flash stub</a></li><li><a href="support-info.html">Support info</a></li><li><a href="tcp-services.html">TCP services on the USB network link</a></li><li><a href="temperature.html">Temperature sensors and the fan</a></li><li><a href="tftp.html">TFTP codeplug access on the USB network link</a></li><li><a href="ui.html">The user interface</a></li><li><a href="usb-audio.html">Analog and DMR voice over USB: feasibility and design</a></li><li><a href="usb-network.html">USB network personality and the IP gateway</a></li><li><a href="usrp-adpcm.html">USRP ADPCM voice: design</a></li><li><a href="usrp-asl3.html">ASL3 USRP channel driver: behavior</a></li><li><a href="watchdog.html">Hardware watchdog</a></li><li><a href="ysf-air.html">YSF on the air</a></li><li><a href="ysf-app.html">YSF applications: voice codecs, positions, messages, rooms</a></li><li><a href="ysf-codeplug.html">YSF in the codeplug</a></li><li><a href="ysf.html">YSF (C4FM)</a></li><li><a href="zone-share.html">Zone sharing over DMR data</a></li></ul>
+	</aside>
+	<article class="prose doc-body">
+		<div class="notice info jaf-doc-note"><p>This is RadioFoundry&#x27;s manual. JAF has everything it describes, plus the features on JAF&#x27;s home page. Where it says radiofoundry.org, use this site instead. To install JAF, read the <a href="../../guide/index.html">Install guide</a></p></div>
+		
+		<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 The RadioFoundry Authors -->
+<h1 id="d-star-in-the-codeplug">D-STAR in the codeplug</h1>
+<p>The stored records of D-STAR DV channels, on the generic layer of <a href="channel-modes.html">channel-modes.md</a>. The radio
+header the fields go into is <a href="dstar.html">dstar.md</a> 3.1, the slow data message 3.5. The firmware's codec is
+<code>core/dstar/dstar_codeplug.c</code> (<code>CONFIG_DSTAR</code>); the <abbr class="gl" tabindex="0" title="The radio&#x27;s programming: channels, zones, contacts, talkgroup lists, DMR ID." data-more="../dev/cps-and-codeplug.html">Codeplug</abbr> Editor's is <code>site/static/js/codeplug/mode_dstar.js</code>. The
+radio core runs a channel of kind 6 where the build has <code>CONFIG_DSTAR</code> and the board's air interface carries D-STAR
+(<a href="dstar.html">dstar.md</a> 5); elsewhere it is parked (<a href="channel-modes.html">channel-modes.md</a> 6).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Id</th>
+<th>Kind</th>
+<th>System type</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>6</td>
+<td>D-STAR DV (short name <code>DV</code>)</td>
+<td>none: a D-STAR channel names no system</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="1-text-fields">1. Text fields</h2>
+<p>Every text field below is stored as it goes on air: <abbr class="gl" tabindex="0" title="The 7-bit character set of plain text." data-more="../dev/glossary.html#t-ascii">ASCII</abbr>, padded with spaces to its full length, not terminated.
+Every reader cleans a field the same way, so a field is safe whatever its bytes:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Stored byte</th>
+<th>Read as</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0x00</code>, <code>0xFF</code> (a zeroed, erased or short record)</td>
+<td>A space</td>
+</tr>
+<tr>
+<td><code>a</code>-<code>z</code></td>
+<td>Upper case, in a callsign field</td>
+</tr>
+<tr>
+<td>Outside the field's characters</td>
+<td>A space</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Characters</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Callsign fields (UR, RPT1, RPT2, MY, suffix)</td>
+<td><code>A</code>-<code>Z</code>, <code>0</code>-<code>9</code>, space and <code>/</code></td>
+</tr>
+<tr>
+<td>Message</td>
+<td>Printable ASCII, <code>0x20</code>-<code>0x7E</code>, both cases</td>
+</tr>
+</tbody>
+</table></div>
+<p>The callsign characters are the ones that callsigns and the gateway commands of 2.3 use. The firmware keeps every
+other character out of a header it sends. A writer cleans a field the same way before storing it, and pads a field
+shorter than its length with spaces.</p>
+<h2 id="2-channel-kind-6">2. Channel (kind 6)</h2>
+<p>The tag (<a href="channel-modes.html">channel-modes.md</a> 2): no system (<code>0xFF</code>), no fallback. Flag bit 0, <abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">transmit</abbr> allowed, is
+set on a new channel, because D-STAR is an amateur mode the user transmits on. The base record rule still applies:
+the base record is the safe stand-in (<abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="../user/22-glossary.html#t-dmr">DMR</abbr>, <abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">receive</abbr> only, the channel's frequencies), written before the tag. Flag bits
+4-7 are 0.</p>
+<h3 id="21-parameter-block">2.1 Parameter block</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Size</th>
+<th>Field</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>8</td>
+<td>UR: the station called. Blank (all spaces once cleaned) reads as <code>CQCQCQ  </code>. One letter and nothing else, in any place, reads as that letter in the eighth place after seven spaces (a gateway command, 2.3)</td>
+</tr>
+<tr>
+<td>8</td>
+<td>8</td>
+<td>RPT1: the departure repeater. Blank on a direct channel</td>
+</tr>
+<tr>
+<td>16</td>
+<td>8</td>
+<td>RPT2: the destination repeater (the gateway, to go beyond the repeater). Blank on a direct channel</td>
+</tr>
+<tr>
+<td>24</td>
+<td>1</td>
+<td>Flags. Bit 0: via a repeater (clear: direct between radios). Bits 1-7 are reserved: written 0 by a new channel, kept as found on a rewrite. <code>0xFF</code> (an erased byte) reads as 0</td>
+</tr>
+</tbody>
+</table></div>
+<p>A zeroed block, or none, is a direct channel calling CQ: UR <code>CQCQCQ  </code>, RPT1 and RPT2 blank, flags 0. A block shorter
+than 25 octets reads its missing octets as zero. Later fields are appended after offset 24, and a reader that finds
+octets there keeps them.</p>
+<p>The base record carries:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Record field</th>
+<th>Use</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Name, RX and TX frequency, power, TX time-out, scan skip</td>
+<td>As any channel. A repeater's split is the record's RX and TX</td>
+</tr>
+<tr>
+<td>Bandwidth</td>
+<td>Not used: D-STAR runs at 12.5 kHz</td>
+</tr>
+<tr>
+<td>Contact, RX group list, color code, timeslot, per-channel DMR ID</td>
+<td>Kept, not read</td>
+</tr>
+<tr>
+<td>Mode, receive only</td>
+<td>DMR, receive only, always (the safe stand-in)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="22-the-header-the-radio-sends">2.2 The header the radio sends</h3>
+<p>At PTT the radio builds the radio header from the channel's block and the radio-wide record (3):
+<a href="dstar.html">dstar.md</a> 5.3 has the table. Two rules there change what a stored field means:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Stored</th>
+<th>Sent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>RPT1 that names a repeater (not blank, not <code>DIRECT</code>) with flag bit 0 clear</td>
+<td>Flag 1 still says via a repeater</td>
+</tr>
+<tr>
+<td>RPT1 or RPT2 ending in a space and one letter before the eighth place (<code>Q1RP B</code>)</td>
+<td>The letter in the eighth place (<code>Q1RP   B</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="23-gateway-commands-in-ur">2.3 Gateway commands in UR</h3>
+<p>Amateur D-STAR gateways commonly take commands in the UR field (<a href="dstar.html">dstar.md</a> 6). A channel may store one as
+its UR, which then goes with every transmission on the channel: a reflector link such as <code>REF030CL</code>, or a one-letter
+command (<code>U</code> unlink, <code>E</code> echo, <code>I</code> information).</p>
+<p>A gateway reads all eight bytes, so a one-letter command must be in the eighth place: <code>I       </code> is a call to a
+station named I, which no gateway answers. No callsign is one character, so a reader and a writer both move a lone
+letter there (2.1), whether the letter was typed alone or stored by a tool that trimmed the spaces in front of it.</p>
+<p>The radio's own helpers send a command for a single transmission without changing the stored channel
+(<a href="dstar.html">dstar.md</a> 6).</p>
+<h2 id="3-radio-wide-record-kind-6">3. Radio-wide record (kind 6)</h2>
+<p>The station: who the radio is on D-STAR. Key <code>0x0A00</code> + 6 = <code>0x0A06</code> (<code>0x0A09</code> with <code>CONFIG_CODEPLUG_W2WFP</code>, <a href="channel-modes.html">channel-modes.md</a> 4.1) (<a href="channel-modes.html">channel-modes.md</a> 5.5):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Size</th>
+<th>Field</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>8</td>
+<td>MY: this radio's callsign (callsign characters, 1). Blank or absent: no callsign, and D-STAR doesn't <abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">transmit</abbr> (<a href="dstar.html">dstar.md</a> 5.2)</td>
+</tr>
+<tr>
+<td>8</td>
+<td>4</td>
+<td>MY suffix. Blank: none (four spaces on air)</td>
+</tr>
+<tr>
+<td>12</td>
+<td>20</td>
+<td>The slow data message (message characters, 1). Blank: no message is sent</td>
+</tr>
+</tbody>
+</table></div>
+<p>Absent, zeroed or short, every field that is missing reads blank. The callsign is never taken from the radio name or
+the <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="../user/22-glossary.html#t-dmr">DMR</abbr> settings, except in a build with <code>CONFIG_CODEPLUG_W2WFP</code> (<a href="dstar.html">dstar.md</a> 5.2). Later fields are appended after offset 31, and a reader that finds octets there keeps them.</p>
+<p>The station is this record only: it is not in the settings store. A record written while the radio is on a D-STAR
+channel takes effect at once, or at the end of a transmission in progress.</p>
+<p>The <abbr class="gl" tabindex="0" title="The radio&#x27;s programming: channels, zones, contacts, talkgroup lists, DMR ID." data-more="../dev/cps-and-codeplug.html">Codeplug</abbr> Editor and the radio (Settings &gt; My radio) write no record while all three fields are blank, and remove
+one that becomes so, unless it has octets past offset 31.</p>
+<h2 id="4-writing-from-the-radio">4. Writing from the radio</h2>
+<p><code>dstar_chan_write</code> writes a channel's tag as a D-STAR channel, for the radio's own channel editor, as
+<a href="channel-modes.html">channel-modes.md</a> 2.4 gives: the caller writes the base record first as the safe stand-in under the
+same name, then the tag of kind 6 with no system, <abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">transmit</abbr> allowed from the channel, and the block. A cut between the
+two leaves a harmless receive-only channel.</p>
+<p>A tag of kind 6 already live at that number under that name keeps what this firmware doesn't know: the tag's reserved
+flag bits, the block's reserved flag bits and any octets past offset 24, up to the generic layer's 64. Any other tag at
+the number is replaced whole.</p>
+<h2 id="5-sharing">5. Sharing</h2>
+<p>A zone share carries a D-STAR channel's tag as it is (<a href="zone-share.html">zone-share.md</a> 4.2): the block is 25 octets,
+inside the share's limit of 64. The radio-wide record (the callsign, the suffix and the message) is never shared.</p>
+<h2 id="6-tests">6. Tests</h2>
+<p><code>tests/host/dstarCodeplugTest.c</code> and <code>site/tests/modes.test.mjs</code> read the same vectors
+(<code>tests/vectors/channel-modes.txt</code>: <code>dstarchan</code>, <code>dstarenc</code>, <code>dstarstation</code>), so the firmware and the editor decode and
+encode every case alike.</p>
+
+		<nav class="prev-next"></nav>
+		<p class="muted small"><a href="https://github.com/K2COP/JAF/blob/next/docs/spec/dstar-codeplug.md">View the source of this page</a></p>
+	</article>
+	<aside class="doc-toc" aria-label="On this page">
+		<p class="eyebrow">On this page</p>
+		<ul><li class="l2"><a href="#1-text-fields">1. Text fields</a></li><li class="l2"><a href="#2-channel-kind-6">2. Channel (kind 6)</a></li><li class="l3"><a href="#21-parameter-block">2.1 Parameter block</a></li><li class="l3"><a href="#22-the-header-the-radio-sends">2.2 The header the radio sends</a></li><li class="l3"><a href="#23-gateway-commands-in-ur">2.3 Gateway commands in UR</a></li><li class="l2"><a href="#3-radio-wide-record-kind-6">3. Radio-wide record (kind 6)</a></li><li class="l2"><a href="#4-writing-from-the-radio">4. Writing from the radio</a></li><li class="l2"><a href="#5-sharing">5. Sharing</a></li><li class="l2"><a href="#6-tests">6. Tests</a></li></ul>
+	</aside>
+</div>
+
+</main>
+<footer class="site-footer jaf-footer">
+	
+	<div class="wrap jaf-footer-grid">
+		<div class="jaf-footer-brand">
+			<img src="../../static/jaf/img/wordmark.svg?v=a9e66490e9" alt="JAF" width="92" height="28">
+			<p>Just Another Firmware. All the modes. None of the drama.</p>
+			<p class="small muted">JAF is MIT licensed. The voice codec is not part of it.</p>
+		</div>
+		<div>
+			<h2>Help</h2>
+			<p><a href="https://github.com/K2COP/JAF/issues">Report a problem on GitHub</a></p>
+			<p><a href="../../guide/index.html">Install guide</a></p>
+			<p><a href="../../docs/user/20-troubleshooting.html">Troubleshooting</a></p>
+			<p><a href="https://github.com/K2COP/JAF/releases">All releases</a></p>
+		</div>
+		<div>
+			<h2>Credits</h2>
+			<p class="small">Built on RadioFoundry, with work from MM COMTECH (KE0TSE) and lyra XE1POC. The installer and Codeplug Editor are RadioFoundry&#x27;s.</p>
+		</div>
+	</div>
+	<div class="wrap footer-row">
+		<p class="small muted">JAF is not made or endorsed by Baofeng, RadioFoundry or MM COMTECH. Baofeng, DM-32UV and DM-36 are names of their owners.</p>
+		<p class="build-stamp"><a href="https://github.com/K2COP/JAF/releases/tag/v0.8.0-beta">JAF v0.8.0-beta</a> · <a href="https://github.com/K2COP/JAF/releases">Release notes</a> · <a href="https://github.com/K2COP/JAF/commit/0c95e3146da71e2df4741acaa8e09519a2474337">0c95e314-dirty</a> · <time datetime="2027-01-01T05:20Z">2027-01-01 05:20 UTC</time></p>
+	</div>
+</footer>
+<script type="module" src="../../static/js/site.js?v=a9e66490e9"></script>
+
+</body>
+</html>

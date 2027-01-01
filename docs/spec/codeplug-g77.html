@@ -1,0 +1,493 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 The RadioFoundry Authors -->
+<!-- Copyright (c) 2026 K2COP (JAF) -->
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CPS codeplug files (.g77) · JAF</title>
+<meta name="description" content="Free, open multi-mode firmware for the Baofeng DM-32UV and DM-36.">
+<meta name="theme-color" content="#020916">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="JAF">
+<meta property="og:title" content="CPS codeplug files (.g77) · JAF">
+<meta property="og:description" content="Free, open multi-mode firmware for the Baofeng DM-32UV and DM-36.">
+<meta property="og:url" content="https://k2cop.github.io/JAF/docs/spec/codeplug-g77.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://k2cop.github.io/JAF/static/img/social.png?v=a9e66490e9">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="A Baofeng DM-32UV running JAF, showing a DMR caller.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="generator" content="site/jaf/build.py 0c95e314">
+<link rel="icon" href="../../static/jaf/img/icon.svg?v=a9e66490e9" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../static/img/apple-touch-icon.png?v=a9e66490e9">
+<link rel="stylesheet" href="../../static/css/tokens.css?v=a9e66490e9">
+<link rel="stylesheet" href="../../static/css/site.css?v=a9e66490e9">
+<link rel="stylesheet" href="../../static/jaf/jaf.css?v=a9e66490e9">
+<script>try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="jaf page-doc" data-root="../../" data-home="../../" data-api="" data-codeplug-numbering="w2wfp" data-gl-more="More">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+	<div class="wrap header-row">
+		<a class="brand jaf-brand" href="../../index.html" aria-label="JAF home">
+			<img src="../../static/jaf/img/wordmark.svg?v=a9e66490e9" alt="" width="92" height="28">
+		</a>
+		<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
+		<nav id="site-nav" class="site-nav" aria-label="Main"><a href="../../flash/index.html">Install</a><a href="../../codeplug/index.html">Codeplug</a><a href="../../guide/index.html">Guide</a><a href="../../radios/index.html">Radios</a><a href="../../features/index.html">Features</a><a href="../../docs/user/index.html" aria-current="page">Manual</a></nav>
+		<div class="header-tools">
+			<a class="header-github" href="https://github.com/K2COP/JAF" aria-label="JAF on GitHub" title="JAF on GitHub"><span class="icon icon-github" aria-hidden="true"></span></a>
+			<button class="theme-toggle" type="button" aria-label="Switch light and dark" title="Switch light and dark">◐</button>
+		</div>
+	</div>
+</header>
+<main id="main">
+<div class="wrap doc-layout">
+	<aside class="doc-side" aria-label="Specifications">
+		<p class="eyebrow"><a href="../../docs/index.html">Documentation</a> / Specifications</p>
+		<ul><li><a href="index.html">Specifications</a></li><li><a href="air-interface.html">Air interface</a></li><li><a href="airband-and-broadcast.html">Air band AM receive and broadcast FM receive</a></li><li><a href="aprs.html">APRS</a></li><li><a href="bluetooth.html">Bluetooth</a></li><li><a href="capabilities.html">Capabilities</a></li><li><a href="channel-modes.html">Channel modes</a></li><li><a href="codec-dm1701.html">DM-1701: hosting the AMBE+2 codec</a></li><li><a href="codec-dm1801pro.html">DM-1801 Pro: the AMBE+2 codec and how it is called</a></li><li><a href="codec-dm32.html">DM-32UV: hosting the AMBE+2 codec</a></li><li><a href="codec-md380.html">MD-380: hosting the AMBE+2 codec</a></li><li><a href="codec-md9600.html">MD-9600: hosting the AMBE+2 codec</a></li><li><a href="codec-mduv380.html">MD-UV380 / MD-UV390: hosting the AMBE+2 codec</a></li><li><a href="codec-placement.html">Codec placement: moving the stock codec to where RadioFoundry wants it</a></li><li><a href="codeplug-g77.html" aria-current="page">CPS codeplug files (.g77)</a></li><li><a href="codeplug-native.html">Native codeplug (draft)</a></li><li><a href="codeplug-port.html">Codeplug port: vendor codeplug to RadioFoundry</a></li><li><a href="codeplug-settings.html">Codeplug settings area</a></li><li><a href="codeplug-stock-anytone.html">Stock AnyTone codeplugs</a></li><li><a href="codeplug-stock-tyt.html">Stock TYT-family codeplugs</a></li><li><a href="cps-fast.html">Fast codeplug protocol</a></li><li><a href="cps-protocol.html">CPS protocol</a></li><li><a href="crash-log.html">Crash log</a></li><li><a href="debuglink.html">USB debug link</a></li><li><a href="display-st7789.html">ST7789-class panel on the i8080 bus</a></li><li><a href="dm32-migration.html">DM-32UV flashing and migration from the vendor firmware</a></li><li><a href="dm32-stock-codeplug.html">DM-32UV stock codeplug</a></li><li><a href="dm32-stock-cps.html">DM-32UV vendor programming protocol (interop facts)</a></li><li><a href="dmr-data.html">DMR data services</a></li><li><a href="dmr-emergency.html">DMR emergency</a></li><li><a href="dmr-modem.html">DMR modem behavior and the `dmr_modem` HAL contract</a></li><li><a href="dmr-roaming.html">DMR repeater roaming</a></li><li><a href="dmr-trunking-codeplug.html">DMR Tier III in the codeplug</a></li><li><a href="dmr-trunking.html">DMR Tier III trunking (mobile station)</a></li><li><a href="dmr-voice.html">DMR voice calls</a></li><li><a href="dstar-codeplug.html">D-STAR in the codeplug</a></li><li><a href="dstar.html">D-STAR DV</a></li><li><a href="flash-parts.html">Flash parts</a></li><li><a href="fota.html">FOTA updates</a></li><li><a href="gotchas.html">Gotchas: DMR modem and radio bring-up</a></li><li><a href="gotchas/01-hrc6000-timing.html">Gotchas 1: DMR modem timing: HR_C6000</a></li><li><a href="gotchas/02-hrc7000-timing.html">Gotchas 2: DMR modem timing: HR_C7000</a></li><li><a href="gotchas/03-tx-rx-pa.html">Gotchas 3: TX/RX state and PA handling</a></li><li><a href="gotchas/04-codec.html">Gotchas 4: AMBE codec calling</a></li><li><a href="gotchas/05-data-bursts.html">Gotchas 5: Data bursts, CRCs and rates</a></li><li><a href="gotchas/06-privacy.html">Gotchas 6: Privacy</a></li><li><a href="gotchas/07-ars-tms-lrrp.html">Gotchas 7: ARS, TMS, LRRP, UDT</a></li><li><a href="gotchas/08-hotspot.html">Gotchas 8: Hotspot / MMDVM</a></li><li><a href="gotchas/09-usb.html">Gotchas 9: USB and CDC-NCM</a></li><li><a href="gotchas/10-flash.html">Gotchas 10: Flash and storage</a></li><li><a href="gotchas/11-calibration.html">Gotchas 11: Calibration</a></li><li><a href="gotchas/12-memory.html">Gotchas 12: Memory and RAM limits</a></li><li><a href="gotchas/13-build.html">Gotchas 13: Build and toolchain</a></li><li><a href="gotchas/14-sfr.html">Gotchas 14: SFR (single frequency repeater)</a></li><li><a href="gotchas/16-input.html">Gotchas 16: Input</a></li><li><a href="gotchas/17-scan.html">Gotchas 17: Scan</a></li><li><a href="gotchas/18-dstar.html">Gotchas 18: D-STAR</a></li><li><a href="ham-trunking.html">Recommended ham trunked systems</a></li><li><a href="hardware-anytone.html">Anytone AT-D868UV / AT-D878UV / AT-D578UV hardware</a></li><li><a href="hardware-db25d.html">Radioddity DB25-D PRO hardware</a></li><li><a href="hardware-dm1701.html">Baofeng DM-1701 hardware (and its STM32 siblings)</a></li><li><a href="hardware-dm1801pro.html">Baofeng DM-1801 Pro hardware</a></li><li><a href="hardware-dm32.html">Baofeng DM-32UV hardware</a></li><li><a href="hardware-dm36.html">Baofeng DM-36 hardware</a></li><li><a href="hardware-md380.html">TYT MD-380 hardware (MD-390, Retevis RT3, and the &quot;G&quot; GPS models)</a></li><li><a href="hardware-md9600.html">TYT MD-9600 / Retevis RT90 hardware (mobile)</a></li><li><a href="hardware-mduv380.html">TYT MD-UV380 hardware (MD-UV390, Retevis RT3S, 5 W and 10 W)</a></li><li><a href="hardware-rt10.html">Retevis RT10 hardware</a></li><li><a href="hardware-uv5r-chirp-image.html">CHIRP image of the Baofeng UV-5R</a></li><li><a href="hrc6000-registers.html">HR_C6000 register reference</a></li><li><a href="iddb-compact.html">Compact DMR ID database (format C)</a></li><li><a href="image-stamp.html">Image stamp</a></li><li><a href="mbe-2400.html">The 2400 bit/s MBE codec</a></li><li><a href="mbe.html">The MBE voice core</a></li><li><a href="md380-migration.html">MD-380 migration from stock firmware</a></li><li><a href="mdns.html">mDNS and DNS-SD on the USB network link</a></li><li><a href="mmdvm-protocol.html">The MMDVM modem protocol, as a DMR-only radio must speak it</a></li><li><a href="modem-hrc6000.html">HR_C6000 as a DMR modem</a></li><li><a href="modem-hrc7000.html">HR_C7000 as a DMR modem</a></li><li><a href="modem-sct.html">SCT DMR basebands</a></li><li><a href="nand-blocks.html">Block-mapped NAND for the ID database</a></li><li><a href="nand-sectors.html">NOR-like sectors over NAND</a></li><li><a href="nxdn-codeplug.html">NXDN in the codeplug</a></li><li><a href="nxdn.html">NXDN</a></li><li><a href="open-firmware-cps.html">Open-firmware CPS interoperability</a></li><li><a href="p25-codeplug.html">P25 in the codeplug</a></li><li><a href="p25-phase2.html">P25 Phase 2 receive</a></li><li><a href="p25-trunking.html">P25 trunking</a></li><li><a href="p25.html">P25</a></li><li><a href="pa-keyup.html">DMR PA key-up</a></li><li><a href="platform-hrc7000.html">HR_C7000 platform</a></li><li><a href="position.html">Position</a></li><li><a href="ppp.html">PPP on the serial host link</a></li><li><a href="qdmr-yaml.html">qdmr YAML codeplug</a></li><li><a href="radio-features.html">Everyday radio features</a></li><li><a href="radios.html">Radios: hardware survey and port plan</a></li><li><a href="rf-fd6818.html">FD6818 RF transceiver</a></li><li><a href="rf-wx4818n.html">WX4818N-class RF transceiver</a></li><li><a href="rx2-link.html">The second receiver&#x27;s link</a></li><li><a href="satellite.html">Satellite Tracking</a></li><li><a href="settings-store.html">Settings store and safe flash writes</a></li><li><a href="sfr.html">Single frequency repeater (SFR)</a></li><li><a href="snmp.html">SNMP agent</a></li><li><a href="spi-nand-bbt.html">A per-block bad-block table over an SPI NAND</a></li><li><a href="spi-nand-lut.html">The factory block map over an SPI NAND</a></li><li><a href="split-duplex.html">Split duplex repeater (two radios as one duplex MMDVM modem)</a></li><li><a href="stub-at32f43x.html">AT32F43x flash stub</a></li><li><a href="stub-entry.html">Stub entry</a></li><li><a href="stub-gd32f30x.html">GD32F30x flash stub</a></li><li><a href="stub-stm32f4.html">STM32F4 flash stub</a></li><li><a href="support-info.html">Support info</a></li><li><a href="tcp-services.html">TCP services on the USB network link</a></li><li><a href="temperature.html">Temperature sensors and the fan</a></li><li><a href="tftp.html">TFTP codeplug access on the USB network link</a></li><li><a href="ui.html">The user interface</a></li><li><a href="usb-audio.html">Analog and DMR voice over USB: feasibility and design</a></li><li><a href="usb-network.html">USB network personality and the IP gateway</a></li><li><a href="usrp-adpcm.html">USRP ADPCM voice: design</a></li><li><a href="usrp-asl3.html">ASL3 USRP channel driver: behavior</a></li><li><a href="watchdog.html">Hardware watchdog</a></li><li><a href="ysf-air.html">YSF on the air</a></li><li><a href="ysf-app.html">YSF applications: voice codecs, positions, messages, rooms</a></li><li><a href="ysf-codeplug.html">YSF in the codeplug</a></li><li><a href="ysf.html">YSF (C4FM)</a></li><li><a href="zone-share.html">Zone sharing over DMR data</a></li></ul>
+	</aside>
+	<article class="prose doc-body">
+		<div class="notice info jaf-doc-note"><p>This is RadioFoundry&#x27;s manual. JAF has everything it describes, plus the features on JAF&#x27;s home page. Where it says radiofoundry.org, use this site instead. To install JAF, read the <a href="../../guide/index.html">Install guide</a></p></div>
+		
+		<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 The RadioFoundry Authors -->
+<h1 id="cps-codeplug-files-g77">CPS codeplug files (.g77)</h1>
+<p>The OpenGD77 <abbr class="gl" tabindex="0" title="Customer programming software: the program that writes the codeplug. RadioFoundry uses qdmr." data-more="../user/04-programming.html">CPS</abbr> saves a <abbr class="gl" tabindex="0" title="The radio&#x27;s programming: channels, zones, contacts, talkgroup lists, DMR ID." data-more="../dev/cps-and-codeplug.html">codeplug</abbr> as a <code>.g77</code> file. The Codeplug Editor converts one to a RadioFoundry
+codeplug and never writes one. This page has only the part of the layout that the reader uses.</p>
+<p>Code: <code>site/static/js/codeplug/g77.js</code>. Tests: <code>site/tests/g77.test.mjs</code>.</p>
+<h2 id="1-where-this-comes-from">1. Where this comes from</h2>
+<p>The layout was worked out from files that a script made with the <abbr class="gl" tabindex="0" title="Customer programming software: the program that writes the codeplug. RadioFoundry uses qdmr." data-more="../user/04-programming.html">CPS</abbr> (version E2026.05.26.01), the CPS's own <abbr class="gl" tabindex="0" title="Comma separated values: a table as plain text, as programming software exports it." data-more="../user/22-glossary.html#t-csv">CSV</abbr>
+exports and windows, and its public guide to the CSV files. No OpenGD77 source code and no <abbr class="gl" tabindex="0" title="The radio&#x27;s programming: channels, zones, contacts, talkgroup lists, DMR ID." data-more="../dev/cps-and-codeplug.html">codeplug</abbr> from a user was
+used. This was done in a closed container without web access, and a script finds the layout again from the files.</p>
+<p>Not covered: files from other versions of the CPS, and what a radio may add to a codeplug read from it.</p>
+<h2 id="2-layout">2. Layout</h2>
+<p>A file is 131072 bytes. Positions count from the start of the file, offsets from the start of a record, both in
+decimal. Bit 0 is the lowest bit. Numbers of two bytes have the low byte first. Records count from 1, and a reference
+is a record's number, with 0 for none.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Records</th>
+<th>Number</th>
+<th>Bytes each</th>
+<th>First at</th>
+<th>In use when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Channels</td>
+<td>1024</td>
+<td>56</td>
+<td>14224, then below</td>
+<td>Its bit is 1, lowest bit first, in the 16 bytes before each block of 128</td>
+</tr>
+<tr>
+<td>Contacts</td>
+<td>1024</td>
+<td>24</td>
+<td>95776</td>
+<td>Its first byte isn't 0xFF</td>
+</tr>
+<tr>
+<td>TG lists</td>
+<td>76</td>
+<td>80</td>
+<td>120480</td>
+<td>Its byte from 120352 on isn't 0. The byte is the number of contacts plus 1</td>
+</tr>
+<tr>
+<td>Zones</td>
+<td>68</td>
+<td>176</td>
+<td>32816</td>
+<td>Its bit from byte 32784 on is 1, lowest bit first</td>
+</tr>
+<tr>
+<td>DTMF contacts</td>
+<td>63</td>
+<td>32</td>
+<td>12168</td>
+<td>Its first byte isn't 0xFF</td>
+</tr>
+<tr>
+<td>APRS configurations</td>
+<td>8</td>
+<td>64</td>
+<td>5512</td>
+<td>Its first byte isn't 0xFF</td>
+</tr>
+</tbody>
+</table></div>
+<p>Channels 129, 257, 385, 513, 641, 769 and 897 are at 45504, 52688, 59872, 67056, 74240, 81424 and 88608.</p>
+<p>Every record starts with a name of 16 characters (an <abbr class="gl" tabindex="0" title="Automatic Packet Reporting System: positions and short messages shared between amateur stations." data-more="../user/13-aprs.html">APRS</abbr> configuration's has 8), padded with 0xFF. A <abbr class="gl" tabindex="0" title="A DMR group number. Everyone listening to it hears calls to it." data-more="../user/22-glossary.html#t-talkgroup">TG</abbr> list's name
+can also end with 0x00, as the other texts of an APRS configuration do, and the reader takes that as the end of any
+text. Bytes 0x20-0x7E are <abbr class="gl" tabindex="0" title="The 7-bit character set of plain text." data-more="../dev/glossary.html#t-ascii">ASCII</abbr>. The other characters tried:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Entered</th>
+<th>Names of channels, contacts, TG lists, zones and <abbr class="gl" tabindex="0" title="Dual tone multi frequency: the touch tones a keypad sends, in the audio." data-more="../user/22-glossary.html#t-dtmf">DTMF</abbr> contacts</th>
+<th>Texts of an APRS configuration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>é, ü, ß</td>
+<td>0xE9, 0xFC, 0xDF</td>
+<td>0xA8 0xA6, 0xA8 0xB9, <code>?</code></td>
+</tr>
+<tr>
+<td>Ж, 中, €</td>
+<td>0x16, 0x2D (<code>-</code>), 0xAC</td>
+<td>0xA7 0xA8, 0xD6 0xD0, 0x80</td>
+</tr>
+</tbody>
+</table></div>
+<p>The names keep only the low byte of a character's Unicode number. For é, ü and ß that is Latin-1, so the reader takes
+every byte from 0xA0 on as Latin-1, and a € becomes ¬, as in the <abbr class="gl" tabindex="0" title="Customer programming software: the program that writes the codeplug. RadioFoundry uses qdmr." data-more="../user/04-programming.html">CPS</abbr>'s own <abbr class="gl" tabindex="0" title="Comma separated values: a table as plain text, as programming software exports it." data-more="../user/22-glossary.html#t-csv">CSV</abbr> files. It takes only ASCII in the texts
+of an APRS configuration, and in the callsign and the boot screen lines, where nothing else was tried.</p>
+<h3 id="21-channel">2.1 Channel</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Field</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>16, 20</td>
+<td><abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">RX</abbr> and <abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">TX</abbr> frequency: 8 <abbr class="gl" tabindex="0" title="Binary coded decimal: each decimal digit in 4 bits." data-more="../dev/glossary.html#t-bcd">BCD</abbr> digits of 10 Hz, low byte first</td>
+</tr>
+<tr>
+<td>24</td>
+<td>Bits 0-1: mode, 0 Analog, 1 Digital, 2 FM Broadcast, 3 AM</td>
+</tr>
+<tr>
+<td>25</td>
+<td>Bits 0-3: power, 0 Master, 1-9 P1 to P9, 10 -W+</td>
+</tr>
+<tr>
+<td>27</td>
+<td><abbr class="gl" tabindex="0" title="Transmit timeout: the longest transmission the radio allows." data-more="../user/22-glossary.html#t-tot">TOT</abbr> in steps of 15 s, 0-33. 0 is no limit</td>
+</tr>
+<tr>
+<td>29, 28, 26</td>
+<td>Latitude, high to low byte: bit 23 is the sign (1 = south), bits 15-22 degrees, bits 0-14 1/10000 degree</td>
+</tr>
+<tr>
+<td>36, 31, 30</td>
+<td>Longitude, the same (1 = west)</td>
+</tr>
+<tr>
+<td>32, 34</td>
+<td>RX and TX tone, low byte first: 0xFFFF none; <abbr class="gl" tabindex="0" title="Continuous tone coded squelch system: a sub-audible tone on FM that opens the squelch only for the right signal." data-more="../user/22-glossary.html#t-ctcss">CTCSS</abbr> as BCD of 0.1 Hz; <abbr class="gl" tabindex="0" title="Digital coded squelch: a sub-audible digital code on FM that opens the squelch only for the right signal." data-more="../user/22-glossary.html#t-dcs">DCS</abbr> as its three digits with bit 15 set, and bit 14 too when inverted. Not in a Digital channel</td>
+</tr>
+<tr>
+<td>38</td>
+<td>Bit 2: Force <abbr class="gl" tabindex="0" title="DMR radio to radio on one frequency, with no repeater. The standard calls it DMO." data-more="../dev/glossary.html#t-direct-mode">DMO</abbr>. Bit 3: Use Location. Bit 5: No Eco. Bit 6: No Beep. Bit 7, in a Digital channel: it has its own <abbr class="gl" tabindex="0" title="The number that identifies your radio on DMR. Amateur IDs come from RadioID.net." data-more="../user/22-glossary.html#t-dmr-id">DMR ID</abbr></td>
+</tr>
+<tr>
+<td>39-41</td>
+<td>That <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="../user/22-glossary.html#t-dmr">DMR</abbr> ID, high byte first</td>
+</tr>
+<tr>
+<td>43</td>
+<td>TG list, in a Digital channel</td>
+</tr>
+<tr>
+<td>44</td>
+<td><abbr class="gl" tabindex="0" title="A number from 0 to 15 a DMR channel uses. Radios only hear calls with their color code." data-more="../user/22-glossary.html#t-color-code">Color code</abbr>, 0-15, in a Digital channel</td>
+</tr>
+<tr>
+<td>45</td>
+<td>APRS configuration</td>
+</tr>
+<tr>
+<td>46</td>
+<td>Contact, 2 bytes, in a Digital channel</td>
+</tr>
+<tr>
+<td>48</td>
+<td><abbr class="gl" tabindex="0" title="A short text, usually a callsign and name, sent along with DMR voice." data-more="../user/22-glossary.html#t-talker-alias">Talker alias</abbr>, in a Digital channel. Bits 0-1: <abbr class="gl" tabindex="0" title="One of the two time slots of a DMR channel, TS1 and TS2." data-more="../user/22-glossary.html#t-timeslot">timeslot</abbr> 1, bits 2-3: timeslot 2; 0 Off, 1 APRS, 2 Text, 3 both</td>
+</tr>
+<tr>
+<td>49</td>
+<td>Bit 6: timeslot 2, in a Digital channel</td>
+</tr>
+<tr>
+<td>51</td>
+<td>Bit 1, not in a Digital channel: 25 kHz. Bit 2: Rx Only. Bit 4: All Skip. Bit 5: Zone Skip. Bit 6: <abbr class="gl" tabindex="0" title="Voice-operated transmit." data-more="../user/22-glossary.html#t-vox">VOX</abbr></td>
+</tr>
+<tr>
+<td>55</td>
+<td>Bits 0-4: squelch, 0 Disabled, 1 Open, 2-20 5% to 95%, 21 Closed. Not in a Digital channel</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="22-aprs-configuration">2.2 APRS configuration</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Field</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>8</td>
+<td>SSID, 0-15</td>
+</tr>
+<tr>
+<td>11, 10, 9</td>
+<td>Latitude, high to low byte, as in a channel</td>
+</tr>
+<tr>
+<td>14, 13, 12</td>
+<td>Longitude, the same</td>
+</tr>
+<tr>
+<td>15, 22</td>
+<td>Via1 and Via2, 6 characters</td>
+</tr>
+<tr>
+<td>21, 28</td>
+<td>SSID of Via1 and Via2, 0-15</td>
+</tr>
+<tr>
+<td>29</td>
+<td>Bit 0: icon table, 0 Primary (<code>/</code>), 1 Alternate (<code>\</code>)</td>
+</tr>
+<tr>
+<td>30</td>
+<td>Icon, 0-93: the characters <code>!</code> to <code>~</code> in ASCII order</td>
+</tr>
+<tr>
+<td>31</td>
+<td>Comment, 24 characters</td>
+</tr>
+<tr>
+<td>55</td>
+<td>TX frequency in units of 10 Hz, a binary number of 4 bytes, low byte first. 0 is none</td>
+</tr>
+<tr>
+<td>61</td>
+<td>Bit 0: 300 baud. Bit 1: Use position. Bit 2: Transmit QSY. Bit 3: Beaconing Silently. Bits 5-7: position masking, 0 None</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="23-other-records">2.3 Other records</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Record</th>
+<th>Offset</th>
+<th>Field</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Contact</td>
+<td>16</td>
+<td>ID: 8 BCD digits, high byte first</td>
+</tr>
+<tr>
+<td>Contact</td>
+<td>20</td>
+<td>Bits 0-1: 0 Group, 1 Private, 2 AllCall</td>
+</tr>
+<tr>
+<td>Contact</td>
+<td>23</td>
+<td>Bits 0-1: TS override, 0 timeslot 1, 1 Disabled, 2 timeslot 2</td>
+</tr>
+<tr>
+<td>TG list</td>
+<td>16</td>
+<td>32 contacts, 2 bytes each</td>
+</tr>
+<tr>
+<td>Zone</td>
+<td>16</td>
+<td>80 channels, 2 bytes each</td>
+</tr>
+<tr>
+<td>DTMF contact</td>
+<td>16</td>
+<td>Up to 16 digits, one in a byte, 0xFF after the last: 0-9, 10-13 A to D, 14 <code>*</code>, 15 <code>#</code></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="24-settings">2.4 Settings</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Position</th>
+<th>Field</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>224</td>
+<td>Callsign, 8 characters</td>
+</tr>
+<tr>
+<td>232</td>
+<td>DMR ID: 8 BCD digits, high byte first</td>
+</tr>
+<tr>
+<td>30016, 30032</td>
+<td>Boot screen lines 1 and 2, 16 characters each</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="3-which-files-are-opened">3. Which files are opened</h2>
+<p>A file is recognized by its size and by the values in it, so a renamed file opens too. The reader refuses the whole file
+when a value it would import is one that section 2 doesn't have: an <abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">RX</abbr> frequency that isn't <abbr class="gl" tabindex="0" title="Binary coded decimal: each decimal digit in 4 bits." data-more="../dev/glossary.html#t-bcd">BCD</abbr>, a power of 12, a record
+without a name, a <abbr class="gl" tabindex="0" title="A DMR group number. Everyone listening to it hears calls to it." data-more="../user/22-glossary.html#t-talkgroup">TG</abbr> list whose number of contacts doesn't match. A file with no channel in use is refused too, but one
+whose channels are all left out (section 4) opens. The error report names the record and the field, never the value.</p>
+<p>A wrong <abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">TX</abbr> frequency, tone or <abbr class="gl" tabindex="0" title="The number that identifies your radio on DMR. Amateur IDs come from RadioID.net." data-more="../user/22-glossary.html#t-dmr-id">DMR ID</abbr> of the radio doesn't refuse the file, as in the other imports (section 4).</p>
+<p>Bytes that the reader doesn't use are not compared with anything. Many of them were the same in all the files made for
+the layout, but no reason is known why they couldn't differ in a good <abbr class="gl" tabindex="0" title="The radio&#x27;s programming: channels, zones, contacts, talkgroup lists, DMR ID." data-more="../dev/cps-and-codeplug.html">codeplug</abbr>.</p>
+<p>A channel's location is not checked either: a new codeplug has a meaningless one in its first channel, and the <abbr class="gl" tabindex="0" title="Customer programming software: the program that writes the codeplug. RadioFoundry uses qdmr." data-more="../user/04-programming.html">CPS</abbr> keeps
+channel locations past 90 and 180 degrees. A fraction over 9999 reads as 9999 there. The CPS limits the position of an
+<abbr class="gl" tabindex="0" title="Automatic Packet Reporting System: positions and short messages shared between amateur stations." data-more="../user/13-aprs.html">APRS</abbr> configuration, so the reader refuses one past those limits.</p>
+<h2 id="4-conversion">4. Conversion</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>.g77</th>
+<th>RadioFoundry</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Channels, contacts, TG lists, DTMF contacts</td>
+<td>The same, with the same numbers. A <abbr class="gl" tabindex="0" title="A DMR group number. Everyone listening to it hears calls to it." data-more="../user/22-glossary.html#t-talkgroup">TG</abbr> list is an <abbr class="gl" tabindex="0" title="The talkgroups a channel listens to. The codeplug calls it the RX group list." data-more="../user/22-glossary.html#t-listen-list">RX group list</abbr></td>
+</tr>
+<tr>
+<td>Zones</td>
+<td>Zones, in the same order</td>
+</tr>
+<tr>
+<td>Analog, Digital</td>
+<td>FM, <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="../user/22-glossary.html#t-dmr">DMR</abbr></td>
+</tr>
+<tr>
+<td>FM Broadcast, AM</td>
+<td>An FM channel when its <abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">RX</abbr> frequency is in the band where RadioFoundry receives that mode (<a href="airband-and-broadcast.html">airband-and-broadcast.md</a>). Otherwise the channel is left out (note <code>channel_type</code>)</td>
+</tr>
+<tr>
+<td>RX frequency in one of those bands</td>
+<td>RX only, as for every <abbr class="gl" tabindex="0" title="The radio&#x27;s programming: channels, zones, contacts, talkgroup lists, DMR ID." data-more="../dev/cps-and-codeplug.html">codeplug</abbr> in the editor. The <abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">TX</abbr> frequency isn't read</td>
+</tr>
+<tr>
+<td>Another channel without a valid TX frequency</td>
+<td>The channel is left out (note <code>bad_frequency</code>)</td>
+</tr>
+<tr>
+<td>A tone of 0, or one that isn't valid</td>
+<td>No tone (note <code>bad_tone</code>)</td>
+</tr>
+<tr>
+<td>Power, squelch</td>
+<td>The same number</td>
+</tr>
+<tr>
+<td>TOT 0</td>
+<td>The radio's TX timeout (note <code>tot_off</code>)</td>
+</tr>
+<tr>
+<td>AllCall</td>
+<td>An <abbr class="gl" tabindex="0" title="DMR talkgroup 16777215, heard by every radio on the slot." data-more="../user/22-glossary.html#t-all-call">all call</abbr> with the ID 16777215, whatever its ID</td>
+</tr>
+<tr>
+<td>A contact ID outside 1-16777215</td>
+<td>The contact is left out (note <code>contact_id</code>)</td>
+</tr>
+<tr>
+<td>A DMR ID of the radio that isn't 1-16777215, or a channel's own of 0</td>
+<td>No <abbr class="gl" tabindex="0" title="The number that identifies your radio on DMR. Amateur IDs come from RadioID.net." data-more="../user/22-glossary.html#t-dmr-id">DMR ID</abbr> (note <code>radio_id_type</code>)</td>
+</tr>
+<tr>
+<td>A character that isn't known</td>
+<td><code>?</code> (note <code>name_chars</code>)</td>
+</tr>
+<tr>
+<td>A reference to a record that isn't in use or is left out</td>
+<td>None. A channel that loses its contact is counted (note <code>channel_contact</code>), because it then calls the first talkgroup of its TG list (<a href="dmr-voice.html">dmr-voice.md</a> 2)</td>
+</tr>
+<tr>
+<td>A DTMF contact without digits</td>
+<td>Left out</td>
+</tr>
+<tr>
+<td>Callsign, DMR ID, boot screen lines</td>
+<td>Radio name, DMR ID, boot text</td>
+</tr>
+<tr>
+<td>APRS configurations</td>
+<td>The same, with the same numbers. Icon table and icon are the symbol table and symbol</td>
+</tr>
+<tr>
+<td>Via1, Via2</td>
+<td>Path entries, as <code>WIDE1-1</code>. Small letters become capitals, and an entry with a character other than A-Z and 0-9 is left out (note <code>path_chars</code> for both). Without a text there is no entry, whatever its SSID</td>
+</tr>
+<tr>
+<td>The 24th character of an APRS comment</td>
+<td>Left out (note <code>aprs_comment</code>)</td>
+</tr>
+<tr>
+<td>Position masking</td>
+<td>Left out (note <code>aprs_masking</code>). Its steps are not those of RadioFoundry's position ambiguity</td>
+</tr>
+<tr>
+<td>VFOs, boot picture and password, band limits, DTMF timing</td>
+<td>Left out</td>
+</tr>
+</tbody>
+</table></div>
+
+		<nav class="prev-next"></nav>
+		<p class="muted small"><a href="https://github.com/K2COP/JAF/blob/next/docs/spec/codeplug-g77.md">View the source of this page</a></p>
+	</article>
+	<aside class="doc-toc" aria-label="On this page">
+		<p class="eyebrow">On this page</p>
+		<ul><li class="l2"><a href="#1-where-this-comes-from">1. Where this comes from</a></li><li class="l2"><a href="#2-layout">2. Layout</a></li><li class="l3"><a href="#21-channel">2.1 Channel</a></li><li class="l3"><a href="#22-aprs-configuration">2.2 APRS configuration</a></li><li class="l3"><a href="#23-other-records">2.3 Other records</a></li><li class="l3"><a href="#24-settings">2.4 Settings</a></li><li class="l2"><a href="#3-which-files-are-opened">3. Which files are opened</a></li><li class="l2"><a href="#4-conversion">4. Conversion</a></li></ul>
+	</aside>
+</div>
+
+</main>
+<footer class="site-footer jaf-footer">
+	
+	<div class="wrap jaf-footer-grid">
+		<div class="jaf-footer-brand">
+			<img src="../../static/jaf/img/wordmark.svg?v=a9e66490e9" alt="JAF" width="92" height="28">
+			<p>Just Another Firmware. All the modes. None of the drama.</p>
+			<p class="small muted">JAF is MIT licensed. The voice codec is not part of it.</p>
+		</div>
+		<div>
+			<h2>Help</h2>
+			<p><a href="https://github.com/K2COP/JAF/issues">Report a problem on GitHub</a></p>
+			<p><a href="../../guide/index.html">Install guide</a></p>
+			<p><a href="../../docs/user/20-troubleshooting.html">Troubleshooting</a></p>
+			<p><a href="https://github.com/K2COP/JAF/releases">All releases</a></p>
+		</div>
+		<div>
+			<h2>Credits</h2>
+			<p class="small">Built on RadioFoundry, with work from MM COMTECH (KE0TSE) and lyra XE1POC. The installer and Codeplug Editor are RadioFoundry&#x27;s.</p>
+		</div>
+	</div>
+	<div class="wrap footer-row">
+		<p class="small muted">JAF is not made or endorsed by Baofeng, RadioFoundry or MM COMTECH. Baofeng, DM-32UV and DM-36 are names of their owners.</p>
+		<p class="build-stamp"><a href="https://github.com/K2COP/JAF/releases/tag/v0.8.0-beta">JAF v0.8.0-beta</a> · <a href="https://github.com/K2COP/JAF/releases">Release notes</a> · <a href="https://github.com/K2COP/JAF/commit/0c95e3146da71e2df4741acaa8e09519a2474337">0c95e314-dirty</a> · <time datetime="2027-01-01T05:20Z">2027-01-01 05:20 UTC</time></p>
+	</div>
+</footer>
+<script type="module" src="../../static/js/site.js?v=a9e66490e9"></script>
+
+</body>
+</html>

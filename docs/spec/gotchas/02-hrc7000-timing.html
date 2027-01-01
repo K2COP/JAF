@@ -1,0 +1,191 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 The RadioFoundry Authors -->
+<!-- Copyright (c) 2026 K2COP (JAF) -->
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gotchas 2: DMR modem timing: HR_C7000 · JAF</title>
+<meta name="description" content="Free, open multi-mode firmware for the Baofeng DM-32UV and DM-36.">
+<meta name="theme-color" content="#020916">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="JAF">
+<meta property="og:title" content="Gotchas 2: DMR modem timing: HR_C7000 · JAF">
+<meta property="og:description" content="Free, open multi-mode firmware for the Baofeng DM-32UV and DM-36.">
+<meta property="og:url" content="https://k2cop.github.io/JAF/docs/spec/gotchas/02-hrc7000-timing.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://k2cop.github.io/JAF/static/img/social.png?v=a9e66490e9">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="A Baofeng DM-32UV running JAF, showing a DMR caller.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="generator" content="site/jaf/build.py 0c95e314">
+<link rel="icon" href="../../../static/jaf/img/icon.svg?v=a9e66490e9" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../static/img/apple-touch-icon.png?v=a9e66490e9">
+<link rel="stylesheet" href="../../../static/css/tokens.css?v=a9e66490e9">
+<link rel="stylesheet" href="../../../static/css/site.css?v=a9e66490e9">
+<link rel="stylesheet" href="../../../static/jaf/jaf.css?v=a9e66490e9">
+<script>try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="jaf page-doc" data-root="../../../" data-home="../../../" data-api="" data-codeplug-numbering="w2wfp" data-gl-more="More">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+	<div class="wrap header-row">
+		<a class="brand jaf-brand" href="../../../index.html" aria-label="JAF home">
+			<img src="../../../static/jaf/img/wordmark.svg?v=a9e66490e9" alt="" width="92" height="28">
+		</a>
+		<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
+		<nav id="site-nav" class="site-nav" aria-label="Main"><a href="../../../flash/index.html">Install</a><a href="../../../codeplug/index.html">Codeplug</a><a href="../../../guide/index.html">Guide</a><a href="../../../radios/index.html">Radios</a><a href="../../../features/index.html">Features</a><a href="../../../docs/user/index.html" aria-current="page">Manual</a></nav>
+		<div class="header-tools">
+			<a class="header-github" href="https://github.com/K2COP/JAF" aria-label="JAF on GitHub" title="JAF on GitHub"><span class="icon icon-github" aria-hidden="true"></span></a>
+			<button class="theme-toggle" type="button" aria-label="Switch light and dark" title="Switch light and dark">◐</button>
+		</div>
+	</div>
+</header>
+<main id="main">
+<div class="wrap doc-layout">
+	<aside class="doc-side" aria-label="Specifications">
+		<p class="eyebrow"><a href="../../../docs/index.html">Documentation</a> / Specifications</p>
+		<ul><li><a href="../index.html">Specifications</a></li><li><a href="../air-interface.html">Air interface</a></li><li><a href="../airband-and-broadcast.html">Air band AM receive and broadcast FM receive</a></li><li><a href="../aprs.html">APRS</a></li><li><a href="../bluetooth.html">Bluetooth</a></li><li><a href="../capabilities.html">Capabilities</a></li><li><a href="../channel-modes.html">Channel modes</a></li><li><a href="../codec-dm1701.html">DM-1701: hosting the AMBE+2 codec</a></li><li><a href="../codec-dm1801pro.html">DM-1801 Pro: the AMBE+2 codec and how it is called</a></li><li><a href="../codec-dm32.html">DM-32UV: hosting the AMBE+2 codec</a></li><li><a href="../codec-md380.html">MD-380: hosting the AMBE+2 codec</a></li><li><a href="../codec-md9600.html">MD-9600: hosting the AMBE+2 codec</a></li><li><a href="../codec-mduv380.html">MD-UV380 / MD-UV390: hosting the AMBE+2 codec</a></li><li><a href="../codec-placement.html">Codec placement: moving the stock codec to where RadioFoundry wants it</a></li><li><a href="../codeplug-g77.html">CPS codeplug files (.g77)</a></li><li><a href="../codeplug-native.html">Native codeplug (draft)</a></li><li><a href="../codeplug-port.html">Codeplug port: vendor codeplug to RadioFoundry</a></li><li><a href="../codeplug-settings.html">Codeplug settings area</a></li><li><a href="../codeplug-stock-anytone.html">Stock AnyTone codeplugs</a></li><li><a href="../codeplug-stock-tyt.html">Stock TYT-family codeplugs</a></li><li><a href="../cps-fast.html">Fast codeplug protocol</a></li><li><a href="../cps-protocol.html">CPS protocol</a></li><li><a href="../crash-log.html">Crash log</a></li><li><a href="../debuglink.html">USB debug link</a></li><li><a href="../display-st7789.html">ST7789-class panel on the i8080 bus</a></li><li><a href="../dm32-migration.html">DM-32UV flashing and migration from the vendor firmware</a></li><li><a href="../dm32-stock-codeplug.html">DM-32UV stock codeplug</a></li><li><a href="../dm32-stock-cps.html">DM-32UV vendor programming protocol (interop facts)</a></li><li><a href="../dmr-data.html">DMR data services</a></li><li><a href="../dmr-emergency.html">DMR emergency</a></li><li><a href="../dmr-modem.html">DMR modem behavior and the `dmr_modem` HAL contract</a></li><li><a href="../dmr-roaming.html">DMR repeater roaming</a></li><li><a href="../dmr-trunking-codeplug.html">DMR Tier III in the codeplug</a></li><li><a href="../dmr-trunking.html">DMR Tier III trunking (mobile station)</a></li><li><a href="../dmr-voice.html">DMR voice calls</a></li><li><a href="../dstar-codeplug.html">D-STAR in the codeplug</a></li><li><a href="../dstar.html">D-STAR DV</a></li><li><a href="../flash-parts.html">Flash parts</a></li><li><a href="../fota.html">FOTA updates</a></li><li><a href="../gotchas.html">Gotchas: DMR modem and radio bring-up</a></li><li><a href="01-hrc6000-timing.html">Gotchas 1: DMR modem timing: HR_C6000</a></li><li><a href="02-hrc7000-timing.html" aria-current="page">Gotchas 2: DMR modem timing: HR_C7000</a></li><li><a href="03-tx-rx-pa.html">Gotchas 3: TX/RX state and PA handling</a></li><li><a href="04-codec.html">Gotchas 4: AMBE codec calling</a></li><li><a href="05-data-bursts.html">Gotchas 5: Data bursts, CRCs and rates</a></li><li><a href="06-privacy.html">Gotchas 6: Privacy</a></li><li><a href="07-ars-tms-lrrp.html">Gotchas 7: ARS, TMS, LRRP, UDT</a></li><li><a href="08-hotspot.html">Gotchas 8: Hotspot / MMDVM</a></li><li><a href="09-usb.html">Gotchas 9: USB and CDC-NCM</a></li><li><a href="10-flash.html">Gotchas 10: Flash and storage</a></li><li><a href="11-calibration.html">Gotchas 11: Calibration</a></li><li><a href="12-memory.html">Gotchas 12: Memory and RAM limits</a></li><li><a href="13-build.html">Gotchas 13: Build and toolchain</a></li><li><a href="14-sfr.html">Gotchas 14: SFR (single frequency repeater)</a></li><li><a href="16-input.html">Gotchas 16: Input</a></li><li><a href="17-scan.html">Gotchas 17: Scan</a></li><li><a href="18-dstar.html">Gotchas 18: D-STAR</a></li><li><a href="../ham-trunking.html">Recommended ham trunked systems</a></li><li><a href="../hardware-anytone.html">Anytone AT-D868UV / AT-D878UV / AT-D578UV hardware</a></li><li><a href="../hardware-db25d.html">Radioddity DB25-D PRO hardware</a></li><li><a href="../hardware-dm1701.html">Baofeng DM-1701 hardware (and its STM32 siblings)</a></li><li><a href="../hardware-dm1801pro.html">Baofeng DM-1801 Pro hardware</a></li><li><a href="../hardware-dm32.html">Baofeng DM-32UV hardware</a></li><li><a href="../hardware-dm36.html">Baofeng DM-36 hardware</a></li><li><a href="../hardware-md380.html">TYT MD-380 hardware (MD-390, Retevis RT3, and the &quot;G&quot; GPS models)</a></li><li><a href="../hardware-md9600.html">TYT MD-9600 / Retevis RT90 hardware (mobile)</a></li><li><a href="../hardware-mduv380.html">TYT MD-UV380 hardware (MD-UV390, Retevis RT3S, 5 W and 10 W)</a></li><li><a href="../hardware-rt10.html">Retevis RT10 hardware</a></li><li><a href="../hardware-uv5r-chirp-image.html">CHIRP image of the Baofeng UV-5R</a></li><li><a href="../hrc6000-registers.html">HR_C6000 register reference</a></li><li><a href="../iddb-compact.html">Compact DMR ID database (format C)</a></li><li><a href="../image-stamp.html">Image stamp</a></li><li><a href="../mbe-2400.html">The 2400 bit/s MBE codec</a></li><li><a href="../mbe.html">The MBE voice core</a></li><li><a href="../md380-migration.html">MD-380 migration from stock firmware</a></li><li><a href="../mdns.html">mDNS and DNS-SD on the USB network link</a></li><li><a href="../mmdvm-protocol.html">The MMDVM modem protocol, as a DMR-only radio must speak it</a></li><li><a href="../modem-hrc6000.html">HR_C6000 as a DMR modem</a></li><li><a href="../modem-hrc7000.html">HR_C7000 as a DMR modem</a></li><li><a href="../modem-sct.html">SCT DMR basebands</a></li><li><a href="../nand-blocks.html">Block-mapped NAND for the ID database</a></li><li><a href="../nand-sectors.html">NOR-like sectors over NAND</a></li><li><a href="../nxdn-codeplug.html">NXDN in the codeplug</a></li><li><a href="../nxdn.html">NXDN</a></li><li><a href="../open-firmware-cps.html">Open-firmware CPS interoperability</a></li><li><a href="../p25-codeplug.html">P25 in the codeplug</a></li><li><a href="../p25-phase2.html">P25 Phase 2 receive</a></li><li><a href="../p25-trunking.html">P25 trunking</a></li><li><a href="../p25.html">P25</a></li><li><a href="../pa-keyup.html">DMR PA key-up</a></li><li><a href="../platform-hrc7000.html">HR_C7000 platform</a></li><li><a href="../position.html">Position</a></li><li><a href="../ppp.html">PPP on the serial host link</a></li><li><a href="../qdmr-yaml.html">qdmr YAML codeplug</a></li><li><a href="../radio-features.html">Everyday radio features</a></li><li><a href="../radios.html">Radios: hardware survey and port plan</a></li><li><a href="../rf-fd6818.html">FD6818 RF transceiver</a></li><li><a href="../rf-wx4818n.html">WX4818N-class RF transceiver</a></li><li><a href="../rx2-link.html">The second receiver&#x27;s link</a></li><li><a href="../satellite.html">Satellite Tracking</a></li><li><a href="../settings-store.html">Settings store and safe flash writes</a></li><li><a href="../sfr.html">Single frequency repeater (SFR)</a></li><li><a href="../snmp.html">SNMP agent</a></li><li><a href="../spi-nand-bbt.html">A per-block bad-block table over an SPI NAND</a></li><li><a href="../spi-nand-lut.html">The factory block map over an SPI NAND</a></li><li><a href="../split-duplex.html">Split duplex repeater (two radios as one duplex MMDVM modem)</a></li><li><a href="../stub-at32f43x.html">AT32F43x flash stub</a></li><li><a href="../stub-entry.html">Stub entry</a></li><li><a href="../stub-gd32f30x.html">GD32F30x flash stub</a></li><li><a href="../stub-stm32f4.html">STM32F4 flash stub</a></li><li><a href="../support-info.html">Support info</a></li><li><a href="../tcp-services.html">TCP services on the USB network link</a></li><li><a href="../temperature.html">Temperature sensors and the fan</a></li><li><a href="../tftp.html">TFTP codeplug access on the USB network link</a></li><li><a href="../ui.html">The user interface</a></li><li><a href="../usb-audio.html">Analog and DMR voice over USB: feasibility and design</a></li><li><a href="../usb-network.html">USB network personality and the IP gateway</a></li><li><a href="../usrp-adpcm.html">USRP ADPCM voice: design</a></li><li><a href="../usrp-asl3.html">ASL3 USRP channel driver: behavior</a></li><li><a href="../watchdog.html">Hardware watchdog</a></li><li><a href="../ysf-air.html">YSF on the air</a></li><li><a href="../ysf-app.html">YSF applications: voice codecs, positions, messages, rooms</a></li><li><a href="../ysf-codeplug.html">YSF in the codeplug</a></li><li><a href="../ysf.html">YSF (C4FM)</a></li><li><a href="../zone-share.html">Zone sharing over DMR data</a></li></ul>
+	</aside>
+	<article class="prose doc-body">
+		<div class="notice info jaf-doc-note"><p>This is RadioFoundry&#x27;s manual. JAF has everything it describes, plus the features on JAF&#x27;s home page. Where it says radiofoundry.org, use this site instead. To install JAF, read the <a href="../../../guide/index.html">Install guide</a></p></div>
+		
+		<!-- SPDX-License-Identifier: MIT -->
+<h1 id="gotchas-2-dmr-modem-timing-hr_c7000">Gotchas 2: DMR modem timing: HR_C7000</h1>
+<p>Part of <a href="../gotchas.html">the gotchas</a>: how entries are written, the status words and the other sections.</p>
+<p><strong>2.2 Write the modem registers once at init.</strong> RF_CONTROL 0x41F1A; RF_MODE stays 0x03269860. Entering <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="../../user/22-glossary.html#t-dmr">DMR</abbr> turns the <abbr class="gl" tabindex="0" title="Power amplifier: the stage that boosts the transmit signal to the output power." data-more="../../dev/glossary.html#t-pa">PA</abbr>
+bias <abbr class="gl" tabindex="0" title="Digital to analog converter." data-more="../../dev/glossary.html#t-dac">DAC</abbr> on and pulses WORK_MODE 0x80 then 0x6E (layer 2, slots chosen by LAYER2_TXRX_CTRL; layer 3 never used). <abbr class="gl" tabindex="0" title="Receive." data-more="../../user/22-glossary.html#t-rx">RX</abbr>
+(re)start uses LAYER2_SLOTON with TXRX 0x800000 / 0x40 and VOICE_EMB_CTRL 2; <abbr class="gl" tabindex="0" title="Transmit." data-more="../../user/22-glossary.html#t-tx">TX</abbr> start sets LAYER2_CONTROL 0xC3, with no
+bit 31 write. Confirmed on a radio.</p>
+<p><strong>2.3 Interrupt masking.</strong> Disable / enable the modem interrupts through PIC_MASK bits 29-31 and PIC_MASK_1 bit 0, not
+vector numbers 93-95. Setting PIC_MASK_1 bits 29-31 (vectors 93-95) in a &quot;critical section&quot; masks nothing at all.</p>
+<p><strong>2.4 PA per burst by a <abbr class="gl" tabindex="0" title="A talk target used for one call and its reply window." data-more="../../user/22-glossary.html#t-one-shot">one-shot</abbr> timer.</strong> PA band select and bias are switched per burst by a one-shot timer, with a
+configurable delay (default 28 ms, range 1-35 ms); the FD6818 must be put into TX for DMR and the audio path pin 0x2E
+set per mode. Repeater wake is the <abbr class="gl" tabindex="0" title="Base station: the repeater or modem side of a DMR link, as opposed to the radio (MS)." data-more="../../dev/glossary.html#t-bs">BS</abbr> activation <abbr class="gl" tabindex="0" title="Control signaling block: a one-burst DMR message for signaling such as call alert, radio check and Tier III control." data-more="../dmr-data.html">CSBK</abbr> sent in two consecutive slots with the PA keyed.
+A wake burst sent with the PA unkeyed (the repeater hears a bare carrier). RF_CONTROL 0x41F1A (was
+0x40A0A) moves the <abbr class="gl" tabindex="0" title="Radio frequency: the signal in the air, as opposed to audio or data inside the radio." data-more="../../user/22-glossary.html#t-rf">RF</abbr> TX interrupt from about 1.0 ms to 3.1 ms before the burst so the FD6818 has time to switch; the PA timer uses Timer4 because Timer3 drives the <abbr class="gl" tabindex="0" title="Analog to digital converter." data-more="../../dev/glossary.html#t-adc">ADC</abbr>. TX needs active timing: LAYER2_CONTROL 0xC3 at TX start
+(0xC0 is passive, for RX); arm RX with LAYER2_TXRX_CTRL 0x40, not 0x8040. TX audio encoding must run from the tick, or the transmission is silence.</p>
+<p><strong>2.6 HR_C5000 register differences.</strong> Configuration page 0 (page 4 on the <abbr class="gl" tabindex="0" title="The HRC6000 family: the baseband chip that codes and decodes DMR bursts. The radios that use it are in the radio survey." data-more="../../dev/glossary.html#t-hr-c6000">HR_C6000</abbr>); reg 0x10 = 0x6B simplex,
+0x4F repeater (never the C6000's 0x6E, which audio routing code wrote mid-DMR); no 0x21 / 0x22 <abbr class="gl" tabindex="0" title="DVSI&#x27;s voice codec used by DMR. Not part of RadioFoundry. Taken from each radio&#x27;s stock firmware." data-more="../../dev/codec.html">vocoder</abbr> writes at TX
+start (set once at init); no reg 0x5F, so <abbr class="gl" tabindex="0" title="DMR radio to radio on one frequency, with no repeater. The standard calls it DMO." data-more="../../dev/glossary.html#t-direct-mode">DMO</abbr> / <abbr class="gl" tabindex="0" title="DMR through a repeater, which receives on one frequency and transmits on another. The standard calls it RMO." data-more="../../dev/glossary.html#t-repeater-mode">RMO</abbr> come from the channel; the <abbr class="gl" tabindex="0" title="Microcontroller: the processor that runs the firmware." data-more="../../dev/glossary.html#t-mcu">MCU</abbr> must write the <abbr class="gl" tabindex="0" title="Link control: the call&#x27;s addressing (source, destination, group or private) that DMR repeats through a voice call." data-more="../../dev/glossary.html#t-lc">embedded LC</abbr> <abbr class="gl" tabindex="0" title="Link control start/stop: the 2-bit field of a burst&#x27;s embedded signaling that says which fragment it carries." data-more="../../dev/glossary.html#t-lcss">LCSS</abbr> in
+reg 0x50 for voice B-E (0x08 0x19 0x2B 0x3B 0x4A 0x58 for A-F) or receivers can't assemble the embedded LC; regs
+0x14-0x16 hold the radio's own <abbr class="gl" tabindex="0" title="The number that identifies your radio on DMR. Amateur IDs come from RadioID.net." data-more="../../user/22-glossary.html#t-dmr-id">DMR ID</abbr> (a fixed value is wrong); voice <abbr class="gl" tabindex="0" title="Serial peripheral interface: the 4-wire bus the processor uses to talk to chips such as the modem." data-more="../../dev/glossary.html#t-spi">SPI</abbr> is hardware SPI2 with chip select on
+PB12, 27 bytes per burst with command 0x03 / 0x83 (the flash SPI bus never reaches the chip); TX
+reg 0x26 = 0xFE with DMR_SW low, RX 0x26 = 0xFD. Running on a radio (see the feature matrix).</p>
+<p><strong>2.7 Set the <abbr class="gl" tabindex="0" title="Execute in place: running code straight from flash." data-more="../../dev/glossary.html#t-xip">XIP</abbr> flash mode even when the <abbr class="gl" tabindex="0" title="Phase locked loop: the circuit that holds the radio&#x27;s synthesizer on its frequency." data-more="../../dev/glossary.html#t-pll">PLL</abbr> is already running.</strong> At application entry the PLL is on but the
+flash controller is in single-bit mode at divider 4. Skipping quad mode and divider 2 with the PLL steps made all code run
+from flash about 6 times slower: the idle radio used about 80% of the <abbr class="gl" tabindex="0" title="Central processing unit." data-more="../../dev/glossary.html#t-cpu">CPU</abbr> and voice encoding starved the other tasks.
+Undo both before a soft reset or the <abbr class="gl" tabindex="0" title="A small program that runs on the radio in place of the firmware so the computer can read or write flash without the stock bootloader." data-more="../../dev/glossary.html#t-stub">stub</abbr> entry: the soft reset keeps the divider, and the <abbr class="gl" tabindex="0" title="Read-only memory: code fixed in the chip." data-more="../../dev/glossary.html#t-rom">ROM</abbr> can't read flash in
+single-bit mode at divider 2.</p>
+<p><strong>2.8 Don't set a receive <abbr class="gl" tabindex="0" title="Universal asynchronous receiver transmitter: a serial port." data-more="../../dev/glossary.html#t-uart">UART</abbr>'s baud rate while its line is held low.</strong> The UART ignores a line control write while
+it is busy, and an unpowered GPS module holds its RX line low, a break the UART keeps receiving. Setting the baud rate
+again when switching the GPS back on left the UART deaf on a board with a GPS module. Set it up once, before the module is first
+powered; to switch on again, clear the RX <abbr class="gl" tabindex="0" title="First in, first out: a queue of data between a producer and a consumer." data-more="../../dev/glossary.html#t-fifo">FIFO</abbr> and status (<code>hrc_uart_rx_clear</code>) and enable the interrupt.</p>
+<p>The host port can't wait for a quiet line: it is set up at every boot, and after a reset the host may still be
+sending (the next request of a test run). On a board whose host port is a UART, a reset with the host polling left the <abbr class="gl" tabindex="0" title="RadioFoundry&#x27;s USB serial protocol for reading state and driving the radio from a computer." data-more="../../dev/debug-link.html">debug link</abbr>
+deaf until a power cycle (bench; quiet resets came back every time): the divisor write was dropped and the
+low divisor byte went out as data. So every <abbr class="gl" tabindex="0" title="The HRC7000 family: the baseband chip of the C-SKY class radios. The radios that use it are in the radio survey." data-more="../../dev/glossary.html#t-hr-c7000">HR_C7000</abbr> UART set-up (<code>platform/hrc7000/uart_format.h</code>) drains the RX FIFO, writes,
+reads LCR, DLL and DLH back, and tries again until they stick (about 100 ms at most).</p>
+<p><strong>2.9 A modem interrupt lost for good.</strong>
+Symptom: field report #375: every DMR transmission through a repeater ended in &quot;No repeater answered&quot; until a power
+cycle, often after a zone switch. Cause: not confirmed. The HR_C7000 PIC acts on a request line rising, in level
+mode too (measured with a spare timer as the source): a rise while the source is masked is kept and delivered when it
+is unmasked, but a line still high after its request was taken never interrupts again, unmasked or not, until it falls
+and rises. A modem request whose cause stays set (the system interrupt handler stops after four passes with causes
+still listed) leaves its source silent for good. A dead <abbr class="gl" tabindex="0" title="One of the two time slots of a DMR channel, TS1 and TS2." data-more="../../user/22-glossary.html#t-timeslot">timeslot</abbr> interrupt means no repeater wake-up is ever sent. Rule: drop every pending modem request at each receiver restart and after a stalled
+transmission; drop a system request pending for 50 ms with no handler run; count both and keep the first one's PIC
+state (<code>modem-hrc7000.md</code> 3.3). An air session (P25, NXDN, YSF, D-STAR) halts the slot engine and that check with it, so a lost
+FM copy request there, or the modem's system source left masked at the PIC, leaves receive deaf until the session
+closes (suspected in #923; the masked source measured so, the lost request not reproduced): the session's poll sets
+the copy up again and unmasks the modem sources after 200 ms with no half (<code>airp.copy_restarts</code>, the first one's PIC
+words in <code>airp.copy_lost_regs</code>). Radios: the HR_C7000 boards; one report. The HR_C6000 boards keep their check for a
+system line left low running under a session, and their copy has the same 200 ms watchdog
+(<code>modem-hrc6000.md</code> 10.6).</p>
+<p><strong>2.10 A receiver restart in the middle of a burst.</strong>
+Symptom: a direct answer in the other timeslot, right after our terminator (30 ms after its start), was lost: decoded but with BS sync, its timeslot
+taken from a <abbr class="gl" tabindex="0" title="TDMA channel: the TACT bit that names the timeslot, so a radio can tell TS1 from TS2." data-more="../../dev/glossary.html#t-tc">TC</abbr> bit there is none of in direct mode and so often the wrong one, and on some radios with a header <abbr class="gl" tabindex="0" title="Cyclic redundancy check: a checksum that detects damaged data." data-more="../../dev/glossary.html#t-crc">CRC</abbr>
+error. Answers 60 and 90 ms after, and the same bursts sent unsolicited, were taken. Cause: the end of a
+transmission comes on the TX tick a slot after the terminator, about 25 ms into the answer's slot, and the full
+receiver restart there (the WORK_MODE pass, passive timing, both slot syncs released) leaves the chip to report the
+burst it is in the middle of with a reset state. Dropping only the WORK_MODE pass didn't help. Rule: a direct
+transmission ends with receive in passive timing and the slot syncs kept, and the restart waits until the channel
+has been quiet for 150 ms (<code>modem-hrc7000.md</code> 5.2a). Any restart from a tick can land in a burst: keep them to
+quiet channels. Radios: the HR_C7000 boards.</p>
+<p><strong>2.11 A prompt FIFO push right after the half switch.</strong>
+Symptom: beeps and speaker audio with a faint buzz under low tones, some beeps and not others, for seconds at a time;
+on a swept tone, stretches with broadband energy as loud as the tone. Cause: the prompt FIFO is two 32-sample halves;
+a push in the first microseconds after AUDIO_CONTROL b31 clears lands in the half being played, and every chunk then
+plays 4 ms early or late until the halves line up again. No samples are lost, so the queue counters stay clean. Rule:
+every push waits 200 µs after it saw the bit clear (<code>platform/hrc7000/prompt_fifo.h</code>, <code>modem-hrc7000.md</code> 8.4); check
+speaker audio with the sweep (<code>test_speaker_sweep</code>), not with steady tones alone. Radios: the HR_C7000 boards.</p>
+<p><strong>2.12 Don't spin on a full UART TX FIFO in a task.</strong> At 115200 a 1 <abbr class="gl" tabindex="0" title="Kilobytes (1024 bytes)." data-more="../../dev/glossary.html#t-kb">KB</abbr> debug link reply takes about 90 ms, and a writer
+that spins keeps the CPU the whole time. A host polling the debug link through a 3 s DMR transmission (an emergency
+call's hot mic) kept the idle task out for about 3 s, and the watchdog's hang check reset the radio. The host UART
+sends by interrupt, and the other UARTs' <code>hrc_uart_write</code> sleeps a tick while the FIFO is full when called from a task
+with interrupts on, and spins only in an interrupt, a fault handler or a section with interrupts off. A <abbr class="gl" tabindex="0" title="Customer programming software: the program that writes the codeplug. RadioFoundry uses qdmr." data-more="../../user/04-programming.html">CPS</abbr> read is no
+slower.</p>
+<p><strong>2.13 A character with a line error is not data.</strong> Where the host UART's RXD is also the PTT line, a transmit burst can
+disturb the line, and the UART then delivers a 0x00 with a framing error, about one per burst. Handed to the protocols,
+that byte read as the start of a CPS request and put the host link in CPS mode. The host UART's receive interrupt counts
+a flagged character (<code>rx_line_errors</code>, and the receive tap still sees it) and drops it. A real PTT press is read from
+the pin by the shared PTT gate. The disturbance can still corrupt a host request sent during the burst, so a host polling
+through a transmission retries. The line can also deliver clean bytes: a short low pulse reads as 0xE0 or 0xC0, so an idle
+port changes protocol only for a plausible request (mmdvm-protocol.md 5.1), and a debug client can hold it
+(<a href="../debuglink.html">debuglink.md</a> 3.31).</p>
+<p><strong>2.14 Bit errors at the end of every burst from a sender in direct mode.</strong> In AF receive, a burst followed by no
+carrier (every <abbr class="gl" tabindex="0" title="Mobile station: the radio, as opposed to the base station (BS)." data-more="../../dev/glossary.html#t-ms">MS</abbr> burst in direct mode, a <abbr class="gl" tabindex="0" title="A small DMR modem that connects radios nearby to a DMR network over the internet." data-more="../../user/14-hotspot.html">hotspot</abbr>'s uplink) has its last 3-4 symbols pulled toward the level the AF
+input rests at with no carrier. Where the board's AF bias put an on-channel carrier half a symbol step from that rest
+level, the third voice frame's last bits came out one level wrong in nearly every burst, while no frame was lost or out
+of order, and a continuous carrier decoded clean. The receive delay, the RF chip's AF gate and its receive filters
+don't move it. Rule: a board sets its AF bias in DMR so an on-channel carrier sits at the no-carrier level
+(<a href="../modem-hrc7000.html">modem-hrc7000.md</a> 2.1), from a measurement of the burst ends on each band, and keeps the RF
+chip's <abbr class="gl" tabindex="0" title="Automatic frequency control: following a transmitter that is slightly off frequency." data-more="../../dev/glossary.html#t-afc">AFC</abbr> on where it holds. Check a weak continuous carrier off frequency too: the bias that levels the burst ends can
+cost frames there; the hotspot uplink test checks the frames bit-exact. HR_C7000; on air.</p>
+<p><strong>2.15 Bit errors in the first voice frame of every burst we send.</strong> Where the RF chip modulates the modem's 4FSK
+through its own TX audio path, that path's DC filter sees a step at each burst's key-up. A 15 Hz high-pass was still
+settling 4-7 ms in and flipped the same bits of the first voice frame in most bursts; bypassing it put the modem's DC on
+air. Rule: set the RF chip's TX DC filter in DMR from a measurement of the bursts' first frames, before reaching for the
+key-up timing, and measure a repeater on one frequency with it too: a higher cutoff cost the first symbols of the burst
+heard right after our own (30 Hz served both on one board). HR_C7000; on air.</p>
+
+		<nav class="prev-next"></nav>
+		<p class="muted small"><a href="https://github.com/K2COP/JAF/blob/next/docs/spec/gotchas/02-hrc7000-timing.md">View the source of this page</a></p>
+	</article>
+	<aside class="doc-toc" aria-label="On this page">
+		<p class="eyebrow">On this page</p>
+		<ul></ul>
+	</aside>
+</div>
+
+</main>
+<footer class="site-footer jaf-footer">
+	
+	<div class="wrap jaf-footer-grid">
+		<div class="jaf-footer-brand">
+			<img src="../../../static/jaf/img/wordmark.svg?v=a9e66490e9" alt="JAF" width="92" height="28">
+			<p>Just Another Firmware. All the modes. None of the drama.</p>
+			<p class="small muted">JAF is MIT licensed. The voice codec is not part of it.</p>
+		</div>
+		<div>
+			<h2>Help</h2>
+			<p><a href="https://github.com/K2COP/JAF/issues">Report a problem on GitHub</a></p>
+			<p><a href="../../../guide/index.html">Install guide</a></p>
+			<p><a href="../../../docs/user/20-troubleshooting.html">Troubleshooting</a></p>
+			<p><a href="https://github.com/K2COP/JAF/releases">All releases</a></p>
+		</div>
+		<div>
+			<h2>Credits</h2>
+			<p class="small">Built on RadioFoundry, with work from MM COMTECH (KE0TSE) and lyra XE1POC. The installer and Codeplug Editor are RadioFoundry&#x27;s.</p>
+		</div>
+	</div>
+	<div class="wrap footer-row">
+		<p class="small muted">JAF is not made or endorsed by Baofeng, RadioFoundry or MM COMTECH. Baofeng, DM-32UV and DM-36 are names of their owners.</p>
+		<p class="build-stamp"><a href="https://github.com/K2COP/JAF/releases/tag/v0.8.0-beta">JAF v0.8.0-beta</a> · <a href="https://github.com/K2COP/JAF/releases">Release notes</a> · <a href="https://github.com/K2COP/JAF/commit/0c95e3146da71e2df4741acaa8e09519a2474337">0c95e314-dirty</a> · <time datetime="2027-01-01T05:20Z">2027-01-01 05:20 UTC</time></p>
+	</div>
+</footer>
+<script type="module" src="../../../static/js/site.js?v=a9e66490e9"></script>
+
+</body>
+</html>

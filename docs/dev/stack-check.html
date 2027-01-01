@@ -1,0 +1,428 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 The RadioFoundry Authors -->
+<!-- Copyright (c) 2026 K2COP (JAF) -->
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stack Check · JAF</title>
+<meta name="description" content="Free, open multi-mode firmware for the Baofeng DM-32UV and DM-36.">
+<meta name="theme-color" content="#020916">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="JAF">
+<meta property="og:title" content="Stack Check · JAF">
+<meta property="og:description" content="Free, open multi-mode firmware for the Baofeng DM-32UV and DM-36.">
+<meta property="og:url" content="https://k2cop.github.io/JAF/docs/dev/stack-check.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://k2cop.github.io/JAF/static/img/social.png?v=a9e66490e9">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="A Baofeng DM-32UV running JAF, showing a DMR caller.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="generator" content="site/jaf/build.py 0c95e314">
+<link rel="icon" href="../../static/jaf/img/icon.svg?v=a9e66490e9" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../static/img/apple-touch-icon.png?v=a9e66490e9">
+<link rel="stylesheet" href="../../static/css/tokens.css?v=a9e66490e9">
+<link rel="stylesheet" href="../../static/css/site.css?v=a9e66490e9">
+<link rel="stylesheet" href="../../static/jaf/jaf.css?v=a9e66490e9">
+<script>try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="jaf page-doc" data-root="../../" data-home="../../" data-api="" data-codeplug-numbering="w2wfp" data-gl-more="More">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+	<div class="wrap header-row">
+		<a class="brand jaf-brand" href="../../index.html" aria-label="JAF home">
+			<img src="../../static/jaf/img/wordmark.svg?v=a9e66490e9" alt="" width="92" height="28">
+		</a>
+		<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
+		<nav id="site-nav" class="site-nav" aria-label="Main"><a href="../../flash/index.html">Install</a><a href="../../codeplug/index.html">Codeplug</a><a href="../../guide/index.html">Guide</a><a href="../../radios/index.html">Radios</a><a href="../../features/index.html">Features</a><a href="../../docs/user/index.html" aria-current="page">Manual</a></nav>
+		<div class="header-tools">
+			<a class="header-github" href="https://github.com/K2COP/JAF" aria-label="JAF on GitHub" title="JAF on GitHub"><span class="icon icon-github" aria-hidden="true"></span></a>
+			<button class="theme-toggle" type="button" aria-label="Switch light and dark" title="Switch light and dark">◐</button>
+		</div>
+	</div>
+</header>
+<main id="main">
+<div class="wrap doc-layout">
+	<aside class="doc-side" aria-label="Developer Guide">
+		<p class="eyebrow"><a href="../../docs/index.html">Documentation</a> / Developer Guide</p>
+		<ul><li><a href="index.html">Developer Documentation</a></li><li><a href="adding-a-mode.html">Adding a Mode</a></li><li><a href="adding-a-radio.html">Adding a Radio</a></li><li><a href="architecture.html">Architecture</a></li><li><a href="board-registry.html">The Board Registry</a></li><li><a href="building.html">Building</a></li><li><a href="ci-runners.html">CI Runners and Images</a></li><li><a href="ci.html">Continuous Integration</a></li><li><a href="codec.html">The Codec</a></li><li><a href="codeplug-editor.html">The Codeplug Editor</a></li><li><a href="contributing.html">Contributing</a></li><li><a href="cps-and-codeplug.html">CPS, Codeplug and Settings</a></li><li><a href="debug-link.html">Debug Link</a></li><li><a href="doc-style.html">Writing style</a></li><li><a href="glossary.html">Developer glossary</a></li><li><a href="manual-pdf.html">The User Manual PDF</a></li><li><a href="ram.html">Static RAM</a></li><li><a href="release.html">Releases</a></li><li><a href="stack-check.html" aria-current="page">Stack Check</a></li><li><a href="testing.html">Testing</a></li><li><a href="translating.html">Translating</a></li><li><a href="web-flasher.html">The Web Flasher</a></li><li><a href="website.html">The Web Site</a></li></ul>
+	</aside>
+	<article class="prose doc-body">
+		<div class="notice info jaf-doc-note"><p>This is RadioFoundry&#x27;s manual. JAF has everything it describes, plus the features on JAF&#x27;s home page. Where it says radiofoundry.org, use this site instead. To install JAF, read the <a href="../../guide/index.html">Install guide</a></p></div>
+		
+		<!-- SPDX-License-Identifier: MIT -->
+<h1 id="stack-check">Stack Check</h1>
+<p>Every <code>make</code> computes the worst-case stack depth of every FreeRTOS task in the build, gives each task the stack it
+needs (<a href="#each-builds-own-sizes">below</a>) and fails when a task's deepest call chain doesn't fit. <code>make BOARD=&lt;b&gt; stack-check</code> prints the report again. Every image, from <code>tools/ci.sh</code>, a release or the build service, is checked
+this way. It exists because an
+overflow is invisible elsewhere: the host tests run the same code on large pthread stacks, and on the radio FreeRTOS'
+overflow hook spins without a word. A 768-byte buffer in <code>codeplug_contact_find</code> once overflowed the start task at
+boot; the check reported that chain 424 bytes over.</p>
+<p>On the radio, the <abbr class="gl" tabindex="0" title="RadioFoundry&#x27;s USB serial protocol for reading state and driving the radio from a computer." data-more="debug-link.html">debug link</abbr>'s <code>tasks</code> view section shows what each task has really used: its least free stack since
+it started (<a href="../spec/debuglink.html">debuglink.md</a> 3.7, <code>CONFIG_TASK_STACKS</code>), and <code>tests/hil/test_task_stacks.py</code>
+checks every task keeps 64 bytes. The check here is the worst case over every path; the view is what the code that ran
+so far needed. A task low in the view but fine here points at a call the check doesn't see (a table line).</p>
+<h2 id="how-it-works">How it works</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Input</th>
+<th>From</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Frames and direct calls</td>
+<td>GCC's <code>-fcallgraph-info=su</code>, always on (<code>STACK_INFO</code> in the Makefile): a <code>.ci</code> file next to each object, or one for the <abbr class="gl" tabindex="0" title="Link-time optimization: the compiler optimizes across files. It shrinks the firmware." data-more="glossary.html#t-lto">LTO</abbr> partition next to the <code>.elf</code>. It changes no code: the image is byte for byte the same without it</td>
+</tr>
+<tr>
+<td>Tasks</td>
+<td>Every <code>RTOS_TASK(fn, &quot;name&quot;, STACK, ...)</code> (<code>core/app/rtos_static.h</code>) or <code>xTaskCreate</code> call in the compiled sources. <code>STACK</code>, the task's fixed size, is evaluated with the build's own preprocessor and flags, so <code>#if</code> choices count; the stack checked is the image's own, <code>&lt;fn&gt;_stack</code> (<a href="#each-builds-own-sizes">below</a>). FreeRTOS' timer task is found the same way; its idle task is in the table</td>
+</tr>
+<tr>
+<td>Calls through pointers</td>
+<td>The sources, below, then the table</td>
+</tr>
+<tr>
+<td>Code without a call graph</td>
+<td>The disassembly of the <code>.elf</code> (<code>objdump</code>): the C library, the compiler's runtime, assembly. Every stack adjustment in a function is added up and direct calls are followed</td>
+</tr>
+</tbody>
+</table></div>
+<p>For each task the tool takes the deepest chain from the entry function:</p>
+<pre><code>free = stack - (deepest chain + port overhead + margin)
+</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Term</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Port overhead</td>
+<td>What the <abbr class="gl" tabindex="0" title="Real-time operating system: the scheduler that runs the firmware&#x27;s tasks." data-more="glossary.html#t-rtos">RTOS</abbr> port keeps on a task's stack besides the chain (<code>STACK_OVERHEAD</code> in <code>platform.mk</code>). <abbr class="gl" tabindex="0" title="STMicroelectronics&#x27; family of ARM microcontrollers. The radios that use it are in the radio survey." data-more="glossary.html#t-stm32">STM32F4</abbr>: 208 bytes, the exception frame with the FPU's lazy space and alignment (27 words) plus the context switch's r4-r11, lr and s16-s31 (25 words); interrupts then run on the main stack. <abbr class="gl" tabindex="0" title="The HRC7000 family: the baseband chip of the C-SKY class radios. The radios that use it are in the radio survey." data-more="glossary.html#t-hr-c7000">HR_C7000</abbr>: 68 bytes, the 17-word frame of an interrupt or a yield; handlers run on the interrupt stack and don't nest</td>
+</tr>
+<tr>
+<td>Port overhead without the FPU</td>
+<td><code>STACK_OVERHEAD_NOFPU</code>, where the port saves the FPU's registers only for a task that has run a floating point instruction (<a href="#the-fpu">below</a>). STM32F4: 72 bytes, the 8-word frame and alignment plus r4-r11 and lr. Unset: every task has <code>STACK_OVERHEAD</code></td>
+</tr>
+<tr>
+<td>Top of stack</td>
+<td>8 bytes, added to the port overhead on every platform: FreeRTOS starts a task below its stack's top word and aligns that down to 8 bytes, so the top 8 bytes are never used</td>
+</tr>
+<tr>
+<td>Margin</td>
+<td><code>STACK_MARGIN</code>: 128 bytes by default, 64 where the platform has the <a href="#stack-guard">stack guard</a></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="the-fpu">The FPU</h3>
+<p>On a Cortex-M4F the FPU's context is part of a task's frame from its first floating point instruction on, at every
+switch after it. So a task is charged <code>STACK_OVERHEAD</code> when anything it may call runs one, and <code>STACK_OVERHEAD_NOFPU</code>
+otherwise. The tool looks at every function a task reaches, not only the deepest chain, in the disassembly: a
+function's own instructions (<code>v...</code> on ARM) and the functions it calls directly there, through the table's <code>lib</code> cuts.
+A task counts as using the FPU, too, when it reaches:</p>
+<ul>
+<li>a function the table names with <code>fpu</code> (code it calls by address, the codec),</li>
+<li>code outside the build (<code>@NAME</code>) that the table doesn't name with <code>nofpu</code>,</li>
+<li>an unresolved pointer call.</li>
+</ul>
+<p>A function the ELF has no code for under its name or base name doesn't run (dead code, or only inlined into callers,
+whose code is looked at). The ELF doesn't say which file a static function came from, so where two files have one of
+the same name, the FPU counts if either copy runs it. The report prints the reason under each task charged the FPU (<code>FPU:</code>, with <code>-v</code> the task's
+whole way to it).</p>
+<h3 id="each-builds-own-sizes">Each build's own sizes</h3>
+<p>The stack sizes at the creation sites are fixed, made for the maximal build. <code>make</code> links an image without the
+stacks, <code>$(BUILD)/gen/sizing.elf</code>, writes each task's need into <code>$(BUILD)/gen/stack_sizes.h</code>, compiles
+<code>core/app/task_stacks.c</code> with it and links the image, then checks that image against its own sizes:</p>
+<pre><code>stack words = (deepest chain + port overhead + margin), rounded up to 8 bytes, / 4
+</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The header</td>
+<td><code>RTOS_STACK_SIZE(&lt;entry&gt;, n)</code> per task, <code>&lt;entry&gt;</code> its entry function. Rewritten only when a size changed. Only <code>core/app/task_stacks.c</code> includes it</td>
+</tr>
+<tr>
+<td>A task's stack</td>
+<td>Symbols, not an array in the creating file: <code>RTOS_TASK</code> (and <code>RTOS_STACK</code> for the idle and timer tasks, in <code>core/app/rtos_static.c</code>) refers to <code>&lt;entry&gt;_stack</code> and its size <code>&lt;entry&gt;_stack_words</code>, which <code>core/app/task_stacks.c</code>, outside LTO, defines from the header. A new size changes that one object and the link, never the code</td>
+</tr>
+<tr>
+<td>The image without stacks</td>
+<td><code>$(BUILD)/gen/sizing.elf</code> leaves the stack symbols undefined (<code>--unresolved-symbols=ignore-all</code>): only its code is read. Each task's fixed size comes from its creation site, and the tasks to size are those whose stack symbols it lacks</td>
+</tr>
+<tr>
+<td>The margin</td>
+<td>At least 64 bytes: on the radio every task keeps that much free (<code>tests/hil/test_task_stacks.py</code>)</td>
+</tr>
+<tr>
+<td>A chain that may be short</td>
+<td>A task that reaches an unresolved pointer call, a guessed frame (a function in the image with neither call graph nor disassembly), a frame that grows at run time (<code>alloca</code>, a variable length array) or recursion the table doesn't bound gets at least its fixed size: <code>*</code> and the reason in the <code>stack sizes</code> lines. If that size doesn't evaluate, the build fails</td>
+</tr>
+<tr>
+<td>The image</td>
+<td>The same LTO input as the image without stacks, so the same code, with the stacks placed: its check is the check of the sizes. A task over its stack there fails the build</td>
+</tr>
+<tr>
+<td>Nothing changed</td>
+<td><code>$(BUILD)/gen/stack_model.stamp</code>, <code>stack_sizes.stamp</code> and <code>stack_check.stamp</code> skip the model, the sizing and the check while their inputs (the objects, or the image), <code>tools/stack_check.py</code> and the table are unchanged. <code>make stack-check</code> checks again anyway</td>
+</tr>
+<tr>
+<td>Build time</td>
+<td>The check's model of the sources needs only the objects, so <code>$(BUILD)/gen/stack_model.cache</code> is made while the image without stacks links, the work for each file spread over the CPUs. The second link compiles only <code>core/app/task_stacks.c</code>, which is outside LTO (<code>LTO_EXCLUDE</code>). With GCC 15 the image without stacks leaves LTO's code in <code>$(BUILD)/lto-cache</code> (<code>-flto-incremental</code>; that link empties it first), and the image, its LTO input the same, takes the code from there. What the tool works out from the sources is kept in <code>$(BUILD)/gen/stack_check.cache</code>, keyed on everything it reads (the sources' content, the call graph, the disassembly without addresses, the tool and its arguments), so the check of the image reuses it; the model stays in its own file, read again only if a run needs it. The list of sources and their content key are kept beside the model and reused while every object, dependency file and source has the size and time it had. <code>objdump</code> runs while the tool reads the rest</td>
+</tr>
+<tr>
+<td>A task the link dropped</td>
+<td>A task whose entry isn't in the image (the code that creates it is unused in this build) is left out of the sizes and the check</td>
+</tr>
+<tr>
+<td>A task created another way</td>
+<td>Without <code>RTOS_TASK</code> or <code>RTOS_STACK</code>, a task keeps the fixed size at its creation site, listed under the <code>stack sizes</code> line and left out of its totals</td>
+</tr>
+</tbody>
+</table></div>
+<p>Each configuration is sized and checked as it is built, so a switch off or a build option that reaches other code (a
+floating point path under an <code>#else</code>, say) gets the stacks that code needs. A fixed size counts only for a task whose
+chain may be short.</p>
+<p>A task over its stack prints <code>OVER</code> and its whole chain with each frame.</p>
+<h3 id="pointer-calls">Pointer calls</h3>
+<p>A call through a function pointer has no target in GCC's graph. The tool reads the call site's source and works out
+what the pointer can hold:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Call</th>
+<th>Targets</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Through a struct field, <code>board.radio-&gt;tx(...)</code>, <code>s-&gt;cb(...)</code>, <code>tab[s[i].n]-&gt;op()</code></td>
+<td>The struct's type is followed from the variable's declaration (a parameter, a local, a file-scope or <code>extern</code> variable) through the members. Every function stored into that field of that type: designated or positional initializers, assignments, compound literals</td>
+</tr>
+<tr>
+<td>Through a variable or parameter</td>
+<td>What is assigned to the variable; for a parameter, what callers pass in that position. A call through a struct field passes to the functions stored in that field, and two files' static functions of one name keep their own parameters. Stores of one pointer into another are followed. A conditional <code>c ? a : b</code> stores <code>a</code> and <code>b</code>, not what <code>c</code> tests; a comparison or <code>&amp;&amp;</code>, `</td>
+</tr>
+<tr>
+<td>Inside a macro, <code>LOCK()</code></td>
+<td>The macro is expanded first</td>
+</tr>
+<tr>
+<td>In an argument, <code>f(x, p-&gt;g())</code></td>
+<td>GCC files it at the outer call's position; the tool looks inside the arguments</td>
+</tr>
+</tbody>
+</table></div>
+<p>A pointer the sources store into but that never holds a function of this build is not called: an optional
+<code>board_t</code> operation the radio leaves NULL, a callback whose setter nothing in the build calls. <code>-v</code> lists these.
+A pointer with no store in sight is reported as unresolved. Unresolved calls don't fail the check, but each one could
+hide a deeper chain: add it to the table.</p>
+<h3 id="the-table">The table</h3>
+<p><code>tools/stack_check_edges.txt</code> holds what the sources and the graph can't show, for every board in one file:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Line</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>task FUNCTION STACK</code></td>
+<td>A task the scan can't find (FreeRTOS' idle task: its entry is a variable)</td>
+</tr>
+<tr>
+<td><code>ptr NAME TARGET...</code></td>
+<td>Calls through a field, variable or parameter called NAME</td>
+</tr>
+<tr>
+<td><code>call FUNCTION TARGET...</code></td>
+<td>Every pointer call FUNCTION makes</td>
+</tr>
+<tr>
+<td><code>file PATH TARGET...</code></td>
+<td>Pointer calls in PATH the sources don't resolve</td>
+</tr>
+<tr>
+<td><code>lib FUNCTION BYTES</code></td>
+<td>A fixed stack for a function without call graph; also cuts the disassembly walk there</td>
+</tr>
+<tr>
+<td><code>extern NAME BYTES</code></td>
+<td>Code outside the build, a target written <code>@NAME</code> (the codec)</td>
+</tr>
+<tr>
+<td><code>recursion FUNCTION...</code></td>
+<td>Not recursion: a function that calls the interface it implements, never itself (not reported). Recursion that runs again goes in <code>recursion-charged</code></td>
+</tr>
+<tr>
+<td><code>recursion-charged FUNCTION...</code></td>
+<td>Recursion reviewed: the cycle runs at most once more. Its deepest way round, each frame once, is added at the function, so it counts on the chains through it only (<code>recursion:</code> under a task whose deepest chain has it); the build fails if more than 12 functions lie on its cycles</td>
+</tr>
+<tr>
+<td><code>fpu FUNCTION...</code></td>
+<td>Runs floating point instructions the disassembly doesn't show (code it calls by address)</td>
+</tr>
+<tr>
+<td><code>nofpu @NAME...</code></td>
+<td>Code outside the build that runs none, or never returns to the task</td>
+</tr>
+</tbody>
+</table></div>
+<p>An <code>fpu</code> name that no <code>lib</code> or <code>extern</code> line, function of the build or source has fails the check (a name misspelled
+or renamed would drop a task's FPU charge); a <code>nofpu</code> name must be an <code>extern</code> line's.</p>
+<p>The <abbr class="gl" tabindex="0" title="DVSI&#x27;s voice codec used by DMR. Not part of RadioFoundry. Taken from each radio&#x27;s stock firmware." data-more="codec.html">AMBE+2</abbr> codec runs on the audio task's stack: 4046 bytes measured on an STM32F4 radio (<code>codec-&lt;id&gt;.md</code>), so
+<code>stm32_codec_call</code> counts 4104 with the veneer. The HR_C7000 builds call the same library by address with 4096 bytes
+assumed (not measured on C-SKY).</p>
+<p>One C library path needs arguments RadioFoundry never passes and is cut with a <code>lib</code> line: the floating point conversions of
+<code>printf</code>. Check the comment in the table before adding a call that breaks the assumption (<code>%f</code>).</p>
+<h2 id="reading-the-report">Reading the report</h2>
+<pre><code>stack check &lt;b&gt;: port overhead 216 bytes with the FPU, 80 without, margin 128 bytes, 10 tasks (bytes)
+  start    ok   stack  2880  deepest  2520  port  80  free   152  (startup_task, core/app/app.c:172)
+      startup_task &gt; satellite_channels_sync_job &gt; satellite_channels_sync &gt; zone_edit_new &gt; create_locked &gt; write...
+  radio    ok   stack  3104  deepest  2308  port 216  free   452  (radio_task, core/radio/radio_task.c:455)
+      FPU: radio_task &gt; dmr_follow.constprop.0 &gt; copy_call.constprop.0
+      radio_task &gt; radio_sm_request &gt; scan_start &gt; scan_step &gt; scan_stop &gt; dual_tune &gt; enter_vfo &gt; tune &gt; m_start &gt; ...
+  ...
+  prvIdleTask ok   stack   576  deepest   224  port  80  free   144  (prvIdleTask, table)
+      prvIdleTask &gt; prvCheckTasksWaitingTermination &gt; vPortFree &gt; xTaskResumeAll &gt; xTaskIncrementTick &gt; crash_assert...
+  21 functions without a call graph counted as 64 bytes each (-v lists them)
+stack check &lt;b&gt;: every task fits, the least free: prvIdleTask 144 bytes
+</code></pre>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Option</th>
+<th>Shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>make ... stack-check STACK_CHECK_ARGS=-v</code></td>
+<td>Every task's chain with frames and files, the calls resolved by the field name alone (type unknown at the call site), the pointers never set, the library functions taken from the disassembly</td>
+</tr>
+<tr>
+<td><code>STACK_MARGIN=256</code></td>
+<td>A different margin</td>
+</tr>
+<tr>
+<td><code>STACK_CHECK_REPORT_ONLY=1</code></td>
+<td>Reports without failing (a board's <code>config.mk</code> may set it while its graph is incomplete; none does)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="stack-guard">Stack guard</h2>
+<p>On the Cortex-M platforms whose part has an MPU, the MPU makes 32 bytes of the margin read-only, so a stack that runs past what the check
+counted faults at its first push there instead of writing over the <abbr class="gl" tabindex="0" title="Random access memory: working memory that loses its content at power off." data-more="glossary.html#t-ram">RAM</abbr> below. The crash log keeps the fault
+(<a href="../spec/crash-log.html">crash-log.md</a>).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Where</td>
+<td>The first 32-byte block at or above a stack's lowest address: within its lowest 56 bytes, inside the margin (64 bytes on these platforms; a platform whose part has no MPU keeps 128). No RAM of its own</td>
+</tr>
+<tr>
+<td>Task stacks</td>
+<td>One MPU region, moved to the running task's stack at each switch (<code>traceTASK_SWITCHED_IN</code>)</td>
+</tr>
+<tr>
+<td>Main stack</td>
+<td>One region at its lowest address (<code>_end</code>), set before the scheduler starts</td>
+</tr>
+<tr>
+<td>Reads</td>
+<td>Allowed: FreeRTOS' overflow check and the free-stack readouts read the bottom of a stack</td>
+</tr>
+<tr>
+<td>Code</td>
+<td><code>platform/cortexm/stack_guard.h</code>. A part without an MPU runs without the guards; the crash view's <code>crash.guard</code> says which</td>
+</tr>
+<tr>
+<td>Check</td>
+<td><code>rfoundry_debug.py crash test stack</code> writes into the host link task's guard: a fault record where <code>crash.guard=1</code>, an assertion where it is 0</td>
+</tr>
+</tbody>
+</table></div>
+<p>The guard catches a stack that grows into it. A frame of more than the margin, reserved in one step, can skip it.
+<abbr class="gl" tabindex="0" title="The HRC7000 family: the baseband chip of the C-SKY class radios. The radios that use it are in the radio survey." data-more="glossary.html#t-hr-c7000">HR_C7000</abbr> has no guard.</p>
+<h2 id="limits">Limits</h2>
+<ul>
+<li>Recursion is counted once. The table's <code>recursion</code> lines name the cycles reviewed (a guard that stops a second
+entry, a wrapper that only seems to call itself); a <code>recursion-charged</code> line counts one more trip as well. The
+report lists the others, <code>-v</code> with each cycle's way round.
+RadioFoundry has no deep recursion.</li>
+<li>Interrupt handlers on the main stack (<abbr class="gl" tabindex="0" title="STMicroelectronics&#x27; family of ARM microcontrollers. The radios that use it are in the radio survey." data-more="glossary.html#t-stm32">STM32</abbr>) aren't checked: they nest, and the stack has no size of its own (it may
+grow down to the end of <code>.bss</code>). Its canary and <code>tasks.irq_free</code> watch it on the radio instead. Where they have a stack of their own and run one at a
+time (<abbr class="gl" tabindex="0" title="The HRC7000 family: the baseband chip of the C-SKY class radios. The radios that use it are in the radio survey." data-more="glossary.html#t-hr-c7000">HR_C7000</abbr>), the platform's <code>STACK_IRQ</code> names that stack (its size, or the two linker symbols at its ends so the
+size is the one linked) and the function that installs a handler: every function passed to it is a root, and the
+deepest plus the margin must fit (the <code>irq</code> line). A handler installed any other way is missed. The interrupt stack's canary and <code>tasks.irq_free</code> catch what the check misses on the radio.</li>
+<li>The code before the scheduler starts (<code>main</code>) runs on the main stack. Where that stack has a size of its own the
+platform names its ends (<code>--startup-stack-symbols</code>) and <code>main</code> is checked against it like a task (the <code>start-up</code>
+line): on HR_C7000 it is the top 2 <abbr class="gl" tabindex="0" title="Kilobytes (1024 bytes)." data-more="glossary.html#t-kb">KB</abbr> of the <abbr class="gl" tabindex="0" title="Real-time operating system: the scheduler that runs the firmware&#x27;s tasks." data-more="glossary.html#t-rtos">RTOS</abbr> heap, which hands nothing out before the scheduler runs
+(<code>platform/hrc7000/common.ld</code>). Elsewhere it isn't checked.</li>
+<li>A pointer call whose target is computed at run time (an address from a table the sources don't spell) needs a table
+line.</li>
+<li>The disassembly walk adds every stack adjustment of a function, so a library function with several exit paths
+counts more than it uses. It doesn't see calls through registers in library code, neither for the depth nor for the
+FPU.</li>
+<li>A function the call graph and the image both lack is counted at 64 bytes (<code>--lib-default</code>): a pointer store the
+sources show in code the build leaves out (an <code>#if</code> the scan doesn't evaluate). It can't run. One the image has but
+neither the graph nor the disassembly measures is a guess.</li>
+</ul>
+
+		<nav class="prev-next"></nav>
+		<p class="muted small"><a href="https://github.com/K2COP/JAF/blob/next/docs/dev/stack-check.md">View the source of this page</a></p>
+	</article>
+	<aside class="doc-toc" aria-label="On this page">
+		<p class="eyebrow">On this page</p>
+		<ul><li class="l2"><a href="#how-it-works">How it works</a></li><li class="l3"><a href="#the-fpu">The FPU</a></li><li class="l3"><a href="#each-builds-own-sizes">Each build&#x27;s own sizes</a></li><li class="l3"><a href="#pointer-calls">Pointer calls</a></li><li class="l3"><a href="#the-table">The table</a></li><li class="l2"><a href="#reading-the-report">Reading the report</a></li><li class="l2"><a href="#stack-guard">Stack guard</a></li><li class="l2"><a href="#limits">Limits</a></li></ul>
+	</aside>
+</div>
+
+</main>
+<footer class="site-footer jaf-footer">
+	
+	<div class="wrap jaf-footer-grid">
+		<div class="jaf-footer-brand">
+			<img src="../../static/jaf/img/wordmark.svg?v=a9e66490e9" alt="JAF" width="92" height="28">
+			<p>Just Another Firmware. All the modes. None of the drama.</p>
+			<p class="small muted">JAF is MIT licensed. The voice codec is not part of it.</p>
+		</div>
+		<div>
+			<h2>Help</h2>
+			<p><a href="https://github.com/K2COP/JAF/issues">Report a problem on GitHub</a></p>
+			<p><a href="../../guide/index.html">Install guide</a></p>
+			<p><a href="../../docs/user/20-troubleshooting.html">Troubleshooting</a></p>
+			<p><a href="https://github.com/K2COP/JAF/releases">All releases</a></p>
+		</div>
+		<div>
+			<h2>Credits</h2>
+			<p class="small">Built on RadioFoundry, with work from MM COMTECH (KE0TSE) and lyra XE1POC. The installer and Codeplug Editor are RadioFoundry&#x27;s.</p>
+		</div>
+	</div>
+	<div class="wrap footer-row">
+		<p class="small muted">JAF is not made or endorsed by Baofeng, RadioFoundry or MM COMTECH. Baofeng, DM-32UV and DM-36 are names of their owners.</p>
+		<p class="build-stamp"><a href="https://github.com/K2COP/JAF/releases/tag/v0.8.0-beta">JAF v0.8.0-beta</a> · <a href="https://github.com/K2COP/JAF/releases">Release notes</a> · <a href="https://github.com/K2COP/JAF/commit/0c95e3146da71e2df4741acaa8e09519a2474337">0c95e314-dirty</a> · <time datetime="2027-01-01T05:20Z">2027-01-01 05:20 UTC</time></p>
+	</div>
+</footer>
+<script type="module" src="../../static/js/site.js?v=a9e66490e9"></script>
+
+</body>
+</html>

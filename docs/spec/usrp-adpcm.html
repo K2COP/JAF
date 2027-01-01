@@ -1,0 +1,617 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 The RadioFoundry Authors -->
+<!-- Copyright (c) 2026 K2COP (JAF) -->
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>USRP ADPCM voice: design · JAF</title>
+<meta name="description" content="Free, open multi-mode firmware for the Baofeng DM-32UV and DM-36.">
+<meta name="theme-color" content="#020916">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="JAF">
+<meta property="og:title" content="USRP ADPCM voice: design · JAF">
+<meta property="og:description" content="Free, open multi-mode firmware for the Baofeng DM-32UV and DM-36.">
+<meta property="og:url" content="https://k2cop.github.io/JAF/docs/spec/usrp-adpcm.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://k2cop.github.io/JAF/static/img/social.png?v=a9e66490e9">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="A Baofeng DM-32UV running JAF, showing a DMR caller.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="generator" content="site/jaf/build.py 0c95e314">
+<link rel="icon" href="../../static/jaf/img/icon.svg?v=a9e66490e9" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../static/img/apple-touch-icon.png?v=a9e66490e9">
+<link rel="stylesheet" href="../../static/css/tokens.css?v=a9e66490e9">
+<link rel="stylesheet" href="../../static/css/site.css?v=a9e66490e9">
+<link rel="stylesheet" href="../../static/jaf/jaf.css?v=a9e66490e9">
+<script>try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="jaf page-doc" data-root="../../" data-home="../../" data-api="" data-codeplug-numbering="w2wfp" data-gl-more="More">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+	<div class="wrap header-row">
+		<a class="brand jaf-brand" href="../../index.html" aria-label="JAF home">
+			<img src="../../static/jaf/img/wordmark.svg?v=a9e66490e9" alt="" width="92" height="28">
+		</a>
+		<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
+		<nav id="site-nav" class="site-nav" aria-label="Main"><a href="../../flash/index.html">Install</a><a href="../../codeplug/index.html">Codeplug</a><a href="../../guide/index.html">Guide</a><a href="../../radios/index.html">Radios</a><a href="../../features/index.html">Features</a><a href="../../docs/user/index.html" aria-current="page">Manual</a></nav>
+		<div class="header-tools">
+			<a class="header-github" href="https://github.com/K2COP/JAF" aria-label="JAF on GitHub" title="JAF on GitHub"><span class="icon icon-github" aria-hidden="true"></span></a>
+			<button class="theme-toggle" type="button" aria-label="Switch light and dark" title="Switch light and dark">◐</button>
+		</div>
+	</div>
+</header>
+<main id="main">
+<div class="wrap doc-layout">
+	<aside class="doc-side" aria-label="Specifications">
+		<p class="eyebrow"><a href="../../docs/index.html">Documentation</a> / Specifications</p>
+		<ul><li><a href="index.html">Specifications</a></li><li><a href="air-interface.html">Air interface</a></li><li><a href="airband-and-broadcast.html">Air band AM receive and broadcast FM receive</a></li><li><a href="aprs.html">APRS</a></li><li><a href="bluetooth.html">Bluetooth</a></li><li><a href="capabilities.html">Capabilities</a></li><li><a href="channel-modes.html">Channel modes</a></li><li><a href="codec-dm1701.html">DM-1701: hosting the AMBE+2 codec</a></li><li><a href="codec-dm1801pro.html">DM-1801 Pro: the AMBE+2 codec and how it is called</a></li><li><a href="codec-dm32.html">DM-32UV: hosting the AMBE+2 codec</a></li><li><a href="codec-md380.html">MD-380: hosting the AMBE+2 codec</a></li><li><a href="codec-md9600.html">MD-9600: hosting the AMBE+2 codec</a></li><li><a href="codec-mduv380.html">MD-UV380 / MD-UV390: hosting the AMBE+2 codec</a></li><li><a href="codec-placement.html">Codec placement: moving the stock codec to where RadioFoundry wants it</a></li><li><a href="codeplug-g77.html">CPS codeplug files (.g77)</a></li><li><a href="codeplug-native.html">Native codeplug (draft)</a></li><li><a href="codeplug-port.html">Codeplug port: vendor codeplug to RadioFoundry</a></li><li><a href="codeplug-settings.html">Codeplug settings area</a></li><li><a href="codeplug-stock-anytone.html">Stock AnyTone codeplugs</a></li><li><a href="codeplug-stock-tyt.html">Stock TYT-family codeplugs</a></li><li><a href="cps-fast.html">Fast codeplug protocol</a></li><li><a href="cps-protocol.html">CPS protocol</a></li><li><a href="crash-log.html">Crash log</a></li><li><a href="debuglink.html">USB debug link</a></li><li><a href="display-st7789.html">ST7789-class panel on the i8080 bus</a></li><li><a href="dm32-migration.html">DM-32UV flashing and migration from the vendor firmware</a></li><li><a href="dm32-stock-codeplug.html">DM-32UV stock codeplug</a></li><li><a href="dm32-stock-cps.html">DM-32UV vendor programming protocol (interop facts)</a></li><li><a href="dmr-data.html">DMR data services</a></li><li><a href="dmr-emergency.html">DMR emergency</a></li><li><a href="dmr-modem.html">DMR modem behavior and the `dmr_modem` HAL contract</a></li><li><a href="dmr-roaming.html">DMR repeater roaming</a></li><li><a href="dmr-trunking-codeplug.html">DMR Tier III in the codeplug</a></li><li><a href="dmr-trunking.html">DMR Tier III trunking (mobile station)</a></li><li><a href="dmr-voice.html">DMR voice calls</a></li><li><a href="dstar-codeplug.html">D-STAR in the codeplug</a></li><li><a href="dstar.html">D-STAR DV</a></li><li><a href="flash-parts.html">Flash parts</a></li><li><a href="fota.html">FOTA updates</a></li><li><a href="gotchas.html">Gotchas: DMR modem and radio bring-up</a></li><li><a href="gotchas/01-hrc6000-timing.html">Gotchas 1: DMR modem timing: HR_C6000</a></li><li><a href="gotchas/02-hrc7000-timing.html">Gotchas 2: DMR modem timing: HR_C7000</a></li><li><a href="gotchas/03-tx-rx-pa.html">Gotchas 3: TX/RX state and PA handling</a></li><li><a href="gotchas/04-codec.html">Gotchas 4: AMBE codec calling</a></li><li><a href="gotchas/05-data-bursts.html">Gotchas 5: Data bursts, CRCs and rates</a></li><li><a href="gotchas/06-privacy.html">Gotchas 6: Privacy</a></li><li><a href="gotchas/07-ars-tms-lrrp.html">Gotchas 7: ARS, TMS, LRRP, UDT</a></li><li><a href="gotchas/08-hotspot.html">Gotchas 8: Hotspot / MMDVM</a></li><li><a href="gotchas/09-usb.html">Gotchas 9: USB and CDC-NCM</a></li><li><a href="gotchas/10-flash.html">Gotchas 10: Flash and storage</a></li><li><a href="gotchas/11-calibration.html">Gotchas 11: Calibration</a></li><li><a href="gotchas/12-memory.html">Gotchas 12: Memory and RAM limits</a></li><li><a href="gotchas/13-build.html">Gotchas 13: Build and toolchain</a></li><li><a href="gotchas/14-sfr.html">Gotchas 14: SFR (single frequency repeater)</a></li><li><a href="gotchas/16-input.html">Gotchas 16: Input</a></li><li><a href="gotchas/17-scan.html">Gotchas 17: Scan</a></li><li><a href="gotchas/18-dstar.html">Gotchas 18: D-STAR</a></li><li><a href="ham-trunking.html">Recommended ham trunked systems</a></li><li><a href="hardware-anytone.html">Anytone AT-D868UV / AT-D878UV / AT-D578UV hardware</a></li><li><a href="hardware-db25d.html">Radioddity DB25-D PRO hardware</a></li><li><a href="hardware-dm1701.html">Baofeng DM-1701 hardware (and its STM32 siblings)</a></li><li><a href="hardware-dm1801pro.html">Baofeng DM-1801 Pro hardware</a></li><li><a href="hardware-dm32.html">Baofeng DM-32UV hardware</a></li><li><a href="hardware-dm36.html">Baofeng DM-36 hardware</a></li><li><a href="hardware-md380.html">TYT MD-380 hardware (MD-390, Retevis RT3, and the &quot;G&quot; GPS models)</a></li><li><a href="hardware-md9600.html">TYT MD-9600 / Retevis RT90 hardware (mobile)</a></li><li><a href="hardware-mduv380.html">TYT MD-UV380 hardware (MD-UV390, Retevis RT3S, 5 W and 10 W)</a></li><li><a href="hardware-rt10.html">Retevis RT10 hardware</a></li><li><a href="hardware-uv5r-chirp-image.html">CHIRP image of the Baofeng UV-5R</a></li><li><a href="hrc6000-registers.html">HR_C6000 register reference</a></li><li><a href="iddb-compact.html">Compact DMR ID database (format C)</a></li><li><a href="image-stamp.html">Image stamp</a></li><li><a href="mbe-2400.html">The 2400 bit/s MBE codec</a></li><li><a href="mbe.html">The MBE voice core</a></li><li><a href="md380-migration.html">MD-380 migration from stock firmware</a></li><li><a href="mdns.html">mDNS and DNS-SD on the USB network link</a></li><li><a href="mmdvm-protocol.html">The MMDVM modem protocol, as a DMR-only radio must speak it</a></li><li><a href="modem-hrc6000.html">HR_C6000 as a DMR modem</a></li><li><a href="modem-hrc7000.html">HR_C7000 as a DMR modem</a></li><li><a href="modem-sct.html">SCT DMR basebands</a></li><li><a href="nand-blocks.html">Block-mapped NAND for the ID database</a></li><li><a href="nand-sectors.html">NOR-like sectors over NAND</a></li><li><a href="nxdn-codeplug.html">NXDN in the codeplug</a></li><li><a href="nxdn.html">NXDN</a></li><li><a href="open-firmware-cps.html">Open-firmware CPS interoperability</a></li><li><a href="p25-codeplug.html">P25 in the codeplug</a></li><li><a href="p25-phase2.html">P25 Phase 2 receive</a></li><li><a href="p25-trunking.html">P25 trunking</a></li><li><a href="p25.html">P25</a></li><li><a href="pa-keyup.html">DMR PA key-up</a></li><li><a href="platform-hrc7000.html">HR_C7000 platform</a></li><li><a href="position.html">Position</a></li><li><a href="ppp.html">PPP on the serial host link</a></li><li><a href="qdmr-yaml.html">qdmr YAML codeplug</a></li><li><a href="radio-features.html">Everyday radio features</a></li><li><a href="radios.html">Radios: hardware survey and port plan</a></li><li><a href="rf-fd6818.html">FD6818 RF transceiver</a></li><li><a href="rf-wx4818n.html">WX4818N-class RF transceiver</a></li><li><a href="rx2-link.html">The second receiver&#x27;s link</a></li><li><a href="satellite.html">Satellite Tracking</a></li><li><a href="settings-store.html">Settings store and safe flash writes</a></li><li><a href="sfr.html">Single frequency repeater (SFR)</a></li><li><a href="snmp.html">SNMP agent</a></li><li><a href="spi-nand-bbt.html">A per-block bad-block table over an SPI NAND</a></li><li><a href="spi-nand-lut.html">The factory block map over an SPI NAND</a></li><li><a href="split-duplex.html">Split duplex repeater (two radios as one duplex MMDVM modem)</a></li><li><a href="stub-at32f43x.html">AT32F43x flash stub</a></li><li><a href="stub-entry.html">Stub entry</a></li><li><a href="stub-gd32f30x.html">GD32F30x flash stub</a></li><li><a href="stub-stm32f4.html">STM32F4 flash stub</a></li><li><a href="support-info.html">Support info</a></li><li><a href="tcp-services.html">TCP services on the USB network link</a></li><li><a href="temperature.html">Temperature sensors and the fan</a></li><li><a href="tftp.html">TFTP codeplug access on the USB network link</a></li><li><a href="ui.html">The user interface</a></li><li><a href="usb-audio.html">Analog and DMR voice over USB: feasibility and design</a></li><li><a href="usb-network.html">USB network personality and the IP gateway</a></li><li><a href="usrp-adpcm.html" aria-current="page">USRP ADPCM voice: design</a></li><li><a href="usrp-asl3.html">ASL3 USRP channel driver: behavior</a></li><li><a href="watchdog.html">Hardware watchdog</a></li><li><a href="ysf-air.html">YSF on the air</a></li><li><a href="ysf-app.html">YSF applications: voice codecs, positions, messages, rooms</a></li><li><a href="ysf-codeplug.html">YSF in the codeplug</a></li><li><a href="ysf.html">YSF (C4FM)</a></li><li><a href="zone-share.html">Zone sharing over DMR data</a></li></ul>
+	</aside>
+	<article class="prose doc-body">
+		<div class="notice info jaf-doc-note"><p>This is RadioFoundry&#x27;s manual. JAF has everything it describes, plus the features on JAF&#x27;s home page. Where it says radiofoundry.org, use this site instead. To install JAF, read the <a href="../../guide/index.html">Install guide</a></p></div>
+		
+		<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 The RadioFoundry Authors -->
+<h1 id="usrp-adpcm-voice-design">USRP ADPCM voice: design</h1>
+<p>Status: the radio side of section 5 is built: ADPCM on radios whose IP link is their <abbr class="gl" tabindex="0" title="Universal asynchronous receiver transmitter: a serial port." data-more="../dev/glossary.html#t-uart">UART</abbr>, <abbr class="gl" tabindex="0" title="Pulse code modulation: audio as a stream of sample numbers." data-more="../dev/glossary.html#t-pcm">PCM</abbr> over USB networking. The
+rest is design. Issue: #1023.</p>
+<p><abbr class="gl" tabindex="0" title="The UDP stream that carries a call&#x27;s audio between RadioFoundry and a network gateway." data-more="../dev/glossary.html#t-usrp">USRP</abbr> voice is 16-bit PCM at 8 kHz today, about 19.5 <abbr class="gl" tabindex="0" title="Kilobytes (1024 bytes)." data-more="../dev/glossary.html#t-kb">KB</abbr>/s with headers. That is more than a 115200 baud <abbr class="gl" tabindex="0" title="Point-to-point protocol: IP over a serial link." data-more="ppp.html">PPP</abbr> link
+carries, so USRP is off on radios whose host link is a UART (#912). 4-bit ADPCM is a quarter of the samples' bytes,
+about 7.4 KB/s with headers, and fits one direction at a time. This page adds ADPCM to the USRP service
+(<a href="usb-audio.html">usb-audio.md</a> 9.1) and makes that service the way a subscriber program hears and makes <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="../user/22-glossary.html#t-dmr">DMR</abbr> calls.</p>
+<h2 id="1-design-goals">1. Design goals</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>#</th>
+<th>Goal</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>With ADPCM built in and turned on, <abbr class="gl" tabindex="0" title="The UDP stream that carries a call&#x27;s audio between RadioFoundry and a network gateway." data-more="../dev/glossary.html#t-usrp">USRP</abbr> sends ADPCM by default (USRP voice type 5, <code>USRP_TYPE_VOICE_ADPCM</code>)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>A subscriber <abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">receives</abbr> decoded <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="../user/22-glossary.html#t-dmr">DMR</abbr> (<abbr class="gl" tabindex="0" title="DVSI&#x27;s voice codec used by DMR. Not part of RadioFoundry. Taken from each radio&#x27;s stock firmware." data-more="../dev/codec.html">AMBE</abbr>) voice as ADPCM</td>
+</tr>
+<tr>
+<td>3</td>
+<td>A subscriber <abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">transmits</abbr> DMR from an ADPCM stream</td>
+</tr>
+<tr>
+<td>4</td>
+<td>Standard signals for 2 and 3: PTT (the host keys the radio) and COR / COS (the radio says a call is being received), as USRP's keyup flag carries them today</td>
+</tr>
+<tr>
+<td>5</td>
+<td>Compatible with ASL3 / Asterisk, so a RadioFoundry radio interoperates as an AllStarLink node's radio</td>
+</tr>
+<tr>
+<td>6</td>
+<td>Subscriber programs such as takRF receive and send DMR through it</td>
+</tr>
+<tr>
+<td>7</td>
+<td>Constraints on DMR are acceptable: one frequency and <abbr class="gl" tabindex="0" title="One of the two time slots of a DMR channel, TS1 and TS2." data-more="../user/22-glossary.html#t-timeslot">timeslot</abbr> at a time, no <abbr class="gl" tabindex="0" title="Listening on two channels, A and B, and talking on the selected one. With one receiver the radio alternates between them." data-more="../user/22-glossary.html#t-dual-watch">dual watch</abbr>, the channel's <abbr class="gl" tabindex="0" title="Where PTT goes: a talkgroup, a person or all call." data-more="../user/22-glossary.html#t-talk-target">talk target</abbr></td>
+</tr>
+<tr>
+<td>8</td>
+<td>Within 7, other voice modes work where they can: P25, NXDN, and FM if possible</td>
+</tr>
+<tr>
+<td>9</td>
+<td>Where a choice has to be made, DMR wins (the majority case). DMR is tested first; other modes may follow later</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="2-what-exists">2. What exists</h2>
+<p>The <abbr class="gl" tabindex="0" title="The UDP stream that carries a call&#x27;s audio between RadioFoundry and a network gateway." data-more="../dev/glossary.html#t-usrp">USRP</abbr> service already does goals 2 to 4 with <abbr class="gl" tabindex="0" title="Pulse code modulation: audio as a stream of sample numbers." data-more="../dev/glossary.html#t-pcm">PCM</abbr> (<a href="usb-audio.html">usb-audio.md</a> 9.1):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Today</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Receive</td>
+<td>decoded <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="../user/22-glossary.html#t-dmr">DMR</abbr> voice (what the speaker gets) or FM audio, 20 ms VOICE frames with keyup 1 while a call is received, a keyup 0 frame at the end</td>
+</tr>
+<tr>
+<td>Transmit</td>
+<td>host keyup 1 keys the radio; DMR: host samples replace the microphone's on the way to the encoder, to the channel's <abbr class="gl" tabindex="0" title="Where PTT goes: a talkgroup, a person or all call." data-more="../user/22-glossary.html#t-talk-target">talk target</abbr></td>
+</tr>
+<tr>
+<td>Watchdogs</td>
+<td>300 ms without keyup unkeys; 180 s limit with lockout; 1 s without host audio</td>
+</tr>
+<tr>
+<td>Formats</td>
+<td>VOICE (16-bit PCM); <code>usrp_ulaw_encode</code> exists for type 6, not yet selectable</td>
+</tr>
+<tr>
+<td>Peer</td>
+<td>one: the source of the last valid frame, else the host on the link</td>
+</tr>
+<tr>
+<td>Switch</td>
+<td><code>CONFIG_NET_USRP</code> (needs <code>CONFIG_DMR_IP_GATEWAY</code>); was not written where the host link is a <abbr class="gl" tabindex="0" title="Universal asynchronous receiver transmitter: a serial port." data-more="../dev/glossary.html#t-uart">UART</abbr> (#912), now written there with ADPCM (5). Off by default on the <abbr class="gl" tabindex="0" title="The HRC7000 family: the baseband chip of the C-SKY class radios. The radios that use it are in the radio survey." data-more="../dev/glossary.html#t-hr-c7000">HR_C7000</abbr> platform for <abbr class="gl" tabindex="0" title="Random access memory: working memory that loses its content at power off." data-more="../dev/glossary.html#t-ram">RAM</abbr> (<code>platform/hrc7000/config.mk</code>); <code>CONFIG_NET_USRP=y</code> turns it on</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="3-design-decisions-to-make">3. Design decisions to make</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Topic</th>
+<th>Question</th>
+<th>Leaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ADPCM variant</td>
+<td>Which ADPCM <abbr class="gl" tabindex="0" title="The UDP stream that carries a call&#x27;s audio between RadioFoundry and a network gateway." data-more="../dev/glossary.html#t-usrp">USRP</abbr> type 5 means: IMA / DVI (4 bits a sample, step table and index), Dialogic <abbr class="gl" tabindex="0" title="Voice-operated transmit." data-more="../user/22-glossary.html#t-vox">VOX</abbr>, G.726 32 kbit/s. Block layout: predictor and step index in each frame, or carried from frame to frame</td>
+<td><strong>Decided:</strong> the most mainstream variant that still fits a 115200 baud serial host link one direction at a time. ASL3 interop comes first: if ASL3's USRP channel driver accepts an ADPCM variant, that one; otherwise IMA / DVI, the most widely used. Other clients adopt it. Settled from public documentation, packet captures against ASL3 and Analog_Bridge, and the behavioral spec <a href="usrp-asl3.html">usrp-asl3.md</a></td>
+</tr>
+<tr>
+<td>Frame size</td>
+<td>160 samples (20 ms) = 80 bytes of ADPCM, plus the 32-byte header</td>
+<td>20 ms frames, as <abbr class="gl" tabindex="0" title="Pulse code modulation: audio as a stream of sample numbers." data-more="../dev/glossary.html#t-pcm">PCM</abbr>: <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="../user/22-glossary.html#t-dmr">DMR</abbr> voice is 20 ms blocks (three per 60 ms burst)</td>
+</tr>
+<tr>
+<td>Format choice</td>
+<td>Per radio default, per peer, or negotiated by what the peer sends</td>
+<td><strong>Decided:</strong> by the radio's host link, no setting or switch: ADPCM where the IP link is the <abbr class="gl" tabindex="0" title="Universal asynchronous receiver transmitter: a serial port." data-more="../dev/glossary.html#t-uart">UART</abbr> (115200 baud <abbr class="gl" tabindex="0" title="Point-to-point protocol: IP over a serial link." data-more="ppp.html">PPP</abbr>), 16-bit PCM over USB networking (12 Mbit/s: PCM is about 2 % of it). A client answers in the form the radio sends (section 5)</td>
+</tr>
+<tr>
+<td>Subscribers</td>
+<td>One peer today. takRF and an AllStar node at once?</td>
+<td><strong>Decided:</strong> one subscriber at a time to start, an AllStar node or takRF, as the USRP service's single peer works now. More than one later if a need comes up</td>
+</tr>
+<tr>
+<td>Metadata</td>
+<td>Source ID, <abbr class="gl" tabindex="0" title="A DMR group number. Everyone listening to it hears calls to it." data-more="../user/22-glossary.html#t-talkgroup">talkgroup</abbr>, <abbr class="gl" tabindex="0" title="A short text, usually a callsign and name, sent along with DMR voice." data-more="../user/22-glossary.html#t-talker-alias">talker alias</abbr> to the subscriber</td>
+<td>USRP TEXT (type 2) or TLV (type 4) frames at call start, as Analog_Bridge uses them; check what ASL3 ignores safely</td>
+</tr>
+<tr>
+<td>Talk target</td>
+<td><abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">Transmit</abbr> to the channel's <abbr class="gl" tabindex="0" title="Where PTT goes: a talkgroup, a person or all call." data-more="../user/22-glossary.html#t-talk-target">talk target</abbr>, or let the subscriber set it</td>
+<td>Channel's talk target first; the USRP header's talkgroup field later if peers fill it</td>
+</tr>
+<tr>
+<td>Modes (goal 8)</td>
+<td>P25 and NXDN have the same decoded-voice path as DMR; FM has the <abbr class="gl" tabindex="0" title="Inter-IC sound: the bus audio samples travel on between chips." data-more="../dev/glossary.html#t-i2s">I2S</abbr> tap and the transmit inject</td>
+<td>The service is mode-blind past the audio router: whatever the radio plays, it sends. Transmit per mode as the router allows</td>
+</tr>
+<tr>
+<td>UART links</td>
+<td>ADPCM fits one direction at a time on 115200 baud PPP</td>
+<td>Half duplex: the radio never sends while the subscriber keys, and the reverse</td>
+</tr>
+<tr>
+<td>Cost</td>
+<td>Encoder and decoder tables and state</td>
+<td><strong>Decided:</strong> built only on radios whose host port is a UART (<code>USRP_ADPCM</code> in <code>core/config.h</code>, from <code>CONFIG_NET_USRP</code> and the platform's <code>HAL_HOST_PORT_UART</code>); radios with a USB host port are unchanged, PPP on USB CDC included</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="4-research-adpcm-in-the-allstarlink-world-2026-12-02">4. Research: ADPCM in the AllStarLink world (2026-12-02)</h2>
+<p>From public documentation and forum pages.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Source</th>
+<th>What it says</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ASL3 USRP channel driver (<code>chan_usrp</code>)</td>
+<td>No public page documents any voice format but <abbr class="gl" tabindex="0" title="Pulse code modulation: audio as a stream of sample numbers." data-more="../dev/glossary.html#t-pcm">PCM</abbr>, and no format setting. Configured only by <code>rxchannel = usrp/&lt;ip&gt;:&lt;rx port&gt;:&lt;tx port&gt;</code>. Forum threads cover setup and a receive-queue warning (threshold 320), nothing on ADPCM or mu-law</td>
+</tr>
+<tr>
+<td>Analog_Bridge.ini (DVSwitch)</td>
+<td>&quot;This interface uses PCM to transfer audio information.&quot; Its <code>[USRP]</code> section (the ASL side) has gain and <abbr class="gl" tabindex="0" title="Automatic gain control: the receiver adjusting itself to the signal level." data-more="../dev/glossary.html#t-agc">AGC</abbr> keys only, no codec key</td>
+</tr>
+<tr>
+<td>DVSwitch <code>dvswitch.sh</code> (as quoted in search results)</td>
+<td>&quot;Set the <abbr class="gl" tabindex="0" title="The UDP stream that carries a call&#x27;s audio between RadioFoundry and a network gateway." data-more="../dev/glossary.html#t-usrp">USRP</abbr> audio codec to {SLIN|ULAW|ADPCM}&quot;: the leg from Analog_Bridge to DVSwitch Mobile and other USRP clients, not to ASL</td>
+</tr>
+<tr>
+<td>ASL VOTER protocol 1.0</td>
+<td>ASL's own ADPCM is <strong>IMA ADPCM, Intel/DVI block format</strong>: 320 samples (40 ms) in 163 octets, payload type 3, chosen by the host; mu-law 160 samples (20 ms) otherwise</td>
+</tr>
+<tr>
+<td>ASL3 IAX2 (node to node, DVSwitch Mobile)</td>
+<td><code>adpcm</code>, <code>ulaw</code>, <code>slin</code> are IAX2 codecs; with ADPCM or SLIN a DVSwitch Mobile connection completes, with ulaw &quot;server selected&quot; ASL3 logs a backlog warning (app_rpt issue #420)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Bench test, 2026-12-02: an ASL3 node (asl3 3.17, asl3-asterisk 22.8.2+asl3-3.8.3) with a test node,
+<code>rxchannel = USRP/127.0.0.1:34101:32101</code>, <code>duplex = 2</code> (it repeats what it hears back out the same channel), not
+linked. One second of a 1 kHz tone in each format, keyup 1, then keyup 0:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Sent</th>
+<th>Node keyed</th>
+<th>Sent back</th>
+<th>1 kHz in the audio back</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PCM, type 0</td>
+<td>yes</td>
+<td>type 0, 320-byte PCM</td>
+<td>the tone</td>
+</tr>
+<tr>
+<td>mu-law, type 6</td>
+<td>yes</td>
+<td>type 0 PCM</td>
+<td>none (near silence)</td>
+</tr>
+<tr>
+<td>IMA ADPCM, type 5: 80 bytes with state carried, 80 bytes reset each frame, nibbles high first, 84-byte DVI block</td>
+<td>yes</td>
+<td>type 0 PCM</td>
+<td>none (silence)</td>
+</tr>
+</tbody>
+</table></div>
+<p>ASL3's USRP driver plays only 320-byte payloads, as type 0 PCM, and sends only type 0; it keys on those payloads, not
+on the keyup flag, which it never reads (<a href="usrp-asl3.html">usrp-asl3.md</a>). It has no
+setting beyond the <code>rxchannel</code> line: no <code>usrp.conf</code>, nothing in <code>modules.conf</code>, <code>codecs.conf</code> or the package's
+documentation. A peer that sends ADPCM or mu-law to ASL3 keys it with dead air.</p>
+<p>Conclusions:</p>
+<ul>
+<li>ASL3's USRP driver takes and sends 16-bit PCM only (the bench test above).</li>
+<li>Where ADPCM is used around ASL (VOTER, DVSwitch clients, IAX2), it is IMA / DVI. By the rule in 3, the radio uses
+<strong>IMA / DVI ADPCM</strong>.</li>
+<li>ASL3 interop then needs no change on the node: the radio's <abbr class="gl" tabindex="0" title="Point-to-point protocol: IP over a serial link." data-more="ppp.html">PPP</abbr> host (needed anyway on a serial host link) runs a
+small bridge that turns the radio's ADPCM frames into PCM USRP frames for ASL3 and back. The serial link is the
+bottleneck; the LAN between the host and the node carries PCM easily. A radio with USB networking sends PCM
+(section 3) and links to ASL3 directly.</li>
+<li>Still to capture: the <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="../user/22-glossary.html#t-dmr">DMR</abbr> bridge's USRP traffic (Analog_Bridge to ASL3), for the header fields and the metadata
+frames at a call's start.</li>
+</ul>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Choice</th>
+<th>Leaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Variant</td>
+<td>IMA / DVI ADPCM, 4 bits a sample</td>
+</tr>
+<tr>
+<td>Frame</td>
+<td>160 samples (20 ms), as USRP PCM and DMR's voice blocks; the step index and predictor in each frame so a lost frame doesn't spoil the next</td>
+</tr>
+<tr>
+<td>Format to the peer</td>
+<td>(superseded by section 3: ADPCM always where built in)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="5-the-adpcm-frame">5. The ADPCM frame</h2>
+<p>The form follows the radio's host link (section 3); there is no setting or switch:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Radio</th>
+<th>Sends</th>
+<th>Takes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>UART host port: the IP link is PPP on the UART at 115200 baud (<a href="../feature-matrix.html">feature-matrix.md</a>, <code>USB_NETWORK</code> off)</td>
+<td>IMA / DVI ADPCM, type 5, this section</td>
+<td>ADPCM, <abbr class="gl" tabindex="0" title="Pulse code modulation: audio as a stream of sample numbers." data-more="../dev/glossary.html#t-pcm">PCM</abbr> (a mu-law frame is refused and never keys the radio)</td>
+</tr>
+<tr>
+<td>USB host port (CDC-NCM, or PPP on CDC; 12 Mbit/s)</td>
+<td>16-bit PCM, type 0, as before this page</td>
+<td>PCM, mu-law</td>
+</tr>
+</tbody>
+</table></div>
+<p>A client answers in the form the radio sends: the type of the radio's frames says which. PCM does not fit the <abbr class="gl" tabindex="0" title="Universal asynchronous receiver transmitter: a serial port." data-more="../dev/glossary.html#t-uart">UART</abbr>
+link (the budget below), so ADPCM is what makes <abbr class="gl" tabindex="0" title="The UDP stream that carries a call&#x27;s audio between RadioFoundry and a network gateway." data-more="../dev/glossary.html#t-usrp">USRP</abbr> possible there.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>USRP type</td>
+<td>5 (<code>USRP_TYPE_VOICE_ADPCM</code>)</td>
+</tr>
+<tr>
+<td>Datagram</td>
+<td>116 bytes: the 32-byte USRP header (<a href="usb-audio.html">usb-audio.md</a> 4.2), then 84 bytes of payload</td>
+</tr>
+<tr>
+<td>Audio</td>
+<td>160 samples, 20 ms at 8 kHz, as a PCM frame</td>
+</tr>
+<tr>
+<td>Codec</td>
+<td>IMA / DVI ADPCM, 4 bits a sample: the IMA step table (89 entries) and index table</td>
+</tr>
+<tr>
+<td>Header only</td>
+<td>a 32-byte type 5 datagram carries keyup and no audio, as type 0</td>
+</tr>
+</tbody>
+</table></div>
+<p>Payload, offsets from the start of the datagram:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Size</th>
+<th>Field</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>32</td>
+<td>2</td>
+<td>predictor before the first sample, signed 16-bit, little endian</td>
+</tr>
+<tr>
+<td>34</td>
+<td>1</td>
+<td>step index before the first sample, 0..88 (a decoder clamps a larger value)</td>
+</tr>
+<tr>
+<td>35</td>
+<td>1</td>
+<td>reserved, 0</td>
+</tr>
+<tr>
+<td>36</td>
+<td>80</td>
+<td>160 4-bit codes, two a byte; the earlier sample in the low nibble</td>
+</tr>
+</tbody>
+</table></div>
+<p>Rules:</p>
+<ul>
+<li>The predictor and index are the coder state before the frame's first sample, so a frame decodes on its own. A lost
+frame costs its own 20 ms only. This differs from a WAV IMA block, whose header is the first sample itself.</li>
+<li>The sender carries its coder state from frame to frame within a transmission and starts from rest (predictor 0,
+index 0) at the start of each one. A frame of silence is coded from rest, so it decodes to exact zeros.</li>
+<li>Each code is the standard IMA quantization: sign bit 8, then 4, 2 and 1 against the step, step / 2 and step / 4.
+The decoder adds step / 8 plus the set parts, clamps to 16 bits, and moves the index by -1, -1, -1, -1, 2, 4, 6, 8
+for codes 0..7 (sign bit ignored), clamped to 0..88.</li>
+<li>Header fields, keyup, sequence and the watchdogs are as for PCM (<a href="usb-audio.html">usb-audio.md</a> 9.1).</li>
+</ul>
+<p>Test vector (<code>tests/host/usrpTest.c</code>, checked against an independent IMA encoder): a 1 kHz sine, amplitude 8000, phase
+0.3 rad (<code>round(8000 sin(2 pi 1000 n / 8000 + 0.3))</code>: 2364, 7076, 7643, 3732, ...), coded from rest.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Frame</th>
+<th>State bytes (32..35)</th>
+<th>First codes (36..)</th>
+<th>State after</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1, samples 0..159</td>
+<td><code>00 00 00 00</code></td>
+<td><code>77 77 ff cf 77 a0 ab 28</code></td>
+<td>predictor -3615, index 66</td>
+</tr>
+<tr>
+<td>2, samples 160..319</td>
+<td><code>e1 f1 42 00</code></td>
+<td><code>35 b0 ad 28 25 a0 bc 38</code></td>
+<td>predictor -3996, index 68</td>
+</tr>
+</tbody>
+</table></div>
+<p>Link budget on a 115200 baud host link (about 11.5 <abbr class="gl" tabindex="0" title="Kilobytes (1024 bytes)." data-more="../dev/glossary.html#t-kb">KB</abbr>/s each way), with about 36 bytes of IP, <abbr class="gl" tabindex="0" title="User Datagram Protocol: IP packets with no delivery guarantee." data-more="../dev/glossary.html#t-udp">UDP</abbr> and <abbr class="gl" tabindex="0" title="Point-to-point protocol: IP over a serial link." data-more="ppp.html">PPP</abbr> per frame:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Form</th>
+<th>Datagram</th>
+<th>Rate</th>
+<th>Share of one direction</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>PCM</td>
+<td>352 B</td>
+<td>about 19.4 KB/s</td>
+<td>168 %</td>
+</tr>
+<tr>
+<td>ADPCM</td>
+<td>116 B</td>
+<td>about 7.6 KB/s</td>
+<td>66 %</td>
+</tr>
+</tbody>
+</table></div>
+<p>A frame takes about 13 ms to clock out, and <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="../user/22-glossary.html#t-dmr">DMR</abbr> audio arrives three 20 ms blocks at a time. While the radio sends
+voice, the host link polls every 5 ms, and a poll sends for at most 40 ms. What a poll can't send waits in the <abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">receive</abbr>
+ring (128 ms) for the next one; audio is lost only where the ring overflows (<code>mux.rx_overflow</code>).</p>
+<h2 id="6-plan">6. Plan</h2>
+<ol>
+<li><strong>Done:</strong> codec and framing in <code>core/usbaudio/usrp.c</code> with host tests (<code>tests/host/usrpTest.c</code>): encode against an
+independent encoder's vectors, round trip, frame build and parse, both builds.</li>
+<li><strong>Done:</strong> format (goal 1) and the switch, the build clean with it off; <abbr class="gl" tabindex="0" title="The UDP stream that carries a call&#x27;s audio between RadioFoundry and a network gateway." data-more="../dev/glossary.html#t-usrp">USRP</abbr> back on for UART-linked radios with
+ADPCM. Measure the link on the radio.</li>
+<li>takRF: the same frame (section 5), then a test between the radio and takRF, <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="../user/22-glossary.html#t-dmr">DMR</abbr> both ways.</li>
+<li><abbr class="gl" tabindex="0" title="Hardware in the loop: tests that run against a real radio, and a bench radio or SDR for the other side." data-more="../dev/testing.html">HIL</abbr> test against a reference subscriber.</li>
+<li>ASL3: capture Analog_Bridge to ASL3 traffic, then decide between a host bridge (<code>tools/</code>) and other options.</li>
+<li>Metadata frames.</li>
+<li>P25, NXDN, FM: test each where the radio has the mode.</li>
+</ol>
+<h2 id="7-tests">7. Tests</h2>
+<ul>
+<li>Host: ADPCM encode / decode vectors, frame build and parse, format choice, keyup and watchdogs with ADPCM frames.</li>
+<li><abbr class="gl" tabindex="0" title="Hardware in the loop: tests that run against a real radio, and a bench radio or SDR for the other side." data-more="../dev/testing.html">HIL</abbr>: a <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="../user/22-glossary.html#t-dmr">DMR</abbr> call received reaches a reference subscriber as ADPCM with keyup; an ADPCM stream with keyup <abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">transmits</abbr>
+a DMR call (<abbr class="gl" tabindex="0" title="Software defined radio: a receiver that digitizes the radio spectrum so software can decode it. The SDR bench uses one." data-more="../dev/glossary.html#t-sdr">SDR</abbr> bench, <code>--allow-rf</code>).</li>
+<li>Interop: ASL3 node with the <abbr class="gl" tabindex="0" title="The UDP stream that carries a call&#x27;s audio between RadioFoundry and a network gateway." data-more="../dev/glossary.html#t-usrp">USRP</abbr> channel driver, both directions.</li>
+</ul>
+<h2 id="8-while-a-host-transmits">8. While a host transmits</h2>
+<p>A host keys the radio with a <abbr class="gl" tabindex="0" title="The UDP stream that carries a call&#x27;s audio between RadioFoundry and a network gateway." data-more="../dev/glossary.html#t-usrp">USRP</abbr> frame (keyup 1) and streams 20 ms frames until it unkeys. On a radio whose stock
+<abbr class="gl" tabindex="0" title="DVSI&#x27;s voice codec used by DMR. Not part of RadioFoundry. Taken from each radio&#x27;s stock firmware." data-more="../dev/codec.html">AMBE</abbr> codec takes 9-14 ms of each 20 ms frame (an <abbr class="gl" tabindex="0" title="The HRC7000 family: the baseband chip of the C-SKY class radios. The radios that use it are in the radio survey." data-more="../dev/glossary.html#t-hr-c7000">HR_C7000</abbr> radio at 168 MHz, <a href="../feature-matrix.html">feature-matrix.md</a>), everything else the radio did at the
+same time added up: in 175 s of ADPCM speech the idle task went 2.9 s without a turn (the hang check is at 3 s), and
+the serial link dropped frames.</p>
+<p>ADPCM itself was not the cause. Decoding a 116-byte frame every 20 ms measured about 0.25 % of the <abbr class="gl" tabindex="0" title="Central processing unit." data-more="../dev/glossary.html#t-cpu">CPU</abbr> (about 50
+instructions a sample, no stack spills). The load came from everything around it: the stock codec, the serial
+<abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">receive</abbr> interrupts and the host link passes they woke (36 % of the CPU before the HR_C7000 <abbr class="gl" tabindex="0" title="Universal asynchronous receiver transmitter: a serial port." data-more="../dev/glossary.html#t-uart">UART</abbr> batching, 8 % after),
+and the radio's background services, all at once. USRP showed the problem first because it is the longest-running
+serial stream during a transmission; any steady serial host traffic during a <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="../user/22-glossary.html#t-dmr">DMR</abbr> transmission (a <abbr class="gl" tabindex="0" title="Customer programming software: the program that writes the codeplug. RadioFoundry uses qdmr." data-more="../user/04-programming.html">CPS</abbr> or <abbr class="gl" tabindex="0" title="RadioFoundry&#x27;s USB serial protocol for reading state and driving the radio from a computer." data-more="../dev/debug-link.html">debug link</abbr>
+session, a busy web page over <abbr class="gl" tabindex="0" title="Point-to-point protocol: IP over a serial link." data-more="ppp.html">PPP</abbr>) could trigger the same reset.</p>
+<p>On a radio whose host port is a UART (<code>USRP_ADPCM</code>), the radio now treats a host transmission as the only job it has
+(<code>core/radio/host_tx.h</code>, <code>radio_host_tx()</code>: the USRP session's host audio is on), and goes back to normal at the unkey.
+Over USB nothing below is held: the CPU has room, the link carries <abbr class="gl" tabindex="0" title="Pulse code modulation: audio as a stream of sample numbers." data-more="../dev/glossary.html#t-pcm">PCM</abbr> easily, and the radio's keys and network
+services (takRF, the web page) keep working through a host transmission.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Held</th>
+<th>Why it has no use during a host transmission</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Keypad, PTT and knob (<code>input_task.c</code>)</td>
+<td>The host keyed the radio and unkeys it. A local PTT cannot key a radio already keyed, and the radio is not at hand of an operator: it is a node for takRF or an AllStarLink bridge. The knob's steps are dropped, not saved for the unkey. The power key or switch is not held: every radio reads it outside the keypad scan (<code>hal_power_t.switch_off</code>, polled every 100 ms by <code>app.c</code>), and switching off ends the host transmission first</td>
+</tr>
+<tr>
+<td>APRS (<code>aprs_poll</code>)</td>
+<td>Neither an FM <abbr class="gl" tabindex="0" title="Automatic Packet Reporting System: positions and short messages shared between amateur stations." data-more="../user/13-aprs.html">APRS</abbr> receive (the receiver is off) nor a beacon (the transmitter is the host's) can run</td>
+</tr>
+<tr>
+<td>DMR data (<code>radio_sm_tick</code>)</td>
+<td>It can't send while the host has the transmitter; its requests wait for the unkey. It still runs for a power off (the <abbr class="gl" tabindex="0" title="Automatic Registration Service: a radio tells a presence server it is on the air." data-more="../user/22-glossary.html#t-ars">ARS</abbr> deregistration)</td>
+</tr>
+<tr>
+<td>Satellite passes</td>
+<td>Nothing to tune while the host <abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">transmits</abbr></td>
+</tr>
+<tr>
+<td>Network services other than USRP (HTTP, web control, SNMP, TFTP, mDNS, rigctl, KISS, APRS-IS, the debug link, TCP)</td>
+<td>Every request comes from the host, which is busy streaming. An answer shares the host line with the stream: on a cable whose receive line is also the PTT, a reply waits for the line to go quiet, which it never does mid-stream, and the receive ring overflowed meanwhile (57 frames lost to one status request). The gateway takes only <abbr class="gl" tabindex="0" title="User Datagram Protocol: IP packets with no delivery guarantee." data-more="../dev/glossary.html#t-udp">UDP</abbr> to the USRP port (<code>ipGatewayQuiet</code>); the rest is dropped with nothing sent back and counted (<code>net_svc.quiet_drops</code>). A host should not ask the radio anything while it transmits</td>
+</tr>
+<tr>
+<td>Display</td>
+<td>One frame a second: the transmit timer is all that changes, and a redraw costs the codec 30 ms</td>
+</tr>
+</tbody>
+</table></div>
+<p>What keeps running: the USRP stream and its watchdogs (keyup time-out, 180 s limit, link down), PPP, the DMR call
+stack and the burst timing, trunking (a host key on a trunked channel waits for its grant), an emergency in progress,
+the radio's transmit housekeeping (battery, <abbr class="gl" tabindex="0" title="Transmit timeout: the longest transmission the radio allows." data-more="../user/22-glossary.html#t-tot">TOT</abbr>, beeps), the power key or switch, the watchdog and the crash log.</p>
+<p>The holds follow the radio, not only the host: when the radio is keyed by the host but has not transmitted for 5 s
+(its TOT ended it, the channel is receive only, a local PTT already had the transmitter), the session unkeys
+(<code>usrp.tx_lost</code>) and the peer is locked out until its keyup 0, as at the 180 s limit. The keypad is not scanned while
+the host transmits, except that a key held when the host keyed is scanned until it is released: the hold neither
+releases it nor keeps it held, so a local PTT's release ends its transmission and the session unkeys 5 s later. An APRS
+&quot;after PTT&quot; beacon does not follow a host transmission (only the user's PTT).</p>
+<p><strong>The level in is the level out.</strong> A DMR frame from the host goes to the encoder exactly as sent
+(<code>ambeVoiceHostAudio</code>): the mic gain is not applied (before, it raised host audio by the mic step plus the board's
+<code>mic_pcm_db</code>, +12 dB on some radios, into the limiter), and the encoder options (noise reduction, tone frames, <abbr class="gl" tabindex="0" title="Automatic gain control: the receiver adjusting itself to the signal level." data-more="../dev/glossary.html#t-agc">AGC</abbr>) are
+off (1.8 ms a frame saved). Mic gain, Mic AGC and noise reduction stay set and apply to the next microphone
+transmission. A host that wants level control applies it before it sends (takRF does its own AGC); peaks near
+-6 dBFS are a good level.</p>
+<p>Checked on the radio: on an HR_C7000 radio over PPP (ADPCM) and on a USB-network radio (PCM), on the bench and with
+takRF, both through a <abbr class="gl" tabindex="0" title="A small DMR modem that connects radios nearby to a DMR network over the internet." data-more="../user/14-hotspot.html">hotspot</abbr>'s parrot. FM both ways on HR_C7000 radios (<a href="usb-audio.html">usb-audio.md</a> 9.1) with the
+<abbr class="gl" tabindex="0" title="Software defined radio: a receiver that digitizes the radio spectrum so software can decode it. The SDR bench uses one." data-more="../dev/glossary.html#t-sdr">SDR</abbr> bench: the host's 1 kHz tone on air at the board's nominal deviation, and the radio's FM receive audio at the host.</p>
+<p>The host sends the radio's form: ADPCM over a UART link. 16-bit PCM (type 0) takes 33 ms of each 20 ms on the line
+at 115200 baud, so it never keeps up there.</p>
+<p>Measured on an HR_C7000 radio through a hotspot's parrot, 175 s of ADPCM speech (the idle task's longest gap; the hang check is at 3.0 s):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Build</th>
+<th>Longest gap</th>
+<th>Idle CPU</th>
+<th>Frames lost</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Before (codec options and mic gain on host audio, no holds)</td>
+<td>2.92 s</td>
+<td>about 0 %</td>
+<td>31</td>
+</tr>
+<tr>
+<td>Idle passes cut (HR_C7000 fixes on main)</td>
+<td>0.62-0.64 s</td>
+<td>3.5-3.9 %</td>
+<td>0</td>
+</tr>
+<tr>
+<td>With the holds above</td>
+<td>0.32 s</td>
+<td>11 %</td>
+<td>0</td>
+</tr>
+</tbody>
+</table></div>
+
+		<nav class="prev-next"></nav>
+		<p class="muted small"><a href="https://github.com/K2COP/JAF/blob/next/docs/spec/usrp-adpcm.md">View the source of this page</a></p>
+	</article>
+	<aside class="doc-toc" aria-label="On this page">
+		<p class="eyebrow">On this page</p>
+		<ul><li class="l2"><a href="#1-design-goals">1. Design goals</a></li><li class="l2"><a href="#2-what-exists">2. What exists</a></li><li class="l2"><a href="#3-design-decisions-to-make">3. Design decisions to make</a></li><li class="l2"><a href="#4-research-adpcm-in-the-allstarlink-world-2026-12-02">4. Research: ADPCM in the AllStarLink world (2026-12-02)</a></li><li class="l2"><a href="#5-the-adpcm-frame">5. The ADPCM frame</a></li><li class="l2"><a href="#6-plan">6. Plan</a></li><li class="l2"><a href="#7-tests">7. Tests</a></li><li class="l2"><a href="#8-while-a-host-transmits">8. While a host transmits</a></li></ul>
+	</aside>
+</div>
+
+</main>
+<footer class="site-footer jaf-footer">
+	
+	<div class="wrap jaf-footer-grid">
+		<div class="jaf-footer-brand">
+			<img src="../../static/jaf/img/wordmark.svg?v=a9e66490e9" alt="JAF" width="92" height="28">
+			<p>Just Another Firmware. All the modes. None of the drama.</p>
+			<p class="small muted">JAF is MIT licensed. The voice codec is not part of it.</p>
+		</div>
+		<div>
+			<h2>Help</h2>
+			<p><a href="https://github.com/K2COP/JAF/issues">Report a problem on GitHub</a></p>
+			<p><a href="../../guide/index.html">Install guide</a></p>
+			<p><a href="../../docs/user/20-troubleshooting.html">Troubleshooting</a></p>
+			<p><a href="https://github.com/K2COP/JAF/releases">All releases</a></p>
+		</div>
+		<div>
+			<h2>Credits</h2>
+			<p class="small">Built on RadioFoundry, with work from MM COMTECH (KE0TSE) and lyra XE1POC. The installer and Codeplug Editor are RadioFoundry&#x27;s.</p>
+		</div>
+	</div>
+	<div class="wrap footer-row">
+		<p class="small muted">JAF is not made or endorsed by Baofeng, RadioFoundry or MM COMTECH. Baofeng, DM-32UV and DM-36 are names of their owners.</p>
+		<p class="build-stamp"><a href="https://github.com/K2COP/JAF/releases/tag/v0.8.0-beta">JAF v0.8.0-beta</a> · <a href="https://github.com/K2COP/JAF/releases">Release notes</a> · <a href="https://github.com/K2COP/JAF/commit/0c95e3146da71e2df4741acaa8e09519a2474337">0c95e314-dirty</a> · <time datetime="2027-01-01T05:20Z">2027-01-01 05:20 UTC</time></p>
+	</div>
+</footer>
+<script type="module" src="../../static/js/site.js?v=a9e66490e9"></script>
+
+</body>
+</html>

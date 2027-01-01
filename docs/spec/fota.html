@@ -1,0 +1,958 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 The RadioFoundry Authors -->
+<!-- Copyright (c) 2026 K2COP (JAF) -->
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FOTA updates · JAF</title>
+<meta name="description" content="Free, open multi-mode firmware for the Baofeng DM-32UV and DM-36.">
+<meta name="theme-color" content="#020916">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="JAF">
+<meta property="og:title" content="FOTA updates · JAF">
+<meta property="og:description" content="Free, open multi-mode firmware for the Baofeng DM-32UV and DM-36.">
+<meta property="og:url" content="https://k2cop.github.io/JAF/docs/spec/fota.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://k2cop.github.io/JAF/static/img/social.png?v=a9e66490e9">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="A Baofeng DM-32UV running JAF, showing a DMR caller.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="generator" content="site/jaf/build.py 0c95e314">
+<link rel="icon" href="../../static/jaf/img/icon.svg?v=a9e66490e9" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../static/img/apple-touch-icon.png?v=a9e66490e9">
+<link rel="stylesheet" href="../../static/css/tokens.css?v=a9e66490e9">
+<link rel="stylesheet" href="../../static/css/site.css?v=a9e66490e9">
+<link rel="stylesheet" href="../../static/jaf/jaf.css?v=a9e66490e9">
+<script>try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="jaf page-doc" data-root="../../" data-home="../../" data-api="" data-codeplug-numbering="w2wfp" data-gl-more="More">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+	<div class="wrap header-row">
+		<a class="brand jaf-brand" href="../../index.html" aria-label="JAF home">
+			<img src="../../static/jaf/img/wordmark.svg?v=a9e66490e9" alt="" width="92" height="28">
+		</a>
+		<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
+		<nav id="site-nav" class="site-nav" aria-label="Main"><a href="../../flash/index.html">Install</a><a href="../../codeplug/index.html">Codeplug</a><a href="../../guide/index.html">Guide</a><a href="../../radios/index.html">Radios</a><a href="../../features/index.html">Features</a><a href="../../docs/user/index.html" aria-current="page">Manual</a></nav>
+		<div class="header-tools">
+			<a class="header-github" href="https://github.com/K2COP/JAF" aria-label="JAF on GitHub" title="JAF on GitHub"><span class="icon icon-github" aria-hidden="true"></span></a>
+			<button class="theme-toggle" type="button" aria-label="Switch light and dark" title="Switch light and dark">◐</button>
+		</div>
+	</div>
+</header>
+<main id="main">
+<div class="wrap doc-layout">
+	<aside class="doc-side" aria-label="Specifications">
+		<p class="eyebrow"><a href="../../docs/index.html">Documentation</a> / Specifications</p>
+		<ul><li><a href="index.html">Specifications</a></li><li><a href="air-interface.html">Air interface</a></li><li><a href="airband-and-broadcast.html">Air band AM receive and broadcast FM receive</a></li><li><a href="aprs.html">APRS</a></li><li><a href="bluetooth.html">Bluetooth</a></li><li><a href="capabilities.html">Capabilities</a></li><li><a href="channel-modes.html">Channel modes</a></li><li><a href="codec-dm1701.html">DM-1701: hosting the AMBE+2 codec</a></li><li><a href="codec-dm1801pro.html">DM-1801 Pro: the AMBE+2 codec and how it is called</a></li><li><a href="codec-dm32.html">DM-32UV: hosting the AMBE+2 codec</a></li><li><a href="codec-md380.html">MD-380: hosting the AMBE+2 codec</a></li><li><a href="codec-md9600.html">MD-9600: hosting the AMBE+2 codec</a></li><li><a href="codec-mduv380.html">MD-UV380 / MD-UV390: hosting the AMBE+2 codec</a></li><li><a href="codec-placement.html">Codec placement: moving the stock codec to where RadioFoundry wants it</a></li><li><a href="codeplug-g77.html">CPS codeplug files (.g77)</a></li><li><a href="codeplug-native.html">Native codeplug (draft)</a></li><li><a href="codeplug-port.html">Codeplug port: vendor codeplug to RadioFoundry</a></li><li><a href="codeplug-settings.html">Codeplug settings area</a></li><li><a href="codeplug-stock-anytone.html">Stock AnyTone codeplugs</a></li><li><a href="codeplug-stock-tyt.html">Stock TYT-family codeplugs</a></li><li><a href="cps-fast.html">Fast codeplug protocol</a></li><li><a href="cps-protocol.html">CPS protocol</a></li><li><a href="crash-log.html">Crash log</a></li><li><a href="debuglink.html">USB debug link</a></li><li><a href="display-st7789.html">ST7789-class panel on the i8080 bus</a></li><li><a href="dm32-migration.html">DM-32UV flashing and migration from the vendor firmware</a></li><li><a href="dm32-stock-codeplug.html">DM-32UV stock codeplug</a></li><li><a href="dm32-stock-cps.html">DM-32UV vendor programming protocol (interop facts)</a></li><li><a href="dmr-data.html">DMR data services</a></li><li><a href="dmr-emergency.html">DMR emergency</a></li><li><a href="dmr-modem.html">DMR modem behavior and the `dmr_modem` HAL contract</a></li><li><a href="dmr-roaming.html">DMR repeater roaming</a></li><li><a href="dmr-trunking-codeplug.html">DMR Tier III in the codeplug</a></li><li><a href="dmr-trunking.html">DMR Tier III trunking (mobile station)</a></li><li><a href="dmr-voice.html">DMR voice calls</a></li><li><a href="dstar-codeplug.html">D-STAR in the codeplug</a></li><li><a href="dstar.html">D-STAR DV</a></li><li><a href="flash-parts.html">Flash parts</a></li><li><a href="fota.html" aria-current="page">FOTA updates</a></li><li><a href="gotchas.html">Gotchas: DMR modem and radio bring-up</a></li><li><a href="gotchas/01-hrc6000-timing.html">Gotchas 1: DMR modem timing: HR_C6000</a></li><li><a href="gotchas/02-hrc7000-timing.html">Gotchas 2: DMR modem timing: HR_C7000</a></li><li><a href="gotchas/03-tx-rx-pa.html">Gotchas 3: TX/RX state and PA handling</a></li><li><a href="gotchas/04-codec.html">Gotchas 4: AMBE codec calling</a></li><li><a href="gotchas/05-data-bursts.html">Gotchas 5: Data bursts, CRCs and rates</a></li><li><a href="gotchas/06-privacy.html">Gotchas 6: Privacy</a></li><li><a href="gotchas/07-ars-tms-lrrp.html">Gotchas 7: ARS, TMS, LRRP, UDT</a></li><li><a href="gotchas/08-hotspot.html">Gotchas 8: Hotspot / MMDVM</a></li><li><a href="gotchas/09-usb.html">Gotchas 9: USB and CDC-NCM</a></li><li><a href="gotchas/10-flash.html">Gotchas 10: Flash and storage</a></li><li><a href="gotchas/11-calibration.html">Gotchas 11: Calibration</a></li><li><a href="gotchas/12-memory.html">Gotchas 12: Memory and RAM limits</a></li><li><a href="gotchas/13-build.html">Gotchas 13: Build and toolchain</a></li><li><a href="gotchas/14-sfr.html">Gotchas 14: SFR (single frequency repeater)</a></li><li><a href="gotchas/16-input.html">Gotchas 16: Input</a></li><li><a href="gotchas/17-scan.html">Gotchas 17: Scan</a></li><li><a href="gotchas/18-dstar.html">Gotchas 18: D-STAR</a></li><li><a href="ham-trunking.html">Recommended ham trunked systems</a></li><li><a href="hardware-anytone.html">Anytone AT-D868UV / AT-D878UV / AT-D578UV hardware</a></li><li><a href="hardware-db25d.html">Radioddity DB25-D PRO hardware</a></li><li><a href="hardware-dm1701.html">Baofeng DM-1701 hardware (and its STM32 siblings)</a></li><li><a href="hardware-dm1801pro.html">Baofeng DM-1801 Pro hardware</a></li><li><a href="hardware-dm32.html">Baofeng DM-32UV hardware</a></li><li><a href="hardware-dm36.html">Baofeng DM-36 hardware</a></li><li><a href="hardware-md380.html">TYT MD-380 hardware (MD-390, Retevis RT3, and the &quot;G&quot; GPS models)</a></li><li><a href="hardware-md9600.html">TYT MD-9600 / Retevis RT90 hardware (mobile)</a></li><li><a href="hardware-mduv380.html">TYT MD-UV380 hardware (MD-UV390, Retevis RT3S, 5 W and 10 W)</a></li><li><a href="hardware-rt10.html">Retevis RT10 hardware</a></li><li><a href="hardware-uv5r-chirp-image.html">CHIRP image of the Baofeng UV-5R</a></li><li><a href="hrc6000-registers.html">HR_C6000 register reference</a></li><li><a href="iddb-compact.html">Compact DMR ID database (format C)</a></li><li><a href="image-stamp.html">Image stamp</a></li><li><a href="mbe-2400.html">The 2400 bit/s MBE codec</a></li><li><a href="mbe.html">The MBE voice core</a></li><li><a href="md380-migration.html">MD-380 migration from stock firmware</a></li><li><a href="mdns.html">mDNS and DNS-SD on the USB network link</a></li><li><a href="mmdvm-protocol.html">The MMDVM modem protocol, as a DMR-only radio must speak it</a></li><li><a href="modem-hrc6000.html">HR_C6000 as a DMR modem</a></li><li><a href="modem-hrc7000.html">HR_C7000 as a DMR modem</a></li><li><a href="modem-sct.html">SCT DMR basebands</a></li><li><a href="nand-blocks.html">Block-mapped NAND for the ID database</a></li><li><a href="nand-sectors.html">NOR-like sectors over NAND</a></li><li><a href="nxdn-codeplug.html">NXDN in the codeplug</a></li><li><a href="nxdn.html">NXDN</a></li><li><a href="open-firmware-cps.html">Open-firmware CPS interoperability</a></li><li><a href="p25-codeplug.html">P25 in the codeplug</a></li><li><a href="p25-phase2.html">P25 Phase 2 receive</a></li><li><a href="p25-trunking.html">P25 trunking</a></li><li><a href="p25.html">P25</a></li><li><a href="pa-keyup.html">DMR PA key-up</a></li><li><a href="platform-hrc7000.html">HR_C7000 platform</a></li><li><a href="position.html">Position</a></li><li><a href="ppp.html">PPP on the serial host link</a></li><li><a href="qdmr-yaml.html">qdmr YAML codeplug</a></li><li><a href="radio-features.html">Everyday radio features</a></li><li><a href="radios.html">Radios: hardware survey and port plan</a></li><li><a href="rf-fd6818.html">FD6818 RF transceiver</a></li><li><a href="rf-wx4818n.html">WX4818N-class RF transceiver</a></li><li><a href="rx2-link.html">The second receiver&#x27;s link</a></li><li><a href="satellite.html">Satellite Tracking</a></li><li><a href="settings-store.html">Settings store and safe flash writes</a></li><li><a href="sfr.html">Single frequency repeater (SFR)</a></li><li><a href="snmp.html">SNMP agent</a></li><li><a href="spi-nand-bbt.html">A per-block bad-block table over an SPI NAND</a></li><li><a href="spi-nand-lut.html">The factory block map over an SPI NAND</a></li><li><a href="split-duplex.html">Split duplex repeater (two radios as one duplex MMDVM modem)</a></li><li><a href="stub-at32f43x.html">AT32F43x flash stub</a></li><li><a href="stub-entry.html">Stub entry</a></li><li><a href="stub-gd32f30x.html">GD32F30x flash stub</a></li><li><a href="stub-stm32f4.html">STM32F4 flash stub</a></li><li><a href="support-info.html">Support info</a></li><li><a href="tcp-services.html">TCP services on the USB network link</a></li><li><a href="temperature.html">Temperature sensors and the fan</a></li><li><a href="tftp.html">TFTP codeplug access on the USB network link</a></li><li><a href="ui.html">The user interface</a></li><li><a href="usb-audio.html">Analog and DMR voice over USB: feasibility and design</a></li><li><a href="usb-network.html">USB network personality and the IP gateway</a></li><li><a href="usrp-adpcm.html">USRP ADPCM voice: design</a></li><li><a href="usrp-asl3.html">ASL3 USRP channel driver: behavior</a></li><li><a href="watchdog.html">Hardware watchdog</a></li><li><a href="ysf-air.html">YSF on the air</a></li><li><a href="ysf-app.html">YSF applications: voice codecs, positions, messages, rooms</a></li><li><a href="ysf-codeplug.html">YSF in the codeplug</a></li><li><a href="ysf.html">YSF (C4FM)</a></li><li><a href="zone-share.html">Zone sharing over DMR data</a></li></ul>
+	</aside>
+	<article class="prose doc-body">
+		<div class="notice info jaf-doc-note"><p>This is RadioFoundry&#x27;s manual. JAF has everything it describes, plus the features on JAF&#x27;s home page. Where it says radiofoundry.org, use this site instead. To install JAF, read the <a href="../../guide/index.html">Install guide</a></p></div>
+		
+		<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 The RadioFoundry Authors -->
+<h1 id="fota-updates">FOTA updates</h1>
+<p>A new application image, or a delta from the one running, goes to the radio over a host link port while the
+radio runs, into a staging area in spare flash or into the radio's external flash. A BL2 in front of the application installs it at the next
+start, keeps the old image to roll back to, and puts it back when the new one never confirms.</p>
+<p>Status: the development path. A build takes signed images (section 8); <code>CONFIG_FOTA_UNSIGNED</code> also takes unsigned
+ones, for development radios. Both key slots hold the project's keys; their private halves stay offline. Which
+radios have a staging area and a BL2:
+<a href="../feature-matrix.html">feature-matrix.md</a> (<code>FOTA</code>).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Where</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Formats: app header, area layout, record log, plan</td>
+<td><code>core/fota/fota_format.h</code></td>
+</tr>
+<tr>
+<td>Record log (section 4)</td>
+<td><code>core/fota/fota_record.c</code></td>
+</tr>
+<tr>
+<td>Install plan and the stage's install (section 5)</td>
+<td><code>core/fota/fota_plan.c</code>, <code>core/fota/fota_stage.c</code></td>
+</tr>
+<tr>
+<td>Delta applier (section 6)</td>
+<td><code>core/fota/fota_delta.c</code>; the differ <code>tools/fota/fota_delta.py</code></td>
+</tr>
+<tr>
+<td>Transfer engine (section 7)</td>
+<td><code>core/fota/fota_xfer.c</code>: one engine for every carrier, no <abbr class="gl" tabindex="0" title="Real-time operating system: the scheduler that runs the firmware&#x27;s tasks." data-more="../dev/glossary.html#t-rtos">RTOS</abbr>, no board</td>
+</tr>
+<tr>
+<td>Signatures (section 8)</td>
+<td><code>core/fota/fota_keys.c</code> (the key slots), <code>core/support/rsa_verify.c</code>; the signer <code>tools/fota/fota_sign.py</code></td>
+</tr>
+<tr>
+<td>The staging area</td>
+<td><code>hal/hal_fota.h</code>, <code>board_t.fota</code>; the internal flash area in <code>platform/cortexm/fota_iflash.c</code> over each platform's <code>iflash.h</code>; a board's external image (<code>fota_image_t</code>), in <abbr class="gl" tabindex="0" title="Serial peripheral interface: the 4-wire bus the processor uses to talk to chips such as the modem." data-more="../dev/glossary.html#t-spi">SPI</abbr> <abbr class="gl" tabindex="0" title="The flash chip type that holds large data, such as the codeplug and contacts, in some radios." data-more="../dev/glossary.html#t-nand">NAND</abbr> through <code>drivers/flash/nand_fota</code></td>
+</tr>
+<tr>
+<td>BL2</td>
+<td><code>boot/stage.c</code> with <code>boot/&lt;platform&gt;/</code> (<code>boot/README.md</code>): one Cortex-M stage, the platform's part (<code>boot/stage_port.h</code>) and a board's optional hooks (<code>boot/stage_board.h</code>)</td>
+</tr>
+<tr>
+<td>Carrier: the debug link</td>
+<td><code>DL_CMD_FOTA</code> (<a href="debuglink.html">debuglink.md</a> 3.33), <code>core/debuglink/debuglink_fota.c</code></td>
+</tr>
+<tr>
+<td>Host tool</td>
+<td><code>tools/fota/fota_push.py</code> (section 9)</td>
+</tr>
+<tr>
+<td>Host tests</td>
+<td><code>tests/host/fotaStageTest.c</code>, <code>fotaXferTest.c</code>, <code>fota_delta_check.py</code> with <code>fotaDeltaSim</code>, <code>fota_push_check.py</code> with <code>fotaXferSim</code></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="1-build">1. Build</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Switch</th>
+<th>Default</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>CONFIG_FOTA</code></td>
+<td>n</td>
+<td>the transfer engine, the <abbr class="gl" tabindex="0" title="RadioFoundry&#x27;s USB serial protocol for reading state and driving the radio from a computer." data-more="../dev/debug-link.html">debug link</abbr> command and the app header. Needs <code>CONFIG_DEBUGLINK</code> and a board with a staging area</td>
+</tr>
+<tr>
+<td><code>CONFIG_FOTA_UNSIGNED</code></td>
+<td>n</td>
+<td>the engine also takes images without a signature. Needs <code>CONFIG_FOTA</code></td>
+</tr>
+<tr>
+<td><code>FOTA_KEYS</code> (make variable)</td>
+<td><code>core/fota/fota_keys.c</code></td>
+<td>another key list, written by <code>fota_sign.py pubkey</code>: a bench build or a user's own keys</td>
+</tr>
+</tbody>
+</table></div>
+<p>A board opts in with <code>board.mk</code>:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Variable</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>BOARD_FOTA_AREA</code>, <code>BOARD_FOTA_SIZE</code></td>
+<td>the staging area's address and size in internal flash</td>
+</tr>
+<tr>
+<td><code>BOOT_STAGE</code></td>
+<td>the BL2's platform directory under <code>boot/</code>, built with or without <code>CONFIG_FOTA</code></td>
+</tr>
+<tr>
+<td><code>BOOT_SIZE</code>, <code>BOOT_SIGNATURE</code></td>
+<td>the stage's flash size and the first bytes the radio's loader checks</td>
+</tr>
+<tr>
+<td><code>BOOT_BOARD_SRC</code></td>
+<td>optional: the board's stage hooks (<code>stage_board_t</code>, <code>boot/stage_board.h</code>), built into the stage only</td>
+</tr>
+<tr>
+<td><code>BOOT_SHARED_SRC</code></td>
+<td>optional: drivers the hooks share with the application, built into both</td>
+</tr>
+<tr>
+<td><code>BOARD_FOTA_IMAGE</code></td>
+<td><code>y</code>: the image stages in the board's external flash (<code>board_fota_image</code>, section 3; <abbr class="gl" tabindex="0" title="Serial peripheral interface: the 4-wire bus the processor uses to talk to chips such as the modem." data-more="../dev/glossary.html#t-spi">SPI</abbr> <abbr class="gl" tabindex="0" title="The flash chip type that holds large data, such as the codeplug and contacts, in some radios." data-more="../dev/glossary.html#t-nand">NAND</abbr> through <code>drivers/flash/nand_fota</code>); the area holds pages 0-3 only</td>
+</tr>
+</tbody>
+</table></div>
+<p>On a board with <code>BOOT_STAGE</code>, <code>CONFIG_FOTA</code> on or off, the stage takes the first <code>BOOT_SIZE</code> bytes at <code>APP_BASE</code> and the
+application starts after it. The build writes <code>rfoundry_&lt;board&gt;_install.bin</code> (the stage, then the application) for the
+first install by cable, and <code>rfoundry_&lt;board&gt;.bin</code>, the application alone, which is what FOTA sends. With the
+switch off, the application takes no updates this way. The cable installers
+refuse the application alone: its vector table gives the address it was linked for (<code>check_bl2</code> in
+<code>tools/rfoundry/rfoundry/manifest.py</code>). A board without <code>BOARD_FOTA_AREA</code> lists <code>FOTA</code> as not written.</p>
+<h2 id="2-app-header">2. App header</h2>
+<p>A 48-byte record at offset 0x400 from the application's first byte, after the vector table. Each platform's <code>common.ld</code>
+places it with <code>INCLUDE fota_app_hdr.ld</code> (<code>core/fota/</code>) right after the vector table; a build with <code>CONFIG_FOTA</code> on a
+platform whose script doesn't stops at the link.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Size</th>
+<th>Field</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>4</td>
+<td>magic <code>RFAH</code> (0x48414652)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>2</td>
+<td>version, 1</td>
+</tr>
+<tr>
+<td>6</td>
+<td>2</td>
+<td>size, 48</td>
+</tr>
+<tr>
+<td>8</td>
+<td>4</td>
+<td><code>app_start</code>: the link address of the first byte</td>
+</tr>
+<tr>
+<td>12</td>
+<td>4</td>
+<td><code>app_end</code>: the end of the image; the image is <code>app_end - app_start</code> bytes</td>
+</tr>
+<tr>
+<td>16</td>
+<td>4</td>
+<td><code>build_seq</code>: the commit time in seconds</td>
+</tr>
+<tr>
+<td>20</td>
+<td>2</td>
+<td><code>stage_abi</code>: the oldest stage the app works with</td>
+</tr>
+<tr>
+<td>22</td>
+<td>2</td>
+<td>flags: bit 0, the app confirms after an install; bit 1, it takes unsigned updates (<code>CONFIG_FOTA_UNSIGNED</code>); bit 2, it takes updates over Bluetooth (<code>CONFIG_BT_HOSTLINK</code>)</td>
+</tr>
+<tr>
+<td>24</td>
+<td>16</td>
+<td>the board id (<code>boards/&lt;id&gt;</code>), NUL padded</td>
+</tr>
+<tr>
+<td>40</td>
+<td>8</td>
+<td>reserved, 0</td>
+</tr>
+</tbody>
+</table></div>
+<p>The engine and the stage take an image only when its header names this board, starts at the application's address
+and is as long as the image. A running image without a header (a build without <code>CONFIG_FOTA</code>) can't be updated over
+the air: the first FOTA build goes in by cable.</p>
+<h2 id="3-staging-area">3. Staging area</h2>
+<p>The area is a <code>hal_fota_t</code>: a flash with an erase unit (&quot;page&quot;) and a program unit, read, erase and program at
+offsets inside the area only. The same interface serves the application's region, read only in the application.
+The BL2 builds the same area from the same defines. The plan (page 2) holds two hashes for every page of the
+application region, so a platform's page is large enough for its largest application: 8 <abbr class="gl" tabindex="0" title="Kilobytes (1024 bytes)." data-more="../dev/glossary.html#t-kb">KB</abbr> pages take 2 MB.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Page</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0, 1</td>
+<td>record log (section 4)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>install plan (section 5)</td>
+</tr>
+<tr>
+<td>3</td>
+<td>scratch page for the swap; while a transfer runs, its progress log (section 7)</td>
+</tr>
+<tr>
+<td>4 and up</td>
+<td>the staged image. A delta is received at the area's top and applied into the pages from 4</td>
+</tr>
+</tbody>
+</table></div>
+<p>A full image fits up to the area's size minus 4 pages. A delta and the image it builds share the area.</p>
+<p><strong>External image.</strong> A board that sets <code>BOARD_FOTA_IMAGE</code> stages the image in its external flash instead
+(<code>hal_fota_t.image</code>, an <code>fota_image_t</code>), so the application keeps the internal flash, and the area holds only pages 0-3.
+The external image is a flash of its own: program and erase units of the same size (<code>FOTA_XFER_PROG_MAX</code> at most); a
+program replaces a whole unit, an erase leaves it 0xFF. Its blocks (<code>1 &lt;&lt; shift</code> bytes) may sit anywhere in the chip:
+<code>map</code> names the physical block holding each logical one, and a block never written reads 0xFF. <code>ready</code> says whether
+the chip answers and its layer mounted: when not, INFO gives no room, START is refused (0x14) and the radio runs on
+without staging.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>the new image</td>
+</tr>
+<tr>
+<td>the application region's size, rounded up to a block (<code>fota_plan_old_off</code>)</td>
+<td>a copy of the running image, for the rollback; a delta is received here first</td>
+</tr>
+</tbody>
+</table></div>
+<p>A full image fits up to the application region; a delta up to the space from the copy's offset to the end.</p>
+<h2 id="4-record-log">4. Record log</h2>
+<p>Append-only 16-byte entries in pages 0 and 1: magic <code>RO</code>, state, a sequence number, a value and a CRC-32. The entry
+with the highest sequence number and a good <abbr class="gl" tabindex="0" title="Cyclic redundancy check: a checksum that detects damaged data." data-more="../dev/glossary.html#t-crc">CRC</abbr> counts. When a page fills, the latest entry moves to the other page,
+which is erased first, and then the full page is erased. A torn entry (a power cut while programming) fails its CRC
+and reads as absent. The BL2 tidies a page with a torn entry, so the application never reads one.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>State</th>
+<th>Written by</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 none</td>
+<td></td>
+<td>no record</td>
+</tr>
+<tr>
+<td>1 pending</td>
+<td>app</td>
+<td>a verified image and its plan wait for the stage</td>
+</tr>
+<tr>
+<td>2 writing</td>
+<td>stage</td>
+<td>the dry run passed; the swap or the copy runs</td>
+</tr>
+<tr>
+<td>3 trial</td>
+<td>stage</td>
+<td>the new image is in place; value = starts so far</td>
+</tr>
+<tr>
+<td>4 confirmed</td>
+<td>app</td>
+<td>the new image ran long enough</td>
+</tr>
+<tr>
+<td>5 rolling back</td>
+<td>stage</td>
+<td>the swap runs backwards; value = why</td>
+</tr>
+<tr>
+<td>6 rolled back</td>
+<td>stage</td>
+<td>the old image is back</td>
+</tr>
+<tr>
+<td>7 failed</td>
+<td>stage</td>
+<td>value: 1 plan, 2 image header, 3 dry run, 4 flash, 5 verify, 6 never confirmed, 7 record log. Nothing changed (the failure values of <code>rolling back</code> use the same codes)</td>
+</tr>
+<tr>
+<td>8 superseded</td>
+<td>stage</td>
+<td>the application region holds an image this install didn't write (an install by cable since)</td>
+</tr>
+</tbody>
+</table></div>
+<p>A new transfer may start in states none, confirmed, failed, rolled back and superseded.</p>
+<h2 id="5-install">5. Install</h2>
+<p><strong>Plan.</strong> Before it writes <code>pending</code>, the application writes the plan in page 2: the page count (the larger of the
+old and new image, in pages), the page size, the application address, the new image's length and SHA-256, a flag
+when the new app confirms, and a 16-byte hash (the first bytes of SHA-256) of every page of the new image and of the
+old one. The plan starts with magic <code>RFPL</code> (0x4C504652). A CRC-32 covers the plan; the header goes last, so a cut
+plan fails its <abbr class="gl" tabindex="0" title="Cyclic redundancy check: a checksum that detects damaged data." data-more="../dev/glossary.html#t-crc">CRC</abbr>.</p>
+<p>A swap plan (version 1) stages the new image in the area. A copy plan (version 2) stages it in the external image and
+also carries the block size, the copy's first block and the map: the physical block of each logical block, frozen
+when the plan is written (0xFFFF: never written, reads 0xFF). The stage reads the external image through that map
+only, so it needs none of the layer the application writes the image with. A stage is built with the kind its board
+stages with (<code>FOTA_STAGE_SWAP</code>, <code>FOTA_STAGE_COPY</code>) and fails a plan of the other kind (<code>failed</code>, 1 plan).</p>
+<p><strong>At every start</strong> the BL2 reads the record:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>State</th>
+<th>The stage</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>pending</td>
+<td>Checks the plan and the staged image's header, then the dry run: every page of both images hashes as the plan says (a copy plan's copy of the old image too), and the staged image hashes to the plan's SHA-256. Any failure: <code>failed</code>, nothing written. Then <code>writing</code> and the swap or the copy</td>
+</tr>
+<tr>
+<td>writing</td>
+<td>Resumes the swap or the copy</td>
+</tr>
+<tr>
+<td>trial</td>
+<td>If the first page isn't the new image's: <code>superseded</code>. Below 3 starts: one more start counted. At 3: <code>rolling back</code> (never confirmed) and the swap backwards (a copy plan: the copy from the old image)</td>
+</tr>
+<tr>
+<td>rolling back</td>
+<td>Resumes the rollback. A flash that stops the rollback leaves the state as it is, for the next start</td>
+</tr>
+<tr>
+<td>others</td>
+<td>Erases the scratch page if it reads with an error (a progress log a cut left torn, which the application can't read); starts the application</td>
+</tr>
+</tbody>
+</table></div>
+<p>With no valid entry in either page, the area may hold another firmware's data: the stage clears only a log or scratch
+page that reads with an error, and changes nothing else.</p>
+<p><strong>Loader on request.</strong> The application can restart into the BL2's loader (<code>HAL_REBOOT_LOADER</code>), which takes
+a flash <abbr class="gl" tabindex="0" title="A small program that runs on the radio in place of the firmware so the computer can read or write flash without the stock bootloader." data-more="../dev/glossary.html#t-stub">stub</abbr> bigger than the application stages (<a href="https://github.com/K2COP/JAF/blob/next/boot/README.md">boot/README.md</a>, The loader on request).</p>
+<p><strong>Screen.</strong> A board with a panel shows the factory screen and a bar during a swap or a copy: &quot;Updating&quot; while the new
+image goes in, &quot;Restoring&quot; while a rollback puts the old one back. The shared install calls the board's <code>progress</code>
+hook, with the direction, before each page (<a href="https://github.com/K2COP/JAF/blob/next/boot/README.md">boot/README.md</a>, Screen).</p>
+<p><strong>Swap.</strong> For each page i, through the scratch page C: C := staged page S; S := app page A; A := C. Every copy is
+read back and hashed. At a reset the hashes of A, S and C tell which step a cut interrupted, so the swap resumes
+with only one page in flight. A page that matches neither image where it must, after a second pass (a misread from a
+hash unit that stopped), stops the install with <code>superseded</code>.
+After the last page the whole application must hash to the plan's SHA-256: then <code>trial</code> (1), or <code>confirmed</code> for an
+app that doesn't confirm. A failed copy or a wrong hash swaps back (<code>rolling back</code>, then <code>rolled back</code>). After a
+swap the area holds the other image, so a rollback is the same swap again.</p>
+<p><strong>Copy.</strong> A copy plan writes each application page from the new image, or from the old image's copy for a rollback;
+a page that already holds what it should is left alone, so a cut copy resumes where it stopped. Each copy is read
+back and hashed, up to 3 tries. The external image is never written by the stage. While the record says <code>writing</code> or
+<code>rolling back</code> after the stage ran, the application region is half of each image: the BL2 doesn't start it
+and behaves as with no application.</p>
+<p><strong>Confirm.</strong> The new application writes <code>confirmed</code> once it has run <code>FOTA_CONFIRM_MS</code> (10 s).</p>
+<p>The stage never writes below <code>APP_BASE</code>. A torn page reads with an error on flash with <abbr class="gl" tabindex="0" title="Error correcting code: a code that repairs damaged bits, such as the one a NAND flash needs." data-more="../dev/glossary.html#t-ecc">ECC</abbr>; the platform's read
+reports it as unreadable and the stage treats it as a mismatch. A copy whose destination already holds the page's
+bytes (a swap resumed after a cut) is neither erased nor programmed.</p>
+<p><strong>Stage run.</strong> The stage runs with interrupts masked and feeds the watchdog. Before the install it raises the clock
+through the board's <code>clock</code> hook (<code>stage_board_t</code>; without one it stays on the reset clock) and, for a copy plan,
+opens the external flash through the board's <code>image</code> hook, only when a copy plan is pending, under way or on trial:
+a start with nothing to install never touches the chip, so a dead or missing chip can't stop the radio from starting.
+The hook is tried 3 times. A chip that doesn't answer fails a pending plan (nothing written, the running app starts);
+a trial goes on counting starts; a copy under way, or a rollback, waits for a start where the chip answers (the app
+region then holds parts of two images, so the stage turns the radio off rather than start it). SHA-256 runs in software. A swap that can't place a page makes a second pass before it stops.</p>
+<p><strong>Battery.</strong> The application refuses INSTALL with 0x16 while the radio core's battery level is low or critical
+(<code>fota_xfer_cfg_t.battery_low</code>): nothing is marked pending and nothing restarts; the verified image stays in the staging
+area, and INSTALL after a charge installs it. Before the stage begins a pending install, it reads the battery through
+the board's <code>battery_mv</code> hook (<code>stage_board_t</code>). Below <code>battery_empty_mv</code> plus the start margin (<code>batt_can_start()</code>,
+<a href="radio-features.html">radio-features.md</a> 5.1) it leaves the install pending and starts the running application; the next
+start with enough charge installs. The battery never stops a start: the stage reads it without the factory
+calibration's offset, which lives in storage it can't reach. An install cut short and a rollback go on at any level,
+because the application region may hold no working image until they end; both resume after a power cut. Without the hook
+the stage doesn't check.</p>
+<p><strong>No application.</strong> When the application region holds no valid image (an install cut before its commit word, a
+swap the flash stopped), the stage turns off every <abbr class="gl" tabindex="0" title="Light-emitting diode: the radio&#x27;s status light." data-more="../user/22-glossary.html#t-led">LED</abbr> the radio's bootloader may have left lit
+(<code>stage_board_t.leds_off</code>), flashes the board's no-application LED in Morse U, dot dot dash
+(<code>stage_board_t.led_no_app</code>, a color nothing else shows), and runs its loader
+(<code>boot/loader.c</code>). The loader is a USB serial port that answers what a running RadioFoundry answers before the flash
+stub goes in (PING, VERSION with <code>stub=1</code>, STUB: <code>core/stubentry/stub_link.c</code>). The host sends the platform's stub,
+the loader checks it as RadioFoundry does, copies it to its run address and starts it with the USB device left
+configured, so the stub adopts the port. The stage holds no stub of its own:
+<code>stubtool --rfoundry-enter --write-app</code> (or <code>--attach</code>, which finds the loader) recovers the radio over USB with no
+keys held. The power hold follows the power switch while the loader runs (<code>stage_board_t.stub_power</code>).</p>
+<p>With no computer configuring the port for 60 s the stage calls the board's <code>power_off</code> hook (LEDs off, hold
+released). Where the switch keeps the radio powered, the core then sleeps (Stop 2) with the USB transceiver off and a
+pull-up on D+. A host's pull-down takes D+ low when a cable goes in; that edge wakes the core and the stage starts
+over. The radio's own update mode, entered from its keys, also recovers it by cable.</p>
+<h2 id="6-delta">6. Delta</h2>
+<p>A patch that turns the running image into the new one, made by <code>tools/fota/fota_delta.py make OLD NEW PATCH</code>. The
+same format carries a whole image as a delta from nothing (old length 0): all extra bytes, LZ4 compressed.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Size</th>
+<th>Header field</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>4</td>
+<td>magic <code>RFOD</code> (0x444F4652)</td>
+</tr>
+<tr>
+<td>4</td>
+<td>2</td>
+<td>version, 1</td>
+</tr>
+<tr>
+<td>6</td>
+<td>2</td>
+<td>header size, 100</td>
+</tr>
+<tr>
+<td>8</td>
+<td>4</td>
+<td>old length</td>
+</tr>
+<tr>
+<td>12</td>
+<td>4</td>
+<td>new length</td>
+</tr>
+<tr>
+<td>16</td>
+<td>4</td>
+<td>raw block size (1024)</td>
+</tr>
+<tr>
+<td>20</td>
+<td>4</td>
+<td>raw stream length</td>
+</tr>
+<tr>
+<td>24</td>
+<td>32</td>
+<td>SHA-256 of the old image</td>
+</tr>
+<tr>
+<td>56</td>
+<td>32</td>
+<td>SHA-256 of the new image</td>
+</tr>
+<tr>
+<td>88</td>
+<td>4</td>
+<td>old image base: its link address (the app header's <code>app_start</code>)</td>
+</tr>
+<tr>
+<td>92</td>
+<td>4</td>
+<td>add map entries</td>
+</tr>
+<tr>
+<td>96</td>
+<td>4</td>
+<td>CRC-32 of bytes 0-95</td>
+</tr>
+</tbody>
+</table></div>
+<p>Then the add map, then the raw stream in blocks, each a u16 length and the block LZ4 compressed
+(<code>core/cps/cps_lz4.c</code>). The applier holds one raw block (1 <abbr class="gl" tabindex="0" title="Kilobytes (1024 bytes)." data-more="../dev/glossary.html#t-kb">KB</abbr>).</p>
+<p><strong>Add map.</strong> One entry per add, three u32: old offset, new offset, length; sorted by old offset. The applier reads
+it from the patch in flash. An old offset maps through the last entry that starts at or before it, when it falls
+inside that entry.</p>
+<p><strong>Raw stream.</strong> Records, each three unsigned LEB128 varints: add length, extra length, seek (zigzag: 2s for s &gt;= 0,
+-2s - 1 below). The old position moves by seek, then come the add's differences and the extra bytes. A record, a
+varint or a run may cross a block boundary.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Add</td>
+<td>Pairs of varints, zero run then literal run, each literal run followed by its bytes, until the pairs cover the add length. A literal run ends at 4 or more zeros or at the add's end</td>
+</tr>
+<tr>
+<td>Extra</td>
+<td>extra length bytes, the new bytes as they are</td>
+</tr>
+</tbody>
+</table></div>
+<p>A new byte from an add is the predicted byte plus the difference, modulo 256; a zero run is predicted bytes as they
+are. The prediction of an add is its old bytes with moved references re-aimed. From the add's first even old offset
+it walks the old image:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>At the old offset</th>
+<th>Prediction</th>
+<th>Step</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A Thumb-2 BL or B.W (<code>hw1 &amp; 0xF800 == 0xF000</code>, <code>hw2 &amp; 0x9000 == 0x9000</code>)</td>
+<td>the target mapped, re-encoded relative to the new address; the old bytes when the target is unmapped or out of range</td>
+<td>4</td>
+</tr>
+<tr>
+<td>A word-aligned word in [base, base + old length) whose address, bit 0 clear, maps</td>
+<td>the mapped address, bit 0 kept</td>
+<td>4</td>
+</tr>
+<tr>
+<td>Anything else</td>
+<td>the old bytes</td>
+<td>2</td>
+</tr>
+</tbody>
+</table></div>
+<p>The last 1-3 bytes of an add, and an odd first byte, are the old bytes. Code that only moved, and the calls and
+pointers that point into it, become long zero runs.</p>
+<p>The applier checks the header <abbr class="gl" tabindex="0" title="Cyclic redundancy check: a checksum that detects damaged data." data-more="../dev/glossary.html#t-crc">CRC</abbr>, the map's size against the patch, that the old image hashes as the header says,
+and every record and run against both images' bounds. It makes at most 4 KB of the new image per step, so a long
+zero run takes several. The output must hash to the new SHA-256. Version 1 is a development format: it may change
+before signed releases use it.</p>
+<h2 id="7-transfer-engine">7. Transfer engine</h2>
+<p>The engine <abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">receives</abbr> an object (a full image or a delta) in numbered 256-byte chunks, in any order and any number of
+times, and keeps a bitmap of the chunks it has. A carrier hands it a request (operation first) and sends back the
+reply. All little-endian.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Op</th>
+<th>Request after the op</th>
+<th>Reply</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0 INFO</td>
+<td>none</td>
+<td>status, wire version (1), record state, record value u32, transfer state, kind, chunk size u16, erase unit u32, largest full image u32, largest delta u32, length u32, chunks received u32, chunks u32, running build u32, running board (16 bytes), flags (bit 0: unsigned images taken, bit 1: signatures checked, bit 2: an external image, where the delta has its own room), running image length u32 (0 without an app header), each key slot's algorithm (0 empty, 1 RSA-2048). The swap takes as many pages as the longer image: a running image longer than the staging room makes the largest full image 0, and a host places a delta above the longer of the two. With bit 2 the delta needs only the largest delta, and the image it builds the largest full image</td>
+</tr>
+<tr>
+<td>1 START</td>
+<td>kind (0 full, 1 delta), length u32, SHA-256 of the object, then the 64-byte manifest (section 8; none for an unsigned image)</td>
+<td>status, chunk size u16, chunks u32, received u32</td>
+</tr>
+<tr>
+<td>2 DATA</td>
+<td>chunk number u32, CRC-32 of the bytes u32, the bytes (256, the last chunk shorter)</td>
+<td>status, chunk number u32</td>
+</tr>
+<tr>
+<td>3 STATUS</td>
+<td>from u32</td>
+<td>status, transfer state, received u32, chunks u32, from u32 (rounded down to a multiple of 8), then bitmap bytes from there: bit k of byte j = chunk from + 8j + k received, as many as fit the reply</td>
+</tr>
+<tr>
+<td>4 VERIFY</td>
+<td>none</td>
+<td>status (0 ready, 3 call again), phase, done u32, total u32</td>
+</tr>
+<tr>
+<td>5 INSTALL</td>
+<td>token u32</td>
+<td>status, the carrier's reason when the restart is refused</td>
+</tr>
+<tr>
+<td>6 CANCEL</td>
+<td>none</td>
+<td>status</td>
+</tr>
+<tr>
+<td>7 SIGN</td>
+<td>the manifest's signature (256 bytes)</td>
+<td>status. After a signed START; DATA and VERIFY are refused until it passes</td>
+</tr>
+</tbody>
+</table></div>
+<p>Status: 0 ok, 2 bad argument (the chunk wasn't taken: wrong length, number or <abbr class="gl" tabindex="0" title="Cyclic redundancy check: a checksum that detects damaged data." data-more="../dev/glossary.html#t-crc">CRC</abbr>), 3 busy (VERIFY: more to do), 4 no
+staging area, 7 refused (wrong state, an install on trial, unsigned images not taken), 0x10 flash, 0x11 the object's
+SHA-256 differs from START's, 0x12 the image isn't for this radio, 0x13 the delta isn't for the running image or is
+damaged, 0x14 too big, 0x15 the delta was made from an image linked at another address than this radio's
+application (its header's base, section 6), 0x16 INSTALL refused because the battery is low (section 5), 0x17 the
+signature, its key slot or the signed image's hash is wrong, 0x18 an older build without the downgrade flag
+(section 8).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Behavior</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>START</td>
+<td>Refused while an install is pending or on trial. The same kind, length and SHA-256 as the open transfer, or as the progress log's after a restart, keeps the chunks received (a host resumes; a repeated START is harmless). Anything else starts over: erases the old plan and the log</td>
+</tr>
+<tr>
+<td>DATA</td>
+<td>A chunk received before is acknowledged and not written again. A page is erased when its first chunk arrives. A failed program drops every chunk of that page from the bitmap. In an external image chunks gather in <abbr class="gl" tabindex="0" title="Random access memory: working memory that loses its content at power off." data-more="../dev/glossary.html#t-ram">RAM</abbr> and each unit is programmed whole, in address order: a chunk for a later unit while the one gathering still misses a chunk is answered 3 busy and not taken (the host sends the missing one, then this one again)</td>
+</tr>
+<tr>
+<td>VERIFY</td>
+<td>Bounded steps, the host polls; with a clock (<code>now_ms</code>) a request works up to <code>FOTA_VERIFY_MS</code> (200 ms), else one step: hash the object; for a delta, hash the running image, apply the delta (up to 4 <abbr class="gl" tabindex="0" title="Kilobytes (1024 bytes)." data-more="../dev/glossary.html#t-kb">KB</abbr> of new image per step, progress in new bytes) and hash the result; check the image's header; for a signed image, hash it as signed (section 8); write the plan. Phases: 1 hash, 2 old</td>
+</tr>
+<tr>
+<td>image, 3 apply, 4 new image, 7 signature, 8 old image copy (an external image: the running image copied to its place,</td>
+<td></td>
+</tr>
+<tr>
+<td>over the delta, which is done with), 5 plan, 6 done. A delta whose base isn't the application's address fails at once with 0x15</td>
+<td></td>
+</tr>
+<tr>
+<td>INSTALL</td>
+<td>After VERIFY passed: the carrier's restart check with the token, then <code>pending</code>, then the restart after the reply</td>
+</tr>
+<tr>
+<td>Confirm</td>
+<td><code>fota_xfer_service</code> writes <code>confirmed</code> once the app on trial has run 10 s</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Progress log.</strong> The bitmap lives in RAM; page 3 keeps it across a restart. START writes a header (magic <code>RFXL</code>,
+kind, length, SHA-256, CRC-32); each object page whose chunks have all arrived adds a 16-byte entry (magic <code>PX</code>, the
+page, CRC-32). After a restart, a START that matches the header takes back every logged page as received and the host
+sends only the rest. Why per-page entries in the scratch page: one erase per transfer, no RAM image of the bitmap,
+and a torn entry costs only that page's chunks. In an external image an entry is a whole unit, written once the block holding it (or the object) is complete and
+committed (<code>map</code>), so a restart never counts a unit a <abbr class="gl" tabindex="0" title="The flash chip type that holds large data, such as the codeplug and contacts, in some radios." data-more="../dev/glossary.html#t-nand">NAND</abbr> layer's open block lost. A failed VERIFY, CANCEL and a different START drop the log; the swap
+erases page 3 when it uses it, after the transfer is over.</p>
+<p><strong>Progress on the radio.</strong> The UI polls <code>fota_xfer_progress</code> (no flash read) and shows a toast on each chunk or verify
+step: &quot;Receiving update N%&quot;, &quot;Verifying update&quot;, and &quot;Restarting to install&quot; after INSTALL, which then restarts after
+1 s instead of 250 ms so the toast is drawn. A transfer that stops stops showing.</p>
+<p><strong>Carriers.</strong> A carrier is an adapter: it passes requests in and replies out and gives the restart. All of them run
+in the host link task, so one engine serves them without locks.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Carrier</th>
+<th>Request, reply</th>
+<th>Restart</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The debug link's FOTA command, on every host link port: USB, a UART cable, the Bluetooth host link</td>
+<td>DL_CMD_FOTA's payload (<a href="debuglink.html">debuglink.md</a> 3.33)</td>
+<td>after the reply went out</td>
+</tr>
+<tr>
+<td><code>/ws</code>, the web control (<code>CONFIG_NET_WEBCTL</code>; the USB network link or PPP)</td>
+<td>a binary frame, <code>'O'</code> and the request; the reply the same way (<a href="tcp-services.html">tcp-services.md</a> 5.1). From the host only</td>
+<td>once the reply had its delay to leave through <abbr class="gl" tabindex="0" title="Transmission Control Protocol: IP connections with ordered, guaranteed delivery." data-more="../dev/glossary.html#t-tcp">TCP</abbr>, without blocking the task</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="8-signatures">8. Signatures</h2>
+<p>RSA-2048, public exponent 65537, PKCS#1 v1.5 with SHA-256 (RFC 8017), over a 64-byte manifest. The application
+checks it; the BL2 installs only what the application verified, so it holds no key. The signature names the
+image the radio must end up with, not the object sent: one signature serves the full image and every delta to it.</p>
+<p><strong>Manifest</strong> (<code>fota_manifest_t</code>), little-endian:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Size</th>
+<th>Field</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>1</td>
+<td>version, 1</td>
+</tr>
+<tr>
+<td>1</td>
+<td>1</td>
+<td>algorithm: 1 RSA-2048</td>
+</tr>
+<tr>
+<td>2</td>
+<td>1</td>
+<td>key slot that signed</td>
+</tr>
+<tr>
+<td>3</td>
+<td>1</td>
+<td>flags: bit 0, an older build than the running one may install</td>
+</tr>
+<tr>
+<td>4</td>
+<td>4</td>
+<td>the image's build (its app header's <code>build_seq</code>)</td>
+</tr>
+<tr>
+<td>8</td>
+<td>4</td>
+<td>the image's length</td>
+</tr>
+<tr>
+<td>12</td>
+<td>4</td>
+<td>the image stamp's offset (<a href="image-stamp.html">image-stamp.md</a>), 0xFFFFFFFF none</td>
+</tr>
+<tr>
+<td>16</td>
+<td>16</td>
+<td>board id, NUL padded</td>
+</tr>
+<tr>
+<td>32</td>
+<td>32</td>
+<td>SHA-256 of the image with the stamp's model bytes (record bytes 16 to 31) as zeros</td>
+</tr>
+</tbody>
+</table></div>
+<p>The installer stamps the model after signing, so the signed hash leaves those 16 bytes out.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Check</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>START</td>
+<td>The manifest's version, board and, for a full image, length; a build older than the running one is refused (0x18) unless flag bit 0 is set</td>
+</tr>
+<tr>
+<td>SIGN</td>
+<td>The key slot holds a key of the manifest's algorithm, and the signature verifies over the manifest's SHA-256 (0x17). About 60 ms on a 160 MHz Cortex-M33. The check borrows the delta's block buffer, idle while chunks arrive</td>
+</tr>
+<tr>
+<td>VERIFY</td>
+<td>After the image is built and its header checked: its length and build equal the manifest's, and its hash as signed equals the manifest's (0x17)</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Key slots</strong> (<code>fota_keys.c</code>): slot 0 the release key, slot 1 the spare. A release signed with slot 0 can bring a new
+list, so the key changes without a cable. An empty slot (algorithm 0) refuses every signature. The algorithm travels
+in the manifest, so a later algorithm is a new slot type, not a new wire format; a key is taken only for the
+algorithm it was built in with.</p>
+<p><strong>Downgrade flag.</strong> Flag bit 0 is part of what is signed and has no end date: whoever has the <code>.rfsig</code> can put that
+build on any radio of its board, over any newer one, for as long as the radio holds the key. Sign with <code>--downgrade</code>
+only a build that is safe to go back to at any later time.</p>
+<p>Without <code>CONFIG_FOTA_UNSIGNED</code>, START without a manifest is refused (7). A build with it installs any image for its
+board from anyone who reaches the <abbr class="gl" tabindex="0" title="RadioFoundry&#x27;s USB serial protocol for reading state and driving the radio from a computer." data-more="../dev/debug-link.html">debug link</abbr>, so it is for development radios only, like <code>CONFIG_BT_HOSTLINK</code>.</p>
+<pre><code>tools/fota/fota_sign.py keygen KEY.pem                      a new private key, mode 0600
+tools/fota/fota_sign.py pubkey KEY.pem [SPARE.pem] -o F.c   a key list for make FOTA_KEYS=F.c
+tools/fota/fota_sign.py sign --key KEY.pem [--slot N] [--downgrade] IMAGE.bin   IMAGE.bin.rfsig (manifest, signature)
+</code></pre>
+<p>A release signs its images with <code>tools/release.py --sign-key</code> (<a href="../dev/release.html#release-artifacts">release.md</a>), the
+same signer. It refuses a key the slot doesn't hold, an image that takes unsigned updates or holds another key
+list, and one built from another commit or a dirty tree.</p>
+<p>Private keys never go in the repository or CI.</p>
+<h2 id="9-host-tool">9. Host tool</h2>
+<pre><code>tools/fota/fota_push.py --port PORT info
+tools/fota/fota_push.py --port PORT push build/&lt;board&gt;/rfoundry_&lt;board&gt;.bin
+tools/fota/fota_push.py --port PORT push NEW.bin --from OLD.bin
+tools/fota/fota_push.py --port PORT push NEW.bin --sig NEW.bin.rfsig     (or --key KEY.pem: signs on the fly)
+tools/fota/fota_push.py --port PORT push NEW.bin --force     (an image that drops a way updates arrive now)
+tools/fota/fota_push.py --port PORT cancel
+</code></pre>
+<p><code>PORT</code> is anything the <abbr class="gl" tabindex="0" title="RadioFoundry&#x27;s USB serial protocol for reading state and driving the radio from a computer." data-more="../dev/debug-link.html">debug link</abbr> opens: a serial device (a Bluetooth serial port too), <code>socket://HOST:PORT</code>,
+<code>rfc2217://HOST:PORT</code>; or <code>ws://RADIO</code>, the radio's <code>/ws</code> over the network link. Over <code>/ws</code> one request is in flight
+(a reply carries no sequence number), and the model and the token come from the hello (<code>model</code>, <code>model_from</code>, <code>fota_token</code>). The
+tool:</p>
+<ol>
+<li>Reads INFO and checks the image: its app header, its board, its length; a signature file that names this image,
+or unsigned images taken. It refuses, unless <code>--force</code>, an image that would take away a way the radio takes updates
+now, so the next update would need a signature or the cable: unsigned images (INFO bit 0, but the image's header
+lacks bit 1) and Bluetooth (VERSION <code>features=</code> has <code>BT_HOSTLINK</code>, but the header lacks bit 2).</li>
+<li>Stamps the image (<a href="image-stamp.html">image-stamp.md</a>) with <code>--model</code> or the radio's VERSION <code>model=</code>. The <code>--from</code>
+image is made the bytes the radio holds: stamped with the running model when <code>model_from=stamp</code> (or the key is
+missing, firmware from before it), else left blank, because a kept or found model isn't in the image.</li>
+<li>With <code>--from</code>: makes the delta when the radio runs that build (INFO's build). Without it: makes a delta from
+nothing (the image compressed). Sends the delta when it is smaller than the image and fits the staging area beside
+the image it builds, else the whole image.</li>
+<li>START (with the manifest), SIGN, then DATA with <code>--window</code> requests in flight (2), then STATUS for what is missing, until the radio has
+every chunk. A chunk that gets no reply or comes back damaged is sent again at once, ahead of the rest; a chunk
+answered busy goes back in order behind it, and nothing more goes until a request still out is answered (up to 32
+sends a chunk in a pass, then STATUS finds it). A run that
+stops is resumed by running it again, after a restart of the radio too.</li>
+<li>VERIFY until ready, then INSTALL with the chip UID's low word (INFO_CHIP) as the token. <code>--no-install</code> stops
+before it.</li>
+</ol>
+<p>A request the radio received damaged comes back as the debug link's error reply (status 5 bad <abbr class="gl" tabindex="0" title="Cyclic redundancy check: a checksum that detects damaged data." data-more="../dev/glossary.html#t-crc">CRC</abbr>, 6 too long): the
+tool sends it again under the same retry budget as one that got no reply, for every operation. The error reply's
+sequence number may itself be damaged, so with one request in flight the tool takes it as that request's. A
+resent INSTALL that is refused while INFO shows <code>pending</code> (or no reply comes: the radio restarted) counts as done.</p>
+<p>Give <code>--timeout 3</code> or more over Bluetooth.</p>
+<h2 id="10-tests">10. Tests</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Covers</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>fotaStageTest</code></td>
+<td>the record log with torn entries and wrap; the install and the rollback with a power cut at every erase and program, and two cuts; each for a swap plan and a copy plan (blocks scattered by the map, a block never written, the old image's copy changed, an unreadable page, no external image, a dead chip never asked for without an install, a written block the map lost)</td>
+</tr>
+<tr>
+<td><code>rsaVerifyTest</code></td>
+<td>the RSA-2048 check against a signature from <code>fota_sign.py</code>: flipped bits in the signature, digest and key, a signature not below the modulus, an even or empty key, another key</td>
+</tr>
+<tr>
+<td><code>fotaXferTest</code></td>
+<td>the engine as a carrier drives it: chunks lost, repeated, damaged, out of order; resume, after a restart too (a torn log entry, another object, cancel, a failed VERIFY); full image and delta through the stage; the same through an external image (whole units in order, busy, a lost chunk, a restart, the rollback from the copy, a failed program, a chip that doesn't answer); refusals, a delta from another base; the VERIFY time budget; the confirm</td>
+</tr>
+<tr>
+<td><code>fota_delta_check.py</code></td>
+<td>patches from the differ applied by the radio's applier on pairs of images, random edits, relinked code (calls and pointers moved), records and runs cut by tiny blocks; damaged patches refused</td>
+</tr>
+<tr>
+<td><code>fota_push_check.py</code></td>
+<td>the host tool against the engine and the stage (<code>fotaXferSim</code>), on a clean and a lossy link, staged in the area and in an external image (<code>FOTA_SIM_EXT=1</code>), with damaged requests answered by error replies, resumed, stamped, refusals; signed full image and delta (another model stamped), and a bad signature, an empty slot, an older build, another image under a valid signature, DATA before SIGN refused; an image that drops unsigned updates or the Bluetooth link refused, and sent with <code>--force</code>; on a radio that takes signed images only (<code>FOTA_SIM_SIGNED=1</code>), what the radio must refuse by itself: an unsigned START, manifests for another board, version, length or stamp, blocks that aren't the manifest's PKCS#1 v1.5 one, a signature past the modulus or from the START before, a manifest that names another build or length than the image</td>
+</tr>
+<tr>
+<td><code>uiFlowTest</code></td>
+<td>the progress toast: received part, verifying, the restart to install, a transfer that stops</td>
+</tr>
+<tr>
+<td><code>netSvcTest</code></td>
+<td><code>/ws</code> FOTA frames to the engine and back, the hello's model and token (the host only), INSTALL's restart deferred, other binary frames and long text frames still closed</td>
+</tr>
+<tr>
+<td><code>tests/hil/test_fota.py</code></td>
+<td>on the radio, opt-in (<code>--allow-reboot</code>, <code>--fota-from</code>, <code>--fota-image</code>): a delta to a rebuild, the restart, the install and the confirm, then a delta back; the same delta over <code>/ws</code> (also <code>--allow-usb-switch</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>make -C tests/host run-fota</code> runs them.</p>
+
+		<nav class="prev-next"></nav>
+		<p class="muted small"><a href="https://github.com/K2COP/JAF/blob/next/docs/spec/fota.md">View the source of this page</a></p>
+	</article>
+	<aside class="doc-toc" aria-label="On this page">
+		<p class="eyebrow">On this page</p>
+		<ul><li class="l2"><a href="#1-build">1. Build</a></li><li class="l2"><a href="#2-app-header">2. App header</a></li><li class="l2"><a href="#3-staging-area">3. Staging area</a></li><li class="l2"><a href="#4-record-log">4. Record log</a></li><li class="l2"><a href="#5-install">5. Install</a></li><li class="l2"><a href="#6-delta">6. Delta</a></li><li class="l2"><a href="#7-transfer-engine">7. Transfer engine</a></li><li class="l2"><a href="#8-signatures">8. Signatures</a></li><li class="l2"><a href="#9-host-tool">9. Host tool</a></li><li class="l2"><a href="#10-tests">10. Tests</a></li></ul>
+	</aside>
+</div>
+
+</main>
+<footer class="site-footer jaf-footer">
+	
+	<div class="wrap jaf-footer-grid">
+		<div class="jaf-footer-brand">
+			<img src="../../static/jaf/img/wordmark.svg?v=a9e66490e9" alt="JAF" width="92" height="28">
+			<p>Just Another Firmware. All the modes. None of the drama.</p>
+			<p class="small muted">JAF is MIT licensed. The voice codec is not part of it.</p>
+		</div>
+		<div>
+			<h2>Help</h2>
+			<p><a href="https://github.com/K2COP/JAF/issues">Report a problem on GitHub</a></p>
+			<p><a href="../../guide/index.html">Install guide</a></p>
+			<p><a href="../../docs/user/20-troubleshooting.html">Troubleshooting</a></p>
+			<p><a href="https://github.com/K2COP/JAF/releases">All releases</a></p>
+		</div>
+		<div>
+			<h2>Credits</h2>
+			<p class="small">Built on RadioFoundry, with work from MM COMTECH (KE0TSE) and lyra XE1POC. The installer and Codeplug Editor are RadioFoundry&#x27;s.</p>
+		</div>
+	</div>
+	<div class="wrap footer-row">
+		<p class="small muted">JAF is not made or endorsed by Baofeng, RadioFoundry or MM COMTECH. Baofeng, DM-32UV and DM-36 are names of their owners.</p>
+		<p class="build-stamp"><a href="https://github.com/K2COP/JAF/releases/tag/v0.8.0-beta">JAF v0.8.0-beta</a> · <a href="https://github.com/K2COP/JAF/releases">Release notes</a> · <a href="https://github.com/K2COP/JAF/commit/0c95e3146da71e2df4741acaa8e09519a2474337">0c95e314-dirty</a> · <time datetime="2027-01-01T05:20Z">2027-01-01 05:20 UTC</time></p>
+	</div>
+</footer>
+<script type="module" src="../../static/js/site.js?v=a9e66490e9"></script>
+
+</body>
+</html>

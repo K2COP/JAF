@@ -1,0 +1,235 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 The RadioFoundry Authors -->
+<!-- Copyright (c) 2026 K2COP (JAF) -->
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Image stamp · JAF</title>
+<meta name="description" content="Free, open multi-mode firmware for the Baofeng DM-32UV and DM-36.">
+<meta name="theme-color" content="#020916">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="JAF">
+<meta property="og:title" content="Image stamp · JAF">
+<meta property="og:description" content="Free, open multi-mode firmware for the Baofeng DM-32UV and DM-36.">
+<meta property="og:url" content="https://k2cop.github.io/JAF/docs/spec/image-stamp.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://k2cop.github.io/JAF/static/img/social.png?v=a9e66490e9">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="A Baofeng DM-32UV running JAF, showing a DMR caller.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="generator" content="site/jaf/build.py 0c95e314">
+<link rel="icon" href="../../static/jaf/img/icon.svg?v=a9e66490e9" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../static/img/apple-touch-icon.png?v=a9e66490e9">
+<link rel="stylesheet" href="../../static/css/tokens.css?v=a9e66490e9">
+<link rel="stylesheet" href="../../static/css/site.css?v=a9e66490e9">
+<link rel="stylesheet" href="../../static/jaf/jaf.css?v=a9e66490e9">
+<script>try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="jaf page-doc" data-root="../../" data-home="../../" data-api="" data-codeplug-numbering="w2wfp" data-gl-more="More">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+	<div class="wrap header-row">
+		<a class="brand jaf-brand" href="../../index.html" aria-label="JAF home">
+			<img src="../../static/jaf/img/wordmark.svg?v=a9e66490e9" alt="" width="92" height="28">
+		</a>
+		<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
+		<nav id="site-nav" class="site-nav" aria-label="Main"><a href="../../flash/index.html">Install</a><a href="../../codeplug/index.html">Codeplug</a><a href="../../guide/index.html">Guide</a><a href="../../radios/index.html">Radios</a><a href="../../features/index.html">Features</a><a href="../../docs/user/index.html" aria-current="page">Manual</a></nav>
+		<div class="header-tools">
+			<a class="header-github" href="https://github.com/K2COP/JAF" aria-label="JAF on GitHub" title="JAF on GitHub"><span class="icon icon-github" aria-hidden="true"></span></a>
+			<button class="theme-toggle" type="button" aria-label="Switch light and dark" title="Switch light and dark">◐</button>
+		</div>
+	</div>
+</header>
+<main id="main">
+<div class="wrap doc-layout">
+	<aside class="doc-side" aria-label="Specifications">
+		<p class="eyebrow"><a href="../../docs/index.html">Documentation</a> / Specifications</p>
+		<ul><li><a href="index.html">Specifications</a></li><li><a href="air-interface.html">Air interface</a></li><li><a href="airband-and-broadcast.html">Air band AM receive and broadcast FM receive</a></li><li><a href="aprs.html">APRS</a></li><li><a href="bluetooth.html">Bluetooth</a></li><li><a href="capabilities.html">Capabilities</a></li><li><a href="channel-modes.html">Channel modes</a></li><li><a href="codec-dm1701.html">DM-1701: hosting the AMBE+2 codec</a></li><li><a href="codec-dm1801pro.html">DM-1801 Pro: the AMBE+2 codec and how it is called</a></li><li><a href="codec-dm32.html">DM-32UV: hosting the AMBE+2 codec</a></li><li><a href="codec-md380.html">MD-380: hosting the AMBE+2 codec</a></li><li><a href="codec-md9600.html">MD-9600: hosting the AMBE+2 codec</a></li><li><a href="codec-mduv380.html">MD-UV380 / MD-UV390: hosting the AMBE+2 codec</a></li><li><a href="codec-placement.html">Codec placement: moving the stock codec to where RadioFoundry wants it</a></li><li><a href="codeplug-g77.html">CPS codeplug files (.g77)</a></li><li><a href="codeplug-native.html">Native codeplug (draft)</a></li><li><a href="codeplug-port.html">Codeplug port: vendor codeplug to RadioFoundry</a></li><li><a href="codeplug-settings.html">Codeplug settings area</a></li><li><a href="codeplug-stock-anytone.html">Stock AnyTone codeplugs</a></li><li><a href="codeplug-stock-tyt.html">Stock TYT-family codeplugs</a></li><li><a href="cps-fast.html">Fast codeplug protocol</a></li><li><a href="cps-protocol.html">CPS protocol</a></li><li><a href="crash-log.html">Crash log</a></li><li><a href="debuglink.html">USB debug link</a></li><li><a href="display-st7789.html">ST7789-class panel on the i8080 bus</a></li><li><a href="dm32-migration.html">DM-32UV flashing and migration from the vendor firmware</a></li><li><a href="dm32-stock-codeplug.html">DM-32UV stock codeplug</a></li><li><a href="dm32-stock-cps.html">DM-32UV vendor programming protocol (interop facts)</a></li><li><a href="dmr-data.html">DMR data services</a></li><li><a href="dmr-emergency.html">DMR emergency</a></li><li><a href="dmr-modem.html">DMR modem behavior and the `dmr_modem` HAL contract</a></li><li><a href="dmr-roaming.html">DMR repeater roaming</a></li><li><a href="dmr-trunking-codeplug.html">DMR Tier III in the codeplug</a></li><li><a href="dmr-trunking.html">DMR Tier III trunking (mobile station)</a></li><li><a href="dmr-voice.html">DMR voice calls</a></li><li><a href="dstar-codeplug.html">D-STAR in the codeplug</a></li><li><a href="dstar.html">D-STAR DV</a></li><li><a href="flash-parts.html">Flash parts</a></li><li><a href="fota.html">FOTA updates</a></li><li><a href="gotchas.html">Gotchas: DMR modem and radio bring-up</a></li><li><a href="gotchas/01-hrc6000-timing.html">Gotchas 1: DMR modem timing: HR_C6000</a></li><li><a href="gotchas/02-hrc7000-timing.html">Gotchas 2: DMR modem timing: HR_C7000</a></li><li><a href="gotchas/03-tx-rx-pa.html">Gotchas 3: TX/RX state and PA handling</a></li><li><a href="gotchas/04-codec.html">Gotchas 4: AMBE codec calling</a></li><li><a href="gotchas/05-data-bursts.html">Gotchas 5: Data bursts, CRCs and rates</a></li><li><a href="gotchas/06-privacy.html">Gotchas 6: Privacy</a></li><li><a href="gotchas/07-ars-tms-lrrp.html">Gotchas 7: ARS, TMS, LRRP, UDT</a></li><li><a href="gotchas/08-hotspot.html">Gotchas 8: Hotspot / MMDVM</a></li><li><a href="gotchas/09-usb.html">Gotchas 9: USB and CDC-NCM</a></li><li><a href="gotchas/10-flash.html">Gotchas 10: Flash and storage</a></li><li><a href="gotchas/11-calibration.html">Gotchas 11: Calibration</a></li><li><a href="gotchas/12-memory.html">Gotchas 12: Memory and RAM limits</a></li><li><a href="gotchas/13-build.html">Gotchas 13: Build and toolchain</a></li><li><a href="gotchas/14-sfr.html">Gotchas 14: SFR (single frequency repeater)</a></li><li><a href="gotchas/16-input.html">Gotchas 16: Input</a></li><li><a href="gotchas/17-scan.html">Gotchas 17: Scan</a></li><li><a href="gotchas/18-dstar.html">Gotchas 18: D-STAR</a></li><li><a href="ham-trunking.html">Recommended ham trunked systems</a></li><li><a href="hardware-anytone.html">Anytone AT-D868UV / AT-D878UV / AT-D578UV hardware</a></li><li><a href="hardware-db25d.html">Radioddity DB25-D PRO hardware</a></li><li><a href="hardware-dm1701.html">Baofeng DM-1701 hardware (and its STM32 siblings)</a></li><li><a href="hardware-dm1801pro.html">Baofeng DM-1801 Pro hardware</a></li><li><a href="hardware-dm32.html">Baofeng DM-32UV hardware</a></li><li><a href="hardware-dm36.html">Baofeng DM-36 hardware</a></li><li><a href="hardware-md380.html">TYT MD-380 hardware (MD-390, Retevis RT3, and the &quot;G&quot; GPS models)</a></li><li><a href="hardware-md9600.html">TYT MD-9600 / Retevis RT90 hardware (mobile)</a></li><li><a href="hardware-mduv380.html">TYT MD-UV380 hardware (MD-UV390, Retevis RT3S, 5 W and 10 W)</a></li><li><a href="hardware-rt10.html">Retevis RT10 hardware</a></li><li><a href="hardware-uv5r-chirp-image.html">CHIRP image of the Baofeng UV-5R</a></li><li><a href="hrc6000-registers.html">HR_C6000 register reference</a></li><li><a href="iddb-compact.html">Compact DMR ID database (format C)</a></li><li><a href="image-stamp.html" aria-current="page">Image stamp</a></li><li><a href="mbe-2400.html">The 2400 bit/s MBE codec</a></li><li><a href="mbe.html">The MBE voice core</a></li><li><a href="md380-migration.html">MD-380 migration from stock firmware</a></li><li><a href="mdns.html">mDNS and DNS-SD on the USB network link</a></li><li><a href="mmdvm-protocol.html">The MMDVM modem protocol, as a DMR-only radio must speak it</a></li><li><a href="modem-hrc6000.html">HR_C6000 as a DMR modem</a></li><li><a href="modem-hrc7000.html">HR_C7000 as a DMR modem</a></li><li><a href="modem-sct.html">SCT DMR basebands</a></li><li><a href="nand-blocks.html">Block-mapped NAND for the ID database</a></li><li><a href="nand-sectors.html">NOR-like sectors over NAND</a></li><li><a href="nxdn-codeplug.html">NXDN in the codeplug</a></li><li><a href="nxdn.html">NXDN</a></li><li><a href="open-firmware-cps.html">Open-firmware CPS interoperability</a></li><li><a href="p25-codeplug.html">P25 in the codeplug</a></li><li><a href="p25-phase2.html">P25 Phase 2 receive</a></li><li><a href="p25-trunking.html">P25 trunking</a></li><li><a href="p25.html">P25</a></li><li><a href="pa-keyup.html">DMR PA key-up</a></li><li><a href="platform-hrc7000.html">HR_C7000 platform</a></li><li><a href="position.html">Position</a></li><li><a href="ppp.html">PPP on the serial host link</a></li><li><a href="qdmr-yaml.html">qdmr YAML codeplug</a></li><li><a href="radio-features.html">Everyday radio features</a></li><li><a href="radios.html">Radios: hardware survey and port plan</a></li><li><a href="rf-fd6818.html">FD6818 RF transceiver</a></li><li><a href="rf-wx4818n.html">WX4818N-class RF transceiver</a></li><li><a href="rx2-link.html">The second receiver&#x27;s link</a></li><li><a href="satellite.html">Satellite Tracking</a></li><li><a href="settings-store.html">Settings store and safe flash writes</a></li><li><a href="sfr.html">Single frequency repeater (SFR)</a></li><li><a href="snmp.html">SNMP agent</a></li><li><a href="spi-nand-bbt.html">A per-block bad-block table over an SPI NAND</a></li><li><a href="spi-nand-lut.html">The factory block map over an SPI NAND</a></li><li><a href="split-duplex.html">Split duplex repeater (two radios as one duplex MMDVM modem)</a></li><li><a href="stub-at32f43x.html">AT32F43x flash stub</a></li><li><a href="stub-entry.html">Stub entry</a></li><li><a href="stub-gd32f30x.html">GD32F30x flash stub</a></li><li><a href="stub-stm32f4.html">STM32F4 flash stub</a></li><li><a href="support-info.html">Support info</a></li><li><a href="tcp-services.html">TCP services on the USB network link</a></li><li><a href="temperature.html">Temperature sensors and the fan</a></li><li><a href="tftp.html">TFTP codeplug access on the USB network link</a></li><li><a href="ui.html">The user interface</a></li><li><a href="usb-audio.html">Analog and DMR voice over USB: feasibility and design</a></li><li><a href="usb-network.html">USB network personality and the IP gateway</a></li><li><a href="usrp-adpcm.html">USRP ADPCM voice: design</a></li><li><a href="usrp-asl3.html">ASL3 USRP channel driver: behavior</a></li><li><a href="watchdog.html">Hardware watchdog</a></li><li><a href="ysf-air.html">YSF on the air</a></li><li><a href="ysf-app.html">YSF applications: voice codecs, positions, messages, rooms</a></li><li><a href="ysf-codeplug.html">YSF in the codeplug</a></li><li><a href="ysf.html">YSF (C4FM)</a></li><li><a href="zone-share.html">Zone sharing over DMR data</a></li></ul>
+	</aside>
+	<article class="prose doc-body">
+		<div class="notice info jaf-doc-note"><p>This is RadioFoundry&#x27;s manual. JAF has everything it describes, plus the features on JAF&#x27;s home page. Where it says radiofoundry.org, use this site instead. To install JAF, read the <a href="../../guide/index.html">Install guide</a></p></div>
+		
+		<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 The RadioFoundry Authors -->
+<h1 id="image-stamp">Image stamp</h1>
+<p>Some facts about a radio can't be read by the radio or known by the build. One example is the model of a unit sold
+under several names, when nothing on the radio records the name. The installer learns such a fact before the install
+and writes it into the image it installs, in a fixed record called the stamp. The radio has no menu for a stamped
+fact, and no command changes one.</p>
+<h2 id="record">Record</h2>
+<p>One 32-byte record per image, <code>image_stamp_t</code> in <code>core/app/image_stamp.h</code>. The build leaves it blank.
+A second <abbr class="gl" tabindex="0" title="System on chip: the processor and its on-chip peripherals." data-more="../dev/glossary.html#t-soc">SoC</abbr>'s image that runs none of the radio core has no record: the registry's <code>image_stamp</code> is false, and its
+release manifest has no <code>stamp</code>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Size</th>
+<th>Field</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>12</td>
+<td>Magic <code>RFoundryStmp</code> (<abbr class="gl" tabindex="0" title="The 7-bit character set of plain text." data-more="../dev/glossary.html#t-ascii">ASCII</abbr>, no NUL)</td>
+</tr>
+<tr>
+<td>12</td>
+<td>1</td>
+<td>Version, 1</td>
+</tr>
+<tr>
+<td>13</td>
+<td>3</td>
+<td>Reserved, 0</td>
+</tr>
+<tr>
+<td>16</td>
+<td>16</td>
+<td>Model: printable ASCII, NUL ended; empty when none</td>
+</tr>
+</tbody>
+</table></div>
+<p>The magic appears once in an image. <code>tools/release.py</code> refuses an image where it doesn't, and records the record's
+offset in the manifest. The manifest's hash covers the blank image. An installer checks the hash first, then fills
+the record.</p>
+<p>A record with another version or with a model that isn't printable ASCII ending in a NUL counts as blank.</p>
+<h2 id="what-the-radio-does-with-it">What the radio does with it</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Place</th>
+<th>Shows</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Splash, About, the codeplug identity page</td>
+<td>The stamped model, else the kept or found one, else <code>board_t.name</code></td>
+</tr>
+<tr>
+<td>VERSION (debug link, stub entry listener)</td>
+<td><code>model=</code> with the stamped, kept or found model; no key when none. The <abbr class="gl" tabindex="0" title="RadioFoundry&#x27;s USB serial protocol for reading state and driving the radio from a computer." data-more="../dev/debug-link.html">debug link</abbr> adds <code>model_from=</code>: <code>stamp</code>, <code>kept</code> (the model word) or <code>found</code></td>
+</tr>
+<tr>
+<td>The <code>/ws</code> hello (with FOTA)</td>
+<td><code>model</code> and <code>model_from</code>, the same</td>
+</tr>
+</tbody>
+</table></div>
+<p>A board can find the model itself while the stamp is blank: <code>board_t.model_found</code>, asked once per start. It reads
+the flash past the image, which an install from the radio's update mode leaves as it was: the update mode erases only
+what it writes. The board searches with <code>image_stamp_find</code>, which takes the text one byte high, so the image never
+holds it and the tail of an older, longer image can't match.</p>
+<p>A board with <code>board_t.model_word</code> then keeps the found model there: a 16-byte flash word at the top of the flash that
+no install, update or FOTA stage writes, programmed once (<code>board_t.model_program</code>), NUL padded. While the stamp is
+blank, the radio reads the word before it searches, so the model stays when the flash it was found in is overwritten,
+such as by a FOTA stage. The word can't go in the image: a flash word programs only once, and an install programs
+every byte of the pages it writes, erased ones too. Only a chip erase clears the word. Installers carry the model into
+the next image's stamp through <code>model=</code>, as for any stamped model.</p>
+<p><code>board=</code> stays <code>board_t.name</code> everywhere: tools identify the board by it.</p>
+<h2 id="installers">Installers</h2>
+<p>The board's registry entry names the models: each look's <code>model</code>, the board's <code>model</code> for the default look, and
+<code>[flash.anytone] stamp</code>, the identity answers that settle one (<a href="../dev/board-registry.html">board-registry.md</a>). An
+installer takes the first that applies:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Order</th>
+<th>Model from</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td>A model the user names (rfoundry and stubtool <code>--model</code>)</td>
+</tr>
+<tr>
+<td>2</td>
+<td>VERSION <code>model=</code> of the RadioFoundry the install replaces, which the <abbr class="gl" tabindex="0" title="A small program that runs on the radio in place of the firmware so the computer can read or write flash without the stock bootloader." data-more="../dev/glossary.html#t-stub">stub</abbr> entry listener answers in every build</td>
+</tr>
+<tr>
+<td>3</td>
+<td>The update mode's identity answer, where the registry maps it</td>
+</tr>
+<tr>
+<td>4</td>
+<td>The look the user chose: the web flasher's look card; rfoundry has no choice, so the board's own</td>
+</tr>
+</tbody>
+</table></div>
+<p>A board with <code>detects_model</code> in its registry entry has no own-look model in step 4: nothing settled leaves the stamp
+blank, and the radio finds the model. A board with no look <code>model</code> is installed blank, unless the user names a model. stubtool knows no registry models: it
+writes <code>--model</code>, else keeps the running radio's <code>model=</code> (with <code>--rfoundry-enter</code>) in a blank record, else writes the
+image as it is.</p>
+<p>The installer patches a copy of the image after the hash check: <code>MAGIC</code> at the manifest's offset, then the model into
+bytes 16 to 31, NUL padded. Without a manifest (a local build) it searches for the magic and refuses an image where it
+appears more than once. Every later check (sector compares, CRCs) runs on the patched copy. An image without the
+record (a build from before it) is written as it is, with a note. An installer that has no model writes the image
+blank. The radio then shows <code>board_t.name</code>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Installer</th>
+<th>Code</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>rfoundry, every route that writes an application</td>
+<td><code>tools/rfoundry/rfoundry/stamp.py</code>, <code>cli.py</code> <code>stamp_image</code></td>
+</tr>
+<tr>
+<td><code>stub/stubtool.py --write-app</code>, <code>tools/anytone_update.py</code></td>
+<td>The same module</td>
+</tr>
+<tr>
+<td>Web flasher</td>
+<td><code>site/static/js/flasher/stamp.js</code></td>
+</tr>
+</tbody>
+</table></div>
+
+		<nav class="prev-next"></nav>
+		<p class="muted small"><a href="https://github.com/K2COP/JAF/blob/next/docs/spec/image-stamp.md">View the source of this page</a></p>
+	</article>
+	<aside class="doc-toc" aria-label="On this page">
+		<p class="eyebrow">On this page</p>
+		<ul><li class="l2"><a href="#record">Record</a></li><li class="l2"><a href="#what-the-radio-does-with-it">What the radio does with it</a></li><li class="l2"><a href="#installers">Installers</a></li></ul>
+	</aside>
+</div>
+
+</main>
+<footer class="site-footer jaf-footer">
+	
+	<div class="wrap jaf-footer-grid">
+		<div class="jaf-footer-brand">
+			<img src="../../static/jaf/img/wordmark.svg?v=a9e66490e9" alt="JAF" width="92" height="28">
+			<p>Just Another Firmware. All the modes. None of the drama.</p>
+			<p class="small muted">JAF is MIT licensed. The voice codec is not part of it.</p>
+		</div>
+		<div>
+			<h2>Help</h2>
+			<p><a href="https://github.com/K2COP/JAF/issues">Report a problem on GitHub</a></p>
+			<p><a href="../../guide/index.html">Install guide</a></p>
+			<p><a href="../../docs/user/20-troubleshooting.html">Troubleshooting</a></p>
+			<p><a href="https://github.com/K2COP/JAF/releases">All releases</a></p>
+		</div>
+		<div>
+			<h2>Credits</h2>
+			<p class="small">Built on RadioFoundry, with work from MM COMTECH (KE0TSE) and lyra XE1POC. The installer and Codeplug Editor are RadioFoundry&#x27;s.</p>
+		</div>
+	</div>
+	<div class="wrap footer-row">
+		<p class="small muted">JAF is not made or endorsed by Baofeng, RadioFoundry or MM COMTECH. Baofeng, DM-32UV and DM-36 are names of their owners.</p>
+		<p class="build-stamp"><a href="https://github.com/K2COP/JAF/releases/tag/v0.8.0-beta">JAF v0.8.0-beta</a> · <a href="https://github.com/K2COP/JAF/releases">Release notes</a> · <a href="https://github.com/K2COP/JAF/commit/0c95e3146da71e2df4741acaa8e09519a2474337">0c95e314-dirty</a> · <time datetime="2027-01-01T05:20Z">2027-01-01 05:20 UTC</time></p>
+	</div>
+</footer>
+<script type="module" src="../../static/js/site.js?v=a9e66490e9"></script>
+
+</body>
+</html>

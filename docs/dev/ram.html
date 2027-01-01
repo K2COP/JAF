@@ -1,0 +1,194 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 The RadioFoundry Authors -->
+<!-- Copyright (c) 2026 K2COP (JAF) -->
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Static RAM · JAF</title>
+<meta name="description" content="Free, open multi-mode firmware for the Baofeng DM-32UV and DM-36.">
+<meta name="theme-color" content="#020916">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="JAF">
+<meta property="og:title" content="Static RAM · JAF">
+<meta property="og:description" content="Free, open multi-mode firmware for the Baofeng DM-32UV and DM-36.">
+<meta property="og:url" content="https://k2cop.github.io/JAF/docs/dev/ram.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://k2cop.github.io/JAF/static/img/social.png?v=a9e66490e9">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="A Baofeng DM-32UV running JAF, showing a DMR caller.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="generator" content="site/jaf/build.py 0c95e314">
+<link rel="icon" href="../../static/jaf/img/icon.svg?v=a9e66490e9" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../static/img/apple-touch-icon.png?v=a9e66490e9">
+<link rel="stylesheet" href="../../static/css/tokens.css?v=a9e66490e9">
+<link rel="stylesheet" href="../../static/css/site.css?v=a9e66490e9">
+<link rel="stylesheet" href="../../static/jaf/jaf.css?v=a9e66490e9">
+<script>try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="jaf page-doc" data-root="../../" data-home="../../" data-api="" data-codeplug-numbering="w2wfp" data-gl-more="More">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+	<div class="wrap header-row">
+		<a class="brand jaf-brand" href="../../index.html" aria-label="JAF home">
+			<img src="../../static/jaf/img/wordmark.svg?v=a9e66490e9" alt="" width="92" height="28">
+		</a>
+		<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
+		<nav id="site-nav" class="site-nav" aria-label="Main"><a href="../../flash/index.html">Install</a><a href="../../codeplug/index.html">Codeplug</a><a href="../../guide/index.html">Guide</a><a href="../../radios/index.html">Radios</a><a href="../../features/index.html">Features</a><a href="../../docs/user/index.html" aria-current="page">Manual</a></nav>
+		<div class="header-tools">
+			<a class="header-github" href="https://github.com/K2COP/JAF" aria-label="JAF on GitHub" title="JAF on GitHub"><span class="icon icon-github" aria-hidden="true"></span></a>
+			<button class="theme-toggle" type="button" aria-label="Switch light and dark" title="Switch light and dark">◐</button>
+		</div>
+	</div>
+</header>
+<main id="main">
+<div class="wrap doc-layout">
+	<aside class="doc-side" aria-label="Developer Guide">
+		<p class="eyebrow"><a href="../../docs/index.html">Documentation</a> / Developer Guide</p>
+		<ul><li><a href="index.html">Developer Documentation</a></li><li><a href="adding-a-mode.html">Adding a Mode</a></li><li><a href="adding-a-radio.html">Adding a Radio</a></li><li><a href="architecture.html">Architecture</a></li><li><a href="board-registry.html">The Board Registry</a></li><li><a href="building.html">Building</a></li><li><a href="ci-runners.html">CI Runners and Images</a></li><li><a href="ci.html">Continuous Integration</a></li><li><a href="codec.html">The Codec</a></li><li><a href="codeplug-editor.html">The Codeplug Editor</a></li><li><a href="contributing.html">Contributing</a></li><li><a href="cps-and-codeplug.html">CPS, Codeplug and Settings</a></li><li><a href="debug-link.html">Debug Link</a></li><li><a href="doc-style.html">Writing style</a></li><li><a href="glossary.html">Developer glossary</a></li><li><a href="manual-pdf.html">The User Manual PDF</a></li><li><a href="ram.html" aria-current="page">Static RAM</a></li><li><a href="release.html">Releases</a></li><li><a href="stack-check.html">Stack Check</a></li><li><a href="testing.html">Testing</a></li><li><a href="translating.html">Translating</a></li><li><a href="web-flasher.html">The Web Flasher</a></li><li><a href="website.html">The Web Site</a></li></ul>
+	</aside>
+	<article class="prose doc-body">
+		<div class="notice info jaf-doc-note"><p>This is RadioFoundry&#x27;s manual. JAF has everything it describes, plus the features on JAF&#x27;s home page. Where it says radiofoundry.org, use this site instead. To install JAF, read the <a href="../../guide/index.html">Install guide</a></p></div>
+		
+		<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 The RadioFoundry Authors -->
+<h1 id="static-ram">Static RAM</h1>
+<p>Static <abbr class="gl" tabindex="0" title="Random access memory: working memory that loses its content at power off." data-more="glossary.html#t-ram">RAM</abbr> is every byte the linker places in a writable memory region: <code>.data</code>, <code>.bss</code>, the reserved main and
+interrupt stacks, the <abbr class="gl" tabindex="0" title="Real-time operating system: the scheduler that runs the firmware&#x27;s tasks." data-more="glossary.html#t-rtos">RTOS</abbr> heap array, code that runs from RAM and memory kept across a reset. One section is left out:
+a heap the linker script stretches over the rest of a region (<code>.ccmheap</code>), which would hide growth of the others.
+Task stacks and kernel objects are statics (<code>core/app/rtos_static.h</code>), so they count like any variable, and a build
+whose stacks don't fit fails to link. A heap array in <code>.bss</code> counts with its full size; a stretched heap is not
+counted at all. The RTOS heap holds only the buffers <code>core/app/rtos_heap.h</code> lists (<a href="stack-check.html">Stack check</a>
+covers each stack).</p>
+<h2 id="report">Report</h2>
+<pre><code>make BOARD=&lt;b&gt; ram-report                            # an LTO=0 build in build/t-ram, then the report
+make BOARD=&lt;b&gt; ram-report RAM_REPORT_ARGS=--all      # every symbol, not the 40 largest
+tools/ram_report.py build/&lt;dir&gt;/rfoundry_&lt;b&gt;.map     # any map
+tools/ram_report.py --diff before.map after.map      # what changed, largest first
+</code></pre>
+<p>The report lists the bytes by section, directory, object and symbol, from the map file alone. Each list adds up to the
+total.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Row</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>t.22</code></td>
+<td>A function's static local <code>t</code>; the diff drops the number, which moves between builds</td>
+</tr>
+<tr>
+<td><code>dmr_isr</code> in a RAM code section</td>
+<td>A function that runs from <abbr class="gl" tabindex="0" title="Random access memory: working memory that loses its content at power off." data-more="glossary.html#t-ram">RAM</abbr>, by its name</td>
+</tr>
+<tr>
+<td><code>(.ccmbss)</code> and other names in parentheses</td>
+<td>A section the source names itself: its contents aren't listed one by one</td>
+</tr>
+<tr>
+<td><code>(linker script)</code></td>
+<td>A reservation with no object behind it, such as the main or interrupt stack</td>
+</tr>
+<tr>
+<td><code>(alignment fill)</code></td>
+<td>Padding between variables. The linker scripts sort <code>.data</code> and <code>.bss</code> by alignment, so little is left</td>
+</tr>
+<tr>
+<td><code>ltrans0.ltrans.o</code> under <code>(LTO partitions)</code></td>
+<td>A link time optimization partition: code from many sources</td>
+</tr>
+</tbody>
+</table></div>
+<p>Directories and objects need an <code>LTO=0</code> build: with link time optimization the map names one partition for all the code
+built with it, not the sources. The totals of an <code>LTO=0</code> build differ a little from the default build's. An <code>LTO=0</code> image can be too big for its flash; <code>make ram-report</code> then
+says so and reports from the map, which still places every RAM section.</p>
+<p>To measure a change, keep the map from before it:</p>
+<pre><code>make BOARD=&lt;b&gt; ram-report &amp;&amp; cp build/t-ram/rfoundry_&lt;b&gt;.map before.map
+# change the code
+make BOARD=&lt;b&gt; ram-report &amp;&amp; tools/ram_report.py --diff before.map build/t-ram/rfoundry_&lt;b&gt;.map
+</code></pre>
+<p>Remove <code>build/t-ram</code> afterwards.</p>
+<h2 id="ratchet">Ratchet</h2>
+<p>Each board records the most static <abbr class="gl" tabindex="0" title="Random access memory: working memory that loses its content at power off." data-more="glossary.html#t-ram">RAM</abbr> its default build may use: <code>ram_static</code> in <code>[ci]</code> of <code>boards/&lt;b&gt;/board.toml</code>
+(<a href="board-registry.html">The board registry</a>), with the task stacks that build sizes for itself (<a href="stack-check.html#each-builds-own-sizes">Each build's own
+sizes</a>), rounded up to a 512 B step, so a change of a few bytes needs no new
+figure. <code>tools/ci.sh</code>'s firmware step checks every default build, <code>--quick</code> too (not <code>--matrix</code>, which builds no
+default):</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Build's static RAM</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Over the figure</td>
+<td>Fails</td>
+</tr>
+<tr>
+<td>At the figure, or less than a step under</td>
+<td>Passes</td>
+</tr>
+<tr>
+<td>A whole step or more under</td>
+<td>Warns: lower the figure to the one it prints, to keep the saving</td>
+</tr>
+<tr>
+<td>No figure</td>
+<td>Fails, printing the figure to record</td>
+</tr>
+</tbody>
+</table></div>
+<p>A change that needs more RAM raises the figure in the same commit, where the reviewer sees it. Say why in the commit
+message. The figures come from the toolchain CI pins (<code>platform.toml</code> <code>[toolchain]</code> <code>version</code>); another compiler can
+differ by a few bytes. With a compiler of another major.minor version, or without the board registry, the check is
+skipped and prints the build's figure.</p>
+<pre><code>make BOARD=&lt;b&gt;
+tools/ram_report.py --check &lt;bytes&gt; build/&lt;b&gt;/rfoundry_&lt;b&gt;.map
+</code></pre>
+
+		<nav class="prev-next"></nav>
+		<p class="muted small"><a href="https://github.com/K2COP/JAF/blob/next/docs/dev/ram.md">View the source of this page</a></p>
+	</article>
+	<aside class="doc-toc" aria-label="On this page">
+		<p class="eyebrow">On this page</p>
+		<ul><li class="l2"><a href="#report">Report</a></li><li class="l2"><a href="#ratchet">Ratchet</a></li></ul>
+	</aside>
+</div>
+
+</main>
+<footer class="site-footer jaf-footer">
+	
+	<div class="wrap jaf-footer-grid">
+		<div class="jaf-footer-brand">
+			<img src="../../static/jaf/img/wordmark.svg?v=a9e66490e9" alt="JAF" width="92" height="28">
+			<p>Just Another Firmware. All the modes. None of the drama.</p>
+			<p class="small muted">JAF is MIT licensed. The voice codec is not part of it.</p>
+		</div>
+		<div>
+			<h2>Help</h2>
+			<p><a href="https://github.com/K2COP/JAF/issues">Report a problem on GitHub</a></p>
+			<p><a href="../../guide/index.html">Install guide</a></p>
+			<p><a href="../../docs/user/20-troubleshooting.html">Troubleshooting</a></p>
+			<p><a href="https://github.com/K2COP/JAF/releases">All releases</a></p>
+		</div>
+		<div>
+			<h2>Credits</h2>
+			<p class="small">Built on RadioFoundry, with work from MM COMTECH (KE0TSE) and lyra XE1POC. The installer and Codeplug Editor are RadioFoundry&#x27;s.</p>
+		</div>
+	</div>
+	<div class="wrap footer-row">
+		<p class="small muted">JAF is not made or endorsed by Baofeng, RadioFoundry or MM COMTECH. Baofeng, DM-32UV and DM-36 are names of their owners.</p>
+		<p class="build-stamp"><a href="https://github.com/K2COP/JAF/releases/tag/v0.8.0-beta">JAF v0.8.0-beta</a> · <a href="https://github.com/K2COP/JAF/releases">Release notes</a> · <a href="https://github.com/K2COP/JAF/commit/0c95e3146da71e2df4741acaa8e09519a2474337">0c95e314-dirty</a> · <time datetime="2027-01-01T05:20Z">2027-01-01 05:20 UTC</time></p>
+	</div>
+</footer>
+<script type="module" src="../../static/js/site.js?v=a9e66490e9"></script>
+
+</body>
+</html>

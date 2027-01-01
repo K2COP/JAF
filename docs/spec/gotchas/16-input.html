@@ -1,0 +1,183 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 The RadioFoundry Authors -->
+<!-- Copyright (c) 2026 K2COP (JAF) -->
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gotchas 16: Input · JAF</title>
+<meta name="description" content="Free, open multi-mode firmware for the Baofeng DM-32UV and DM-36.">
+<meta name="theme-color" content="#020916">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="JAF">
+<meta property="og:title" content="Gotchas 16: Input · JAF">
+<meta property="og:description" content="Free, open multi-mode firmware for the Baofeng DM-32UV and DM-36.">
+<meta property="og:url" content="https://k2cop.github.io/JAF/docs/spec/gotchas/16-input.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://k2cop.github.io/JAF/static/img/social.png?v=a9e66490e9">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="A Baofeng DM-32UV running JAF, showing a DMR caller.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="generator" content="site/jaf/build.py 0c95e314">
+<link rel="icon" href="../../../static/jaf/img/icon.svg?v=a9e66490e9" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../static/img/apple-touch-icon.png?v=a9e66490e9">
+<link rel="stylesheet" href="../../../static/css/tokens.css?v=a9e66490e9">
+<link rel="stylesheet" href="../../../static/css/site.css?v=a9e66490e9">
+<link rel="stylesheet" href="../../../static/jaf/jaf.css?v=a9e66490e9">
+<script>try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="jaf page-doc" data-root="../../../" data-home="../../../" data-api="" data-codeplug-numbering="w2wfp" data-gl-more="More">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+	<div class="wrap header-row">
+		<a class="brand jaf-brand" href="../../../index.html" aria-label="JAF home">
+			<img src="../../../static/jaf/img/wordmark.svg?v=a9e66490e9" alt="" width="92" height="28">
+		</a>
+		<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
+		<nav id="site-nav" class="site-nav" aria-label="Main"><a href="../../../flash/index.html">Install</a><a href="../../../codeplug/index.html">Codeplug</a><a href="../../../guide/index.html">Guide</a><a href="../../../radios/index.html">Radios</a><a href="../../../features/index.html">Features</a><a href="../../../docs/user/index.html" aria-current="page">Manual</a></nav>
+		<div class="header-tools">
+			<a class="header-github" href="https://github.com/K2COP/JAF" aria-label="JAF on GitHub" title="JAF on GitHub"><span class="icon icon-github" aria-hidden="true"></span></a>
+			<button class="theme-toggle" type="button" aria-label="Switch light and dark" title="Switch light and dark">◐</button>
+		</div>
+	</div>
+</header>
+<main id="main">
+<div class="wrap doc-layout">
+	<aside class="doc-side" aria-label="Specifications">
+		<p class="eyebrow"><a href="../../../docs/index.html">Documentation</a> / Specifications</p>
+		<ul><li><a href="../index.html">Specifications</a></li><li><a href="../air-interface.html">Air interface</a></li><li><a href="../airband-and-broadcast.html">Air band AM receive and broadcast FM receive</a></li><li><a href="../aprs.html">APRS</a></li><li><a href="../bluetooth.html">Bluetooth</a></li><li><a href="../capabilities.html">Capabilities</a></li><li><a href="../channel-modes.html">Channel modes</a></li><li><a href="../codec-dm1701.html">DM-1701: hosting the AMBE+2 codec</a></li><li><a href="../codec-dm1801pro.html">DM-1801 Pro: the AMBE+2 codec and how it is called</a></li><li><a href="../codec-dm32.html">DM-32UV: hosting the AMBE+2 codec</a></li><li><a href="../codec-md380.html">MD-380: hosting the AMBE+2 codec</a></li><li><a href="../codec-md9600.html">MD-9600: hosting the AMBE+2 codec</a></li><li><a href="../codec-mduv380.html">MD-UV380 / MD-UV390: hosting the AMBE+2 codec</a></li><li><a href="../codec-placement.html">Codec placement: moving the stock codec to where RadioFoundry wants it</a></li><li><a href="../codeplug-g77.html">CPS codeplug files (.g77)</a></li><li><a href="../codeplug-native.html">Native codeplug (draft)</a></li><li><a href="../codeplug-port.html">Codeplug port: vendor codeplug to RadioFoundry</a></li><li><a href="../codeplug-settings.html">Codeplug settings area</a></li><li><a href="../codeplug-stock-anytone.html">Stock AnyTone codeplugs</a></li><li><a href="../codeplug-stock-tyt.html">Stock TYT-family codeplugs</a></li><li><a href="../cps-fast.html">Fast codeplug protocol</a></li><li><a href="../cps-protocol.html">CPS protocol</a></li><li><a href="../crash-log.html">Crash log</a></li><li><a href="../debuglink.html">USB debug link</a></li><li><a href="../display-st7789.html">ST7789-class panel on the i8080 bus</a></li><li><a href="../dm32-migration.html">DM-32UV flashing and migration from the vendor firmware</a></li><li><a href="../dm32-stock-codeplug.html">DM-32UV stock codeplug</a></li><li><a href="../dm32-stock-cps.html">DM-32UV vendor programming protocol (interop facts)</a></li><li><a href="../dmr-data.html">DMR data services</a></li><li><a href="../dmr-emergency.html">DMR emergency</a></li><li><a href="../dmr-modem.html">DMR modem behavior and the `dmr_modem` HAL contract</a></li><li><a href="../dmr-roaming.html">DMR repeater roaming</a></li><li><a href="../dmr-trunking-codeplug.html">DMR Tier III in the codeplug</a></li><li><a href="../dmr-trunking.html">DMR Tier III trunking (mobile station)</a></li><li><a href="../dmr-voice.html">DMR voice calls</a></li><li><a href="../dstar-codeplug.html">D-STAR in the codeplug</a></li><li><a href="../dstar.html">D-STAR DV</a></li><li><a href="../flash-parts.html">Flash parts</a></li><li><a href="../fota.html">FOTA updates</a></li><li><a href="../gotchas.html">Gotchas: DMR modem and radio bring-up</a></li><li><a href="01-hrc6000-timing.html">Gotchas 1: DMR modem timing: HR_C6000</a></li><li><a href="02-hrc7000-timing.html">Gotchas 2: DMR modem timing: HR_C7000</a></li><li><a href="03-tx-rx-pa.html">Gotchas 3: TX/RX state and PA handling</a></li><li><a href="04-codec.html">Gotchas 4: AMBE codec calling</a></li><li><a href="05-data-bursts.html">Gotchas 5: Data bursts, CRCs and rates</a></li><li><a href="06-privacy.html">Gotchas 6: Privacy</a></li><li><a href="07-ars-tms-lrrp.html">Gotchas 7: ARS, TMS, LRRP, UDT</a></li><li><a href="08-hotspot.html">Gotchas 8: Hotspot / MMDVM</a></li><li><a href="09-usb.html">Gotchas 9: USB and CDC-NCM</a></li><li><a href="10-flash.html">Gotchas 10: Flash and storage</a></li><li><a href="11-calibration.html">Gotchas 11: Calibration</a></li><li><a href="12-memory.html">Gotchas 12: Memory and RAM limits</a></li><li><a href="13-build.html">Gotchas 13: Build and toolchain</a></li><li><a href="14-sfr.html">Gotchas 14: SFR (single frequency repeater)</a></li><li><a href="16-input.html" aria-current="page">Gotchas 16: Input</a></li><li><a href="17-scan.html">Gotchas 17: Scan</a></li><li><a href="18-dstar.html">Gotchas 18: D-STAR</a></li><li><a href="../ham-trunking.html">Recommended ham trunked systems</a></li><li><a href="../hardware-anytone.html">Anytone AT-D868UV / AT-D878UV / AT-D578UV hardware</a></li><li><a href="../hardware-db25d.html">Radioddity DB25-D PRO hardware</a></li><li><a href="../hardware-dm1701.html">Baofeng DM-1701 hardware (and its STM32 siblings)</a></li><li><a href="../hardware-dm1801pro.html">Baofeng DM-1801 Pro hardware</a></li><li><a href="../hardware-dm32.html">Baofeng DM-32UV hardware</a></li><li><a href="../hardware-dm36.html">Baofeng DM-36 hardware</a></li><li><a href="../hardware-md380.html">TYT MD-380 hardware (MD-390, Retevis RT3, and the &quot;G&quot; GPS models)</a></li><li><a href="../hardware-md9600.html">TYT MD-9600 / Retevis RT90 hardware (mobile)</a></li><li><a href="../hardware-mduv380.html">TYT MD-UV380 hardware (MD-UV390, Retevis RT3S, 5 W and 10 W)</a></li><li><a href="../hardware-rt10.html">Retevis RT10 hardware</a></li><li><a href="../hardware-uv5r-chirp-image.html">CHIRP image of the Baofeng UV-5R</a></li><li><a href="../hrc6000-registers.html">HR_C6000 register reference</a></li><li><a href="../iddb-compact.html">Compact DMR ID database (format C)</a></li><li><a href="../image-stamp.html">Image stamp</a></li><li><a href="../mbe-2400.html">The 2400 bit/s MBE codec</a></li><li><a href="../mbe.html">The MBE voice core</a></li><li><a href="../md380-migration.html">MD-380 migration from stock firmware</a></li><li><a href="../mdns.html">mDNS and DNS-SD on the USB network link</a></li><li><a href="../mmdvm-protocol.html">The MMDVM modem protocol, as a DMR-only radio must speak it</a></li><li><a href="../modem-hrc6000.html">HR_C6000 as a DMR modem</a></li><li><a href="../modem-hrc7000.html">HR_C7000 as a DMR modem</a></li><li><a href="../modem-sct.html">SCT DMR basebands</a></li><li><a href="../nand-blocks.html">Block-mapped NAND for the ID database</a></li><li><a href="../nand-sectors.html">NOR-like sectors over NAND</a></li><li><a href="../nxdn-codeplug.html">NXDN in the codeplug</a></li><li><a href="../nxdn.html">NXDN</a></li><li><a href="../open-firmware-cps.html">Open-firmware CPS interoperability</a></li><li><a href="../p25-codeplug.html">P25 in the codeplug</a></li><li><a href="../p25-phase2.html">P25 Phase 2 receive</a></li><li><a href="../p25-trunking.html">P25 trunking</a></li><li><a href="../p25.html">P25</a></li><li><a href="../pa-keyup.html">DMR PA key-up</a></li><li><a href="../platform-hrc7000.html">HR_C7000 platform</a></li><li><a href="../position.html">Position</a></li><li><a href="../ppp.html">PPP on the serial host link</a></li><li><a href="../qdmr-yaml.html">qdmr YAML codeplug</a></li><li><a href="../radio-features.html">Everyday radio features</a></li><li><a href="../radios.html">Radios: hardware survey and port plan</a></li><li><a href="../rf-fd6818.html">FD6818 RF transceiver</a></li><li><a href="../rf-wx4818n.html">WX4818N-class RF transceiver</a></li><li><a href="../rx2-link.html">The second receiver&#x27;s link</a></li><li><a href="../satellite.html">Satellite Tracking</a></li><li><a href="../settings-store.html">Settings store and safe flash writes</a></li><li><a href="../sfr.html">Single frequency repeater (SFR)</a></li><li><a href="../snmp.html">SNMP agent</a></li><li><a href="../spi-nand-bbt.html">A per-block bad-block table over an SPI NAND</a></li><li><a href="../spi-nand-lut.html">The factory block map over an SPI NAND</a></li><li><a href="../split-duplex.html">Split duplex repeater (two radios as one duplex MMDVM modem)</a></li><li><a href="../stub-at32f43x.html">AT32F43x flash stub</a></li><li><a href="../stub-entry.html">Stub entry</a></li><li><a href="../stub-gd32f30x.html">GD32F30x flash stub</a></li><li><a href="../stub-stm32f4.html">STM32F4 flash stub</a></li><li><a href="../support-info.html">Support info</a></li><li><a href="../tcp-services.html">TCP services on the USB network link</a></li><li><a href="../temperature.html">Temperature sensors and the fan</a></li><li><a href="../tftp.html">TFTP codeplug access on the USB network link</a></li><li><a href="../ui.html">The user interface</a></li><li><a href="../usb-audio.html">Analog and DMR voice over USB: feasibility and design</a></li><li><a href="../usb-network.html">USB network personality and the IP gateway</a></li><li><a href="../usrp-adpcm.html">USRP ADPCM voice: design</a></li><li><a href="../usrp-asl3.html">ASL3 USRP channel driver: behavior</a></li><li><a href="../watchdog.html">Hardware watchdog</a></li><li><a href="../ysf-air.html">YSF on the air</a></li><li><a href="../ysf-app.html">YSF applications: voice codecs, positions, messages, rooms</a></li><li><a href="../ysf-codeplug.html">YSF in the codeplug</a></li><li><a href="../ysf.html">YSF (C4FM)</a></li><li><a href="../zone-share.html">Zone sharing over DMR data</a></li></ul>
+	</aside>
+	<article class="prose doc-body">
+		<div class="notice info jaf-doc-note"><p>This is RadioFoundry&#x27;s manual. JAF has everything it describes, plus the features on JAF&#x27;s home page. Where it says radiofoundry.org, use this site instead. To install JAF, read the <a href="../../../guide/index.html">Install guide</a></p></div>
+		
+		<!-- SPDX-License-Identifier: MIT -->
+<h1 id="gotchas-16-input">Gotchas 16: Input</h1>
+<p>Part of <a href="../gotchas.html">the gotchas</a>: how entries are written, the status words and the other sections.</p>
+<p><strong>16.1 Rotary encoder counted on the edges of one line.</strong>
+Symptom: on a board with a rotary encoder the knob sometimes skipped a step, counted two, or stepped back. Cause: one
+count per edge of B with A read in the interrupt; a knob leaving a detent and settling back counts a step and a step
+back, and bounce edges merged by the single pending flag count twice. Rule: interrupt on both lines (or poll both fast)
+and decode with a table that ignores samples where both lines changed (<code>drivers/input/quadrature</code>). It counts whole
+detents at a rest state (<code>quad_init</code>). A knob that clicks before one line has changed skips a click and then jumps two
+that way (issue #1944): count the changes of the other line, the one that changes between two clicks, through the same
+table (<code>quad_init_line</code>). A sample where both lines changed is a click there, in the direction of the last step. Bounce
+of that line counts a step and a step back, so the total stays right; pushing the knob past its edge without a click
+moves one step and back. Radios: all with an encoder. Also:
+when the UI's event queue is full, carry the detents over to the next scan instead of dropping them.</p>
+<p><strong>16.2 PTT on the programming cable's serial line.</strong>
+Symptom: a <abbr class="gl" tabindex="0" title="RadioFoundry&#x27;s USB serial protocol for reading state and driving the radio from a computer." data-more="../../dev/debug-link.html">debug link</abbr> host polling the radio started <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="../../user/22-glossary.html#t-dmr">DMR</abbr> transmissions on its own. Cause: the
+two-pin K-type programming jack carries the host's serial data on the same line as PTT, so every 0 bit pulls the PTT
+pin low, and two low key scans pass the debounce. Rule: on a radio whose PTT shares the host's <abbr class="gl" tabindex="0" title="Receive." data-more="../../user/22-glossary.html#t-rx">RX</abbr> line, count the pin
+low as PTT only after a quiet time with no good <abbr class="gl" tabindex="0" title="Universal asynchronous receiver transmitter: a serial port." data-more="../../dev/glossary.html#t-uart">UART</abbr> byte (<code>drivers/input/sharedptt</code>). A real press holds the line
+low, which the UART reads as a break, never a good byte. Radios: every board with a K-type jack wired this way; three
+are confirmed. A filter of three low scans in a row still let debug link polling key one of them: hundreds of PTT
+presses, each with a key beep, in one <abbr class="gl" tabindex="0" title="Single frequency repeater. It repeats a call from one timeslot on the other timeslot of the same frequency. In MMDVM SFR the hotspot repeats, turned on by its host. In standalone SFR a channel set up in the codeplug repeats on its own, or talks through one." data-more="../sfr.html">SFR</abbr> test session. Many handhelds wire the K-type jack this way, so
+check every new radio (adding-a-radio.md, bring-up order). The gate alone still leaked during <abbr class="gl" tabindex="0" title="Point-to-point protocol: IP over a serial link." data-more="../ppp.html">PPP</abbr>, hands off: 2
+presses in 100 s. A key scan that ran late caught up with two scans in the same millisecond, and both
+read the low bits of the first byte of a burst 65 ms after the last one, before the UART had reported it. Rule:
+debounce the shared pin by time, not by scan count. The pin must read low, and not gated, for 20 ms
+(<code>SHARED_PTT_HOLD_MS</code>). Noise on the line with the radio idle (issue #877, a 3 kHz square too slow for the UART's baud
+rate) still pressed: a scan in step with the square read the low half every time, and the UART received only flagged
+characters, no good byte. Rule: the 20 ms counts only time low with no flagged character; each one starts the hold over.
+A held key gives its break and bounce, then nothing, so a press waits only for its contact to settle.
+<code>tests/hil/test_ptt_host_traffic.py</code> checks it on the radio. The radio's own transmission,
+picked up on a coiled cable, also reads as a press: the line goes low with flagged characters and no good byte, and
+the press keeps the radio keyed, a latch (measured: a minute keyed, nothing touched). Rule: while the radio
+<abbr class="gl" tabindex="0" title="Transmit." data-more="../../user/22-glossary.html#t-tx">transmits</abbr>, no new press starts on the shared line, and a held press ends at a flagged character after its own break,
+since a grounded line receives nothing. A good byte that ends a held press while the radio transmits is the radio's
+own <abbr class="gl" tabindex="0" title="Radio frequency: the signal in the air, as opposed to audio or data inside the radio." data-more="../../user/22-glossary.html#t-rf">RF</abbr> as well. The press then counts as released until the pin reads high, so the radio neither keys again into its
+own RF nor reads the line as latched. RF that holds a released line steadily low, with no character, still reads as
+held, and the transmit time-out ends it.</p>
+<p><strong>16.3 PTT on an empty mic jack.</strong>
+Symptom: a radio powered on without its hand mic transmitted at once (issue #230). Cause: the PTT pin's
+pad pull-up was left off, so with nothing in the jack the line floated and read low from power-on, which is a press. A
+floating line also picks up levels from a cable, and a mic without its own pull-up never reads high, so its PTT never
+keys. Rule: turn on the pad pull-up of every PTT input that comes through a connector, in the board's pin set-up.
+Where a board can't, or as a second guard, count a low as a press only once the line has idled high for 100 ms
+(<code>drivers/input/plugptt</code>, which <code>drivers/input/sharedptt</code> uses for a line shared with the cable's serial data). Highs
+read while the lines settle at start-up don't count: radios that counted them still keyed at power-on with a mic or a
+cable in (issue #716), since a line that reads high on the first scans and then falls to rest low reads as a press
+held from power-on. A press is a fall from idle high, the edge a pin interrupt sees, never a level found at start-up.
+Without a pull-up, pulling the plug while armed reads as a held press, which only the transmit timeout ends. Radios:
+one confirmed. Check every radio with a mic jack: power on with the jack empty and watch the raw PTT pin
+(adding-a-radio.md, bring-up order).</p>
+<p><strong>16.4 Encoder interrupt lost for good.</strong>
+Symptom: the encoder stopped after a while; every key still worked. Cause: not found. The
+<abbr class="gl" tabindex="0" title="General purpose input/output: a pin the firmware can read or drive." data-more="../../dev/glossary.html#t-gpio">GPIO</abbr> bank had both encoder bits pending, enabled and unmasked, and the handler never ran, so the interrupt controller
+had most likely masked the source; a fallback handler that masks a source it has no handler for is one way. Rule: on a
+board whose encoder runs on one level interrupt, the key scan checks that a pending encoder interrupt is taken. Pending
+on two scans running with no handler entry between them, keep the controller and bank state for the debug link, serve
+the bank from the scan and unmask the source (the steps of the stall window may be lost). Count every source the fallback handler masks. Radios: the <abbr class="gl" tabindex="0" title="The HRC7000 family: the baseband chip of the C-SKY class radios. The radios that use it are in the radio survey." data-more="../../dev/glossary.html#t-hr-c7000">HR_C7000</abbr>
+boards with an interrupt-driven encoder; one confirmed.</p>
+<p><strong>16.5 Both directions at once on the shared PTT line.</strong>
+Symptom: on a radio whose PTT shares the host's RX line (16.2), PPP died soon after <abbr class="gl" tabindex="0" title="A MOTOTRBO system of several Capacity Plus sites joined by a network." data-more="../../dev/glossary.html#t-linked-capacity-plus">LCP</abbr> opened and never came back:
+the radio sent and received nothing, the line read low with the cable unplugged, and only a power cycle cleared it.
+The radio kept running (keys, LEDs, its tasks). Cause: electrical, most likely a latch-up at the pad. When the radio
+starts sending while the host is still sending, the line is clamped low: driving the PTT pin high from the <abbr class="gl" tabindex="0" title="System on chip: the processor and its on-chip peripherals." data-more="../../dev/glossary.html#t-soc">SoC</abbr> didn't
+lift it, and a full SoC reset by the watchdog didn't release it. PPP isn't needed: debug link requests sent back to
+back, without waiting for the answers, did it within 15 ms. Request and answer in turn (the debug link, <abbr class="gl" tabindex="0" title="Customer programming software: the program that writes the codeplug. RadioFoundry uses qdmr." data-more="../../user/04-programming.html">CPS</abbr>) never
+did. Rule: on such a radio a host port write waits until the line has been quiet for a few milliseconds
+(<code>HRC_HOST_TX_IDLE_MS</code>, <code>platform/hrc7000/uart_idle.h</code>), and PPP, whose host sends at any time, stays off. The wait
+can't stop a host that starts sending during the radio's answer; <abbr class="gl" tabindex="0" title="Multi-Mode Digital Voice Modem: the modem protocol MMDVMHost speaks." data-more="../mmdvm-protocol.html">MMDVM</abbr> and <abbr class="gl" tabindex="0" title="A simple protocol between a computer&#x27;s APRS program and a radio modem (TNC)." data-more="../../user/22-glossary.html#t-kiss">KISS</abbr> hosts do that too, unchecked. A
+latched line reads as a held PTT, and a chip reset would start a new press, so a press on the shared line needs the
+pin to have idled high since start-up (16.3), read high since the last exchange (a good byte and a send of the radio's
+own, both after the last high read), and not to have gone low within 20 ms of the radio's own serial send
+(<code>drivers/input/sharedptt</code>). A good byte alone is no latch: a key's bounce as the contact closes can frame one, and so
+can a hand mic as its key goes down. A first version took any good byte since the last high read for a latch, and on
+radios in the field a mic's PTT then never keyed: nothing for 2 s, then the stuck LEDs. The start-up key guard can't
+catch it: the first scan reports nothing during the 20 ms hold. A line that stays low that way for 2 s flashes the
+LEDs red and green fast until a power cycle. Don't reproduce it more than needed: a latch-up draws current. Radios:
+one confirmed.</p>
+<p><strong>16.6 A programming cable whose adapter stopped sending.</strong>
+Symptom: through one K-type PL2303 cable on macOS a radio never took the boot <abbr class="gl" tabindex="0" title="Read-only memory: code fixed in the chip." data-more="../../dev/glossary.html#t-rom">ROM</abbr> load and answered no debug link
+request, while everything the radio sent arrived. Cause: the adapter's sending side had stopped; only unplugging the
+cable's USB end and plugging it back in made it send again. Closing the port while data is still going out does it,
+and through Chromium two to four open and close cycles did it with nothing left to send. In that state the adapter
+also kept an earlier baud rate and ignored the page's 115200, so the boot ROM's frames came in garbled. Rules: close a
+port only after what was written has had its time on the line; check a USB-serial cable as it opens with a write
+larger than all the queues, never by draining (Chromium's writer <code>close()</code> drains on the browser's main thread and
+froze the whole browser); know the ROM's garbled frames by their shape and show the cable fault at once. The checks
+are in <a href="../../dev/web-flasher.html">web-flasher.md</a>. With that cable in, the radio also flashed its stuck-line pattern
+(16.5).</p>
+
+		<nav class="prev-next"></nav>
+		<p class="muted small"><a href="https://github.com/K2COP/JAF/blob/next/docs/spec/gotchas/16-input.md">View the source of this page</a></p>
+	</article>
+	<aside class="doc-toc" aria-label="On this page">
+		<p class="eyebrow">On this page</p>
+		<ul></ul>
+	</aside>
+</div>
+
+</main>
+<footer class="site-footer jaf-footer">
+	
+	<div class="wrap jaf-footer-grid">
+		<div class="jaf-footer-brand">
+			<img src="../../../static/jaf/img/wordmark.svg?v=a9e66490e9" alt="JAF" width="92" height="28">
+			<p>Just Another Firmware. All the modes. None of the drama.</p>
+			<p class="small muted">JAF is MIT licensed. The voice codec is not part of it.</p>
+		</div>
+		<div>
+			<h2>Help</h2>
+			<p><a href="https://github.com/K2COP/JAF/issues">Report a problem on GitHub</a></p>
+			<p><a href="../../../guide/index.html">Install guide</a></p>
+			<p><a href="../../../docs/user/20-troubleshooting.html">Troubleshooting</a></p>
+			<p><a href="https://github.com/K2COP/JAF/releases">All releases</a></p>
+		</div>
+		<div>
+			<h2>Credits</h2>
+			<p class="small">Built on RadioFoundry, with work from MM COMTECH (KE0TSE) and lyra XE1POC. The installer and Codeplug Editor are RadioFoundry&#x27;s.</p>
+		</div>
+	</div>
+	<div class="wrap footer-row">
+		<p class="small muted">JAF is not made or endorsed by Baofeng, RadioFoundry or MM COMTECH. Baofeng, DM-32UV and DM-36 are names of their owners.</p>
+		<p class="build-stamp"><a href="https://github.com/K2COP/JAF/releases/tag/v0.8.0-beta">JAF v0.8.0-beta</a> · <a href="https://github.com/K2COP/JAF/releases">Release notes</a> · <a href="https://github.com/K2COP/JAF/commit/0c95e3146da71e2df4741acaa8e09519a2474337">0c95e314-dirty</a> · <time datetime="2027-01-01T05:20Z">2027-01-01 05:20 UTC</time></p>
+	</div>
+</footer>
+<script type="module" src="../../../static/js/site.js?v=a9e66490e9"></script>
+
+</body>
+</html>

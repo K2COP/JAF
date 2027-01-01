@@ -1,0 +1,1203 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 The RadioFoundry Authors -->
+<!-- Copyright (c) 2026 K2COP (JAF) -->
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D-STAR DV · JAF</title>
+<meta name="description" content="Free, open multi-mode firmware for the Baofeng DM-32UV and DM-36.">
+<meta name="theme-color" content="#020916">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="JAF">
+<meta property="og:title" content="D-STAR DV · JAF">
+<meta property="og:description" content="Free, open multi-mode firmware for the Baofeng DM-32UV and DM-36.">
+<meta property="og:url" content="https://k2cop.github.io/JAF/docs/spec/dstar.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://k2cop.github.io/JAF/static/img/social.png?v=a9e66490e9">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="A Baofeng DM-32UV running JAF, showing a DMR caller.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="generator" content="site/jaf/build.py 0c95e314">
+<link rel="icon" href="../../static/jaf/img/icon.svg?v=a9e66490e9" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../static/img/apple-touch-icon.png?v=a9e66490e9">
+<link rel="stylesheet" href="../../static/css/tokens.css?v=a9e66490e9">
+<link rel="stylesheet" href="../../static/css/site.css?v=a9e66490e9">
+<link rel="stylesheet" href="../../static/jaf/jaf.css?v=a9e66490e9">
+<script>try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="jaf page-doc" data-root="../../" data-home="../../" data-api="" data-codeplug-numbering="w2wfp" data-gl-more="More">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+	<div class="wrap header-row">
+		<a class="brand jaf-brand" href="../../index.html" aria-label="JAF home">
+			<img src="../../static/jaf/img/wordmark.svg?v=a9e66490e9" alt="" width="92" height="28">
+		</a>
+		<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
+		<nav id="site-nav" class="site-nav" aria-label="Main"><a href="../../flash/index.html">Install</a><a href="../../codeplug/index.html">Codeplug</a><a href="../../guide/index.html">Guide</a><a href="../../radios/index.html">Radios</a><a href="../../features/index.html">Features</a><a href="../../docs/user/index.html" aria-current="page">Manual</a></nav>
+		<div class="header-tools">
+			<a class="header-github" href="https://github.com/K2COP/JAF" aria-label="JAF on GitHub" title="JAF on GitHub"><span class="icon icon-github" aria-hidden="true"></span></a>
+			<button class="theme-toggle" type="button" aria-label="Switch light and dark" title="Switch light and dark">◐</button>
+		</div>
+	</div>
+</header>
+<main id="main">
+<div class="wrap doc-layout">
+	<aside class="doc-side" aria-label="Specifications">
+		<p class="eyebrow"><a href="../../docs/index.html">Documentation</a> / Specifications</p>
+		<ul><li><a href="index.html">Specifications</a></li><li><a href="air-interface.html">Air interface</a></li><li><a href="airband-and-broadcast.html">Air band AM receive and broadcast FM receive</a></li><li><a href="aprs.html">APRS</a></li><li><a href="bluetooth.html">Bluetooth</a></li><li><a href="capabilities.html">Capabilities</a></li><li><a href="channel-modes.html">Channel modes</a></li><li><a href="codec-dm1701.html">DM-1701: hosting the AMBE+2 codec</a></li><li><a href="codec-dm1801pro.html">DM-1801 Pro: the AMBE+2 codec and how it is called</a></li><li><a href="codec-dm32.html">DM-32UV: hosting the AMBE+2 codec</a></li><li><a href="codec-md380.html">MD-380: hosting the AMBE+2 codec</a></li><li><a href="codec-md9600.html">MD-9600: hosting the AMBE+2 codec</a></li><li><a href="codec-mduv380.html">MD-UV380 / MD-UV390: hosting the AMBE+2 codec</a></li><li><a href="codec-placement.html">Codec placement: moving the stock codec to where RadioFoundry wants it</a></li><li><a href="codeplug-g77.html">CPS codeplug files (.g77)</a></li><li><a href="codeplug-native.html">Native codeplug (draft)</a></li><li><a href="codeplug-port.html">Codeplug port: vendor codeplug to RadioFoundry</a></li><li><a href="codeplug-settings.html">Codeplug settings area</a></li><li><a href="codeplug-stock-anytone.html">Stock AnyTone codeplugs</a></li><li><a href="codeplug-stock-tyt.html">Stock TYT-family codeplugs</a></li><li><a href="cps-fast.html">Fast codeplug protocol</a></li><li><a href="cps-protocol.html">CPS protocol</a></li><li><a href="crash-log.html">Crash log</a></li><li><a href="debuglink.html">USB debug link</a></li><li><a href="display-st7789.html">ST7789-class panel on the i8080 bus</a></li><li><a href="dm32-migration.html">DM-32UV flashing and migration from the vendor firmware</a></li><li><a href="dm32-stock-codeplug.html">DM-32UV stock codeplug</a></li><li><a href="dm32-stock-cps.html">DM-32UV vendor programming protocol (interop facts)</a></li><li><a href="dmr-data.html">DMR data services</a></li><li><a href="dmr-emergency.html">DMR emergency</a></li><li><a href="dmr-modem.html">DMR modem behavior and the `dmr_modem` HAL contract</a></li><li><a href="dmr-roaming.html">DMR repeater roaming</a></li><li><a href="dmr-trunking-codeplug.html">DMR Tier III in the codeplug</a></li><li><a href="dmr-trunking.html">DMR Tier III trunking (mobile station)</a></li><li><a href="dmr-voice.html">DMR voice calls</a></li><li><a href="dstar-codeplug.html">D-STAR in the codeplug</a></li><li><a href="dstar.html" aria-current="page">D-STAR DV</a></li><li><a href="flash-parts.html">Flash parts</a></li><li><a href="fota.html">FOTA updates</a></li><li><a href="gotchas.html">Gotchas: DMR modem and radio bring-up</a></li><li><a href="gotchas/01-hrc6000-timing.html">Gotchas 1: DMR modem timing: HR_C6000</a></li><li><a href="gotchas/02-hrc7000-timing.html">Gotchas 2: DMR modem timing: HR_C7000</a></li><li><a href="gotchas/03-tx-rx-pa.html">Gotchas 3: TX/RX state and PA handling</a></li><li><a href="gotchas/04-codec.html">Gotchas 4: AMBE codec calling</a></li><li><a href="gotchas/05-data-bursts.html">Gotchas 5: Data bursts, CRCs and rates</a></li><li><a href="gotchas/06-privacy.html">Gotchas 6: Privacy</a></li><li><a href="gotchas/07-ars-tms-lrrp.html">Gotchas 7: ARS, TMS, LRRP, UDT</a></li><li><a href="gotchas/08-hotspot.html">Gotchas 8: Hotspot / MMDVM</a></li><li><a href="gotchas/09-usb.html">Gotchas 9: USB and CDC-NCM</a></li><li><a href="gotchas/10-flash.html">Gotchas 10: Flash and storage</a></li><li><a href="gotchas/11-calibration.html">Gotchas 11: Calibration</a></li><li><a href="gotchas/12-memory.html">Gotchas 12: Memory and RAM limits</a></li><li><a href="gotchas/13-build.html">Gotchas 13: Build and toolchain</a></li><li><a href="gotchas/14-sfr.html">Gotchas 14: SFR (single frequency repeater)</a></li><li><a href="gotchas/16-input.html">Gotchas 16: Input</a></li><li><a href="gotchas/17-scan.html">Gotchas 17: Scan</a></li><li><a href="gotchas/18-dstar.html">Gotchas 18: D-STAR</a></li><li><a href="ham-trunking.html">Recommended ham trunked systems</a></li><li><a href="hardware-anytone.html">Anytone AT-D868UV / AT-D878UV / AT-D578UV hardware</a></li><li><a href="hardware-db25d.html">Radioddity DB25-D PRO hardware</a></li><li><a href="hardware-dm1701.html">Baofeng DM-1701 hardware (and its STM32 siblings)</a></li><li><a href="hardware-dm1801pro.html">Baofeng DM-1801 Pro hardware</a></li><li><a href="hardware-dm32.html">Baofeng DM-32UV hardware</a></li><li><a href="hardware-dm36.html">Baofeng DM-36 hardware</a></li><li><a href="hardware-md380.html">TYT MD-380 hardware (MD-390, Retevis RT3, and the &quot;G&quot; GPS models)</a></li><li><a href="hardware-md9600.html">TYT MD-9600 / Retevis RT90 hardware (mobile)</a></li><li><a href="hardware-mduv380.html">TYT MD-UV380 hardware (MD-UV390, Retevis RT3S, 5 W and 10 W)</a></li><li><a href="hardware-rt10.html">Retevis RT10 hardware</a></li><li><a href="hardware-uv5r-chirp-image.html">CHIRP image of the Baofeng UV-5R</a></li><li><a href="hrc6000-registers.html">HR_C6000 register reference</a></li><li><a href="iddb-compact.html">Compact DMR ID database (format C)</a></li><li><a href="image-stamp.html">Image stamp</a></li><li><a href="mbe-2400.html">The 2400 bit/s MBE codec</a></li><li><a href="mbe.html">The MBE voice core</a></li><li><a href="md380-migration.html">MD-380 migration from stock firmware</a></li><li><a href="mdns.html">mDNS and DNS-SD on the USB network link</a></li><li><a href="mmdvm-protocol.html">The MMDVM modem protocol, as a DMR-only radio must speak it</a></li><li><a href="modem-hrc6000.html">HR_C6000 as a DMR modem</a></li><li><a href="modem-hrc7000.html">HR_C7000 as a DMR modem</a></li><li><a href="modem-sct.html">SCT DMR basebands</a></li><li><a href="nand-blocks.html">Block-mapped NAND for the ID database</a></li><li><a href="nand-sectors.html">NOR-like sectors over NAND</a></li><li><a href="nxdn-codeplug.html">NXDN in the codeplug</a></li><li><a href="nxdn.html">NXDN</a></li><li><a href="open-firmware-cps.html">Open-firmware CPS interoperability</a></li><li><a href="p25-codeplug.html">P25 in the codeplug</a></li><li><a href="p25-phase2.html">P25 Phase 2 receive</a></li><li><a href="p25-trunking.html">P25 trunking</a></li><li><a href="p25.html">P25</a></li><li><a href="pa-keyup.html">DMR PA key-up</a></li><li><a href="platform-hrc7000.html">HR_C7000 platform</a></li><li><a href="position.html">Position</a></li><li><a href="ppp.html">PPP on the serial host link</a></li><li><a href="qdmr-yaml.html">qdmr YAML codeplug</a></li><li><a href="radio-features.html">Everyday radio features</a></li><li><a href="radios.html">Radios: hardware survey and port plan</a></li><li><a href="rf-fd6818.html">FD6818 RF transceiver</a></li><li><a href="rf-wx4818n.html">WX4818N-class RF transceiver</a></li><li><a href="rx2-link.html">The second receiver&#x27;s link</a></li><li><a href="satellite.html">Satellite Tracking</a></li><li><a href="settings-store.html">Settings store and safe flash writes</a></li><li><a href="sfr.html">Single frequency repeater (SFR)</a></li><li><a href="snmp.html">SNMP agent</a></li><li><a href="spi-nand-bbt.html">A per-block bad-block table over an SPI NAND</a></li><li><a href="spi-nand-lut.html">The factory block map over an SPI NAND</a></li><li><a href="split-duplex.html">Split duplex repeater (two radios as one duplex MMDVM modem)</a></li><li><a href="stub-at32f43x.html">AT32F43x flash stub</a></li><li><a href="stub-entry.html">Stub entry</a></li><li><a href="stub-gd32f30x.html">GD32F30x flash stub</a></li><li><a href="stub-stm32f4.html">STM32F4 flash stub</a></li><li><a href="support-info.html">Support info</a></li><li><a href="tcp-services.html">TCP services on the USB network link</a></li><li><a href="temperature.html">Temperature sensors and the fan</a></li><li><a href="tftp.html">TFTP codeplug access on the USB network link</a></li><li><a href="ui.html">The user interface</a></li><li><a href="usb-audio.html">Analog and DMR voice over USB: feasibility and design</a></li><li><a href="usb-network.html">USB network personality and the IP gateway</a></li><li><a href="usrp-adpcm.html">USRP ADPCM voice: design</a></li><li><a href="usrp-asl3.html">ASL3 USRP channel driver: behavior</a></li><li><a href="watchdog.html">Hardware watchdog</a></li><li><a href="ysf-air.html">YSF on the air</a></li><li><a href="ysf-app.html">YSF applications: voice codecs, positions, messages, rooms</a></li><li><a href="ysf-codeplug.html">YSF in the codeplug</a></li><li><a href="ysf.html">YSF (C4FM)</a></li><li><a href="zone-share.html">Zone sharing over DMR data</a></li></ul>
+	</aside>
+	<article class="prose doc-body">
+		<div class="notice info jaf-doc-note"><p>This is RadioFoundry&#x27;s manual. JAF has everything it describes, plus the features on JAF&#x27;s home page. Where it says radiofoundry.org, use this site instead. To install JAF, read the <a href="../../guide/index.html">Install guide</a></p></div>
+		
+		<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 The RadioFoundry Authors -->
+<h1 id="d-star-dv">D-STAR DV</h1>
+<p>D-STAR digital voice (DV) with its slow data on the air interface (<a href="air-interface.html">air-interface.md</a>): the air
+format, the radio header, voice and data frames, the engine, the radio core's D-STAR mode and the gateway commands.
+Switch: <code>CONFIG_DSTAR</code>, off by default, which also builds the air interface and the voice codec
+(<a href="../build-config.html">build-config.md</a>). A board whose provider can't <abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">receive</abbr> the profile yet builds D-STAR off, as
+not written. Which radios could carry it: <a href="../feature-matrix.html">feature-matrix.md</a>. The
+<abbr class="gl" tabindex="0" title="The radio&#x27;s programming: channels, zones, contacts, talkgroup lists, DMR ID." data-more="../dev/cps-and-codeplug.html">codeplug</abbr>'s records: <a href="dstar-codeplug.html">dstar-codeplug.md</a>. Traps: <a href="gotchas/18-dstar.html">gotchas 18</a>.</p>
+<p>Sources: the JARL D-STAR standard, &quot;Digitalization Technology Standard for Amateur Radio&quot; (STD 6.0, English edition),
+chapter 4.1, chapter 6 and appendices 1 and 2, cited below as &quot;JARL&quot;. Written clean room
+(<a href="../CLEANROOM.html">CLEANROOM.md</a>). Where the standard is silent, the choice made is stated in place.</p>
+<p>D-STAR is a registered trademark of Icom Incorporated. RadioFoundry is not affiliated with or endorsed by Icom.</p>
+<p>Code:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>File</th>
+<th>Holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>core/dstar/dstar_fec.c</code></td>
+<td>The header's <abbr class="gl" tabindex="0" title="Cyclic redundancy check: a checksum that detects damaged data." data-more="../dev/glossary.html#t-crc">CRC</abbr>, convolutional code, interleaver and scrambler; the data frames' scrambling</td>
+</tr>
+<tr>
+<td><code>core/dstar/dstar_frame.c</code></td>
+<td>The framing both ways: the <abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">transmit</abbr> bit stream, the slow data, the receive deframer</td>
+</tr>
+<tr>
+<td><code>core/dstar/dstar_engine.c</code></td>
+<td>The engine: the framing on an air interface session, through the shared voice engine</td>
+</tr>
+<tr>
+<td><code>core/dstar/dstar_voice.h</code></td>
+<td>The voice frame's size and the silence frame</td>
+</tr>
+<tr>
+<td><code>core/dstar/dstar_codeplug.c</code></td>
+<td>The channel kind and the station record (<a href="dstar-codeplug.html">dstar-codeplug.md</a>)</td>
+</tr>
+<tr>
+<td><code>core/radio/radio_dstar.c</code></td>
+<td>The radio core's side: the voice path, the routing, UR, the view and the counters</td>
+</tr>
+<tr>
+<td><code>core/radio/radio_dstar_ur.c</code></td>
+<td>The link command from a reflector and module as typed, and a UR request's text in its two words: no state, so the UI's host simulator links it and asks by the same rule</td>
+</tr>
+</tbody>
+</table></div>
+<p>State:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Header coding, framing, slow data, the deframer (3)</td>
+<td>Written, host tested, checked against headers recorded from two commercial radios</td>
+</tr>
+<tr>
+<td>The engine on the air interface (2, 5)</td>
+<td>Written, host tested, through the soft modem both ways with noise</td>
+</tr>
+<tr>
+<td>Voice (4)</td>
+<td>The 2400 bit/s MBE codec on the <abbr class="gl" tabindex="0" title="Pulse code modulation: audio as a stream of sample numbers." data-more="../dev/glossary.html#t-pcm">PCM</abbr> voice path, host tested</td>
+</tr>
+<tr>
+<td>The radio core: mode, PTT, refusals, scan, UR (5, 6)</td>
+<td>Written, host tested</td>
+</tr>
+<tr>
+<td>Home, the D-STAR page, the channel editor, the debug link (<a href="ui.html">ui.md</a>, <a href="debuglink.html">debuglink.md</a>)</td>
+<td>Written, host tested</td>
+</tr>
+<tr>
+<td>Codeplug channels and the station record, the Codeplug Editor</td>
+<td>Written, host tested</td>
+</tr>
+<tr>
+<td>On air</td>
+<td>Untested on air with this code. The <abbr class="gl" tabindex="0" title="Hardware in the loop: tests that run against a real radio, and a bench radio or SDR for the other side." data-more="../dev/testing.html">HIL</abbr> tests are written (5.7); see the radio's bring-up record</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="1-on-air">1. On air</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Value</th>
+<th>Source</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Channel</td>
+<td>12.5 kHz</td>
+<td></td>
+</tr>
+<tr>
+<td>Modulation</td>
+<td>GMSK: 2-level <abbr class="gl" tabindex="0" title="Frequency shift keying: data as frequency steps. DMR uses 4-level FSK." data-more="../dev/glossary.html#t-fsk">FSK</abbr> through a Gaussian filter, BT 0.5, modulation index 0.5</td>
+<td>JARL 4.1</td>
+</tr>
+<tr>
+<td>Rate</td>
+<td>4800 bit/s, one bit a symbol</td>
+<td>JARL 4.1</td>
+</tr>
+<tr>
+<td>Deviation</td>
+<td>±1200 Hz for a long run of one value</td>
+<td>index 0.5 x 4800 / 2</td>
+</tr>
+<tr>
+<td>Polarity</td>
+<td>Bit 1 is the positive deviation</td>
+<td>JARL appendix 1.5</td>
+</tr>
+<tr>
+<td>Bit order</td>
+<td>Every byte least significant bit first; a pattern written left to right is sent left to right</td>
+<td>JARL appendix 1.4</td>
+</tr>
+<tr>
+<td>Timing</td>
+<td>Continuous, 20 ms frames</td>
+<td></td>
+</tr>
+</tbody>
+</table></div>
+<p>Buffers in <code>core/dstar</code> hold bits in air order: bit i is bit <code>i % 8</code> of byte <code>i / 8</code>, so a header or data byte is
+already in the order it is sent, and a pattern's leftmost bit is bit 0 of its first byte.</p>
+<h2 id="2-the-air-interface-profile">2. The air interface profile</h2>
+<p>D-STAR runs as P25, NXDN and YSF do: one air interface session on the board's provider (<code>board.air</code>), opened with
+<code>dstar_air_mode</code>. No board has D-STAR code of its own. What a board gets is what its provider's fit reports for this
+profile (<a href="air-interface.html">air-interface.md</a> 4).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Value</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Symbols</td>
+<td>4800 a second, 2 levels. Bit 1 is dibit <code>01</code> (the positive level), bit 0 is dibit <code>11</code></td>
+</tr>
+<tr>
+<td>Shape</td>
+<td><code>AIR_SHAPE_GAUSS</code>, parameter 50 (BT 0.5)</td>
+</tr>
+<tr>
+<td>Deviation</td>
+<td>1200 Hz (<code>dev_outer_hz</code>)</td>
+</tr>
+<tr>
+<td>Timing, bandwidth</td>
+<td>Continuous, 12.5 kHz</td>
+</tr>
+<tr>
+<td>Sync 0 (<code>DSTAR_AIR_SYNC_RESYNC</code>)</td>
+<td>The resync pattern: 24 symbols, up to 4 errors, 72 symbols into its frame</td>
+</tr>
+<tr>
+<td>Sync 1 (<code>DSTAR_AIR_SYNC_FRAME</code>)</td>
+<td>The frame sync: 15 symbols, up to 1 error, <code>AIR_SYNC_START_ONLY</code>. The header follows it</td>
+</tr>
+<tr>
+<td><code>sync_every_syms</code></td>
+<td>2016: the resync pattern recurs once a superframe (21 frames of 96 bits)</td>
+</tr>
+<tr>
+<td>Idle</td>
+<td><code>0x77</code> (1010), the preamble's pattern</td>
+</tr>
+<tr>
+<td><code>frame_syms</code>, <code>lost_frames</code></td>
+<td>96, 1</td>
+</tr>
+</tbody>
+</table></div>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Direction</th>
+<th>What the provider does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Receive</td>
+<td>The provider's own symbols where its chip demodulates the profile. Where the chip gives no symbols at this deviation and sync spacing, the shared soft modem on the provider's <abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">receive</abbr> copy (<a href="air-interface.html">air-interface.md</a> 6)</td>
+</tr>
+<tr>
+<td>Transmit</td>
+<td>The provider's raw-symbol path, or the soft modem's transmitter with the Gaussian pulse table (<a href="air-interface.html">air-interface.md</a> 6.2). A chip whose own pulse filter is fixed sends the symbols through that filter and reports <code>AIR_FIT_SHAPE_APPROX</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>There is no flat FM audio path, no demodulator of D-STAR's own and no per-board calibration for D-STAR.</p>
+<p>The framer does not cut D-STAR's frames. The resync pattern is the only pattern that recurs, once in 21 frames, so the
+framer could not coast from one frame to the next. The mode sets <code>air_mode_t.rx_stream</code> (<code>CONFIG_AIR_STREAM</code>,
+<a href="air-interface.html">air-interface.md</a> 5): every received chunk goes to the engine whole, and the deframer (3.4) finds
+the frame sync, the header, the frames and the end itself. The profile still lists both patterns, because a soft modem
+sets its timing and levels on them.</p>
+<p><code>dstar_engine_fit</code> returns the provider's fit for the profile, 0 when the board can't carry D-STAR. <code>radio_dstar_fits</code>
+is true when the fit has <code>AIR_FIT_RX</code> or <code>AIR_FIT_TX</code>.</p>
+<h2 id="3-framing">3. Framing</h2>
+<h3 id="31-radio-header">3.1 Radio header</h3>
+<p>41 bytes, each sent least significant bit first:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Offset</th>
+<th>Size</th>
+<th>Field</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>0</td>
+<td>3</td>
+<td>Flag 1, flag 2, flag 3</td>
+</tr>
+<tr>
+<td>3</td>
+<td>8</td>
+<td>RPT2: the destination repeater</td>
+</tr>
+<tr>
+<td>11</td>
+<td>8</td>
+<td>RPT1: the departure repeater</td>
+</tr>
+<tr>
+<td>19</td>
+<td>8</td>
+<td>UR: the station called (<code>CQCQCQ  </code> for a general call)</td>
+</tr>
+<tr>
+<td>27</td>
+<td>8</td>
+<td>MY: the sender's callsign</td>
+</tr>
+<tr>
+<td>35</td>
+<td>4</td>
+<td>MY suffix</td>
+</tr>
+<tr>
+<td>39</td>
+<td>2</td>
+<td>P_FCS, low byte first</td>
+</tr>
+</tbody>
+</table></div>
+<p>Callsign fields are <abbr class="gl" tabindex="0" title="The 7-bit character set of plain text." data-more="../dev/glossary.html#t-ascii">ASCII</abbr>, padded with spaces and not terminated.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Flag 1 bit</th>
+<th>Meaning (JARL 4.1.1 c)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>7 (<code>0x80</code>)</td>
+<td>Data. Clear: voice</td>
+</tr>
+<tr>
+<td>6 (<code>0x40</code>)</td>
+<td>Via a repeater. Clear: direct between terminals</td>
+</tr>
+<tr>
+<td>5 (<code>0x20</code>)</td>
+<td>Break-in</td>
+</tr>
+<tr>
+<td>4 (<code>0x10</code>)</td>
+<td>Control</td>
+</tr>
+<tr>
+<td>3 (<code>0x08</code>)</td>
+<td>Emergency</td>
+</tr>
+<tr>
+<td>2-0</td>
+<td>Repeater control, auto reply, resend request, <abbr class="gl" tabindex="0" title="Acknowledgment: the reply that says a message arrived." data-more="../dev/glossary.html#t-ack">ACK</abbr>, no reply, unrelayable, null</td>
+</tr>
+</tbody>
+</table></div>
+<p>RadioFoundry sends bit 6 as 5.3 gives and every other flag bit 0. Flags 2 and 3 are sent 0. Received, only bits 7 and
+6 of flag 1 are read.</p>
+<p>P_FCS is CRC-CCITT, x^16 + x^12 + x^5 + 1, over the first 39 bytes. The standard names the polynomial and its
+bit-reversed form <code>0x8408</code>, but not the preset or the final inversion. It is the ISO 3309 / X.25 FCS: preset <code>0xFFFF</code>,
+the reflected polynomial, the result complemented (&quot;123456789&quot; gives <code>0x906E</code>). <code>fec_crc_x25</code> computes it, the same
+function <abbr class="gl" tabindex="0" title="Automatic Packet Reporting System: positions and short messages shared between amateur stations." data-more="../user/13-aprs.html">APRS</abbr>'s AX.25 frames use. Headers recorded from two commercial radios check with it (<code>dstarTest</code>).</p>
+<p>A received field or message is shown with its trailing spaces cut and every byte outside printable ASCII as <code>?</code>: such
+a byte is a bit error or a radio's own character set, and a control byte would reach the text layer as one of its
+codes.</p>
+<h3 id="32-header-coding-jarl-appendix-2">3.2 Header coding (JARL appendix 2)</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Convolutional code</td>
+<td>Rate 1/2, constraint length 3, from zeroed registers: G1 = 1 + D + D^2, then G2 = 1 + D^2, for each of the 328 header bits least significant first, then two zero bits. 660 coded bits</td>
+</tr>
+<tr>
+<td>Interleaver</td>
+<td>A 24-row matrix filled column by column (coded bit 24c + r in row r, column c; 28 columns in rows 0-11, 27 in rows 12-23) and sent row by row</td>
+</tr>
+<tr>
+<td>Scrambler</td>
+<td>S(x) = x^7 + x^4 + 1 from all ones: s[n] = s[n-4] <abbr class="gl" tabindex="0" title="Exclusive or: a bit operation that flips bits where the other operand has a 1." data-more="../dev/glossary.html#t-xor">XOR</abbr> s[n-7], XORed into the 660 bits as sent. The sequence starts 0000111 0 1111001 0 (<code>70 4F 93</code> packed in air order)</td>
+</tr>
+</tbody>
+</table></div>
+<p>The code is <code>core/fec/conv.c</code>, the convolutional code every mode shares. It reads and writes bits most significant
+first, so <code>dstar_fec.c</code> turns the bit order around it.</p>
+<p>The receiver keeps the 660 bits as 4-bit soft values (-7 to 7, 330 bytes) and runs the shared soft-decision Viterbi
+decoder over them, reading each coded bit through the interleaver and the scrambler in place. The result carries the
+number of coded bits the decoder disagreed with (<code>hdr_corrected</code>), 0 on a clean signal. Measured by <code>dstarTest</code>: 12
+random errors in 660 decode 95 % of the time or more, a 24-bit burst (5 ms) always, and a random quarter of the bits
+erased still decodes.</p>
+<h3 id="33-the-transmission">3.3 The transmission</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Part</th>
+<th>Bits</th>
+<th>Content</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Preamble</td>
+<td>64 or more</td>
+<td>1010..., ending on 0 (JARL 4.1.1 a). RadioFoundry sends 640 (5.5)</td>
+</tr>
+<tr>
+<td>Frame sync</td>
+<td>15</td>
+<td>111011001010000</td>
+</tr>
+<tr>
+<td>Header</td>
+<td>660</td>
+<td>3.2</td>
+</tr>
+<tr>
+<td>Frames, every 20 ms</td>
+<td>72 + 24</td>
+<td>The voice frame (4), then the data frame</td>
+</tr>
+<tr>
+<td>End</td>
+<td>48</td>
+<td>32 bits of 1010..., then 000100110101111, then 0 (JARL 4.1.2 h), not scrambled</td>
+</tr>
+</tbody>
+</table></div>
+<p>Frame 0, the first after the header and every 21st after it (420 ms, a superframe), carries the resync pattern in its
+data frame: 1010101010 1101000 1101000, not scrambled. The other data frames carry slow data (3.5), each scrambled on
+its own with the first 24 bits of the scrambler sequence (JARL appendix 1.3).</p>
+<p>The end pattern takes the data place of the last frame, straight after that frame's voice (JARL 4.1.2 g). A
+transmission with no voice frame at all sends the end pattern straight after the header.</p>
+<p>After the end pattern the transmitter sends 48 more bits (10 ms, <code>DSTAR_END_PAD_BITS</code>), 1100 repeated. A receiver
+takes nothing but the pattern as the end, and an air provider that switches its carrier off within a few ms of the
+last symbol it was given would otherwise cut the pattern. The bits are not 1010: that is a preamble, and behind a
+preamble the end pattern's last 15 bits are a frame sync inverted (3.4).</p>
+<h3 id="34-receive-the-deframer">3.4 Receive: the deframer</h3>
+<p><code>dstar_rx_bit</code> takes one soft bit at a time and keeps the last 64 hard decisions in a window. Patterns are compared
+with an XOR and a bit count, in both polarities. The polarity found holds for the rest of the transmission
+(<code>dstar_rx_t.polarity</code>: +1, or -1 for an inverted signal).</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>State</th>
+<th>Leaves on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Search</td>
+<td>24 bits of preamble (either phase, up to 2 errors) followed by the frame sync (up to 1 error): Header. The resync pattern (up to 1 error): a late entry, Voice from frame 1, not yet confirmed</td>
+</tr>
+<tr>
+<td>Header</td>
+<td>660 soft bits in: decoded. <abbr class="gl" tabindex="0" title="Cyclic redundancy check: a checksum that detects damaged data." data-more="../dev/glossary.html#t-crc">CRC</abbr> good: the header is delivered and Voice starts at frame 0, confirmed. CRC bad: Search, so the voice still arrives as a late entry</td>
+</tr>
+<tr>
+<td>Voice</td>
+<td>The end pattern (up to 5 errors in 48, checked at every bit): the transmission ends. At the end of each frame 0, the resync pattern (up to 4 errors in 24). Three missed in a row (1.26 s): the transmission ends as lost</td>
+</tr>
+</tbody>
+</table></div>
+<p>A late entry hands nothing on until a second resync pattern arrives where it is due, 420 ms later, because noise
+matches a 24-bit pattern about once a minute. A late entry whose second pattern does not come is dropped without an
+event. Once confirmed, voice frames are delivered from that frame 0 and the header comes from the slow data (3.5).
+A message that was whole before the entry was confirmed (an entry in the transmission's first superframe) is
+delivered after the first voice frame.</p>
+<p>After a transmission of the radio's own, a duplex repeater or <abbr class="gl" tabindex="0" title="A small DMR modem that connects radios nearby to a DMR network over the internet." data-more="../user/14-hotspot.html">hotspot</abbr> is still sending it: the radio returns to
+<abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">receive</abbr> inside that tail, and with two resync patterns left in it the tail would be confirmed as a late entry and
+played, a moment of the operator's own voice. The engine therefore calls <code>dstar_rx_hold_late</code> when a transmission
+of ours ends (<code>dstar_engine_tx_clear</code>, <code>dstar_engine_tx_abort</code>): for <code>DSTAR_OWN_TAIL_BITS</code> (2304 bits, 480 ms) a resync pattern starts no late entry
+(<code>late_held</code> counts them); a header starts a transmission as always.</p>
+<p>A late entry not yet confirmed hands nothing on, and for its 420 ms the deframer still takes a preamble and frame
+sync as a transmission's start (<code>late_dropped</code> counts the entries given up that way). Without that a pattern matched
+in the noise or in a transmitter's key-up shortly before a transmission cost that transmission its header (seen once
+in some twenty transmissions from a bench generator).</p>
+<p>A provider whose correlator finds the frame sync says so (<code>air_chunk_t.sync_at</code> with <code>DSTAR_AIR_SYNC_FRAME</code>), and the
+engine passes it on (<code>dstar_rx_sync_hint</code>): the deframer then takes the frame sync without the 24 bits of preamble
+before it. A soft modem needs this. Its bit clock comes from that sync, so the sync's own bits are right and the
+preamble's came out on the clock it had before, which can be any: measured, 8 of 60 headers from a duplex hotspot
+and 2 of 4 from a bench generator were missed and the transmission joined as a late entry, 21 frames short (or not
+at all when it was shorter than two superframes).</p>
+<p>The profile's frame sync pattern is the sync behind the preamble's last 9 bits, 24 in all: the 15 bits alone turn up
+in voice data. The profile lists the resync pattern and the frame sync twice, as sent and inverted, so that a soft modem has a
+pattern to take its clock from when a station is received inverted. An end pattern is 1010 and the inverted
+frame sync, and the provider marks every one. So the mark for the inverted frame sync replaces the 48 bits of
+preamble a polarity not yet confirmed needs only when the provider's timing was coasting before it
+(<code>AIR_CHUNK_FREE_RUN</code>: no pattern for longer than their spacing, so no transmission that could be ending). On a
+timing already locked it replaces the 24 bits only, and the bits before it are good enough to show an end pattern's
+short 1010. Without this an inverted station's header was missed whenever the coasting clock spoiled the preamble
+(1 of 14 from a bench generator). A late entry needs its second pattern 420 ms
+on, so a tail of up to 900 ms stays silent (a hotspot's measured 750 ms). The cost: a station answering at once
+whose header is missed is heard at most one superframe later. The holds count bits, and a provider hands in none
+while the channel is squelched, so the engine also caps them by the provider's clock (<code>dstar_rx_hold_cap</code>): they
+never outlast their time on a quiet channel.</p>
+<p>The tail ends with the repeater's end pattern, and a repeater may send more 1010 before it than the standard's 32
+bits (a hotspot's did), which the 48-bit rule above then takes for an inverted start: one bad header after each
+transmission of ours. For <code>DSTAR_OWN_END_BITS</code> (5760 bits, 1.2 s) after a transmission of ours a frame sync in the
+polarity no header has confirmed is therefore not taken at all. A station received inverted that answers inside
+that time on its first transmission comes in as a late entry.</p>
+<p><code>dstar_rx_lost</code> ends a transmission in hand as lost and clears the window. The engine calls it for a hole in the
+symbols, a retune and a transmission of the radio's own (5).</p>
+<p>The end pattern is 1010 followed by the frame sync's 15 bits inverted, so an end pattern seen while searching reads
+as the start of a transmission of the other polarity, and the 660 bits after it as a header that fails its CRC. That
+happens when a transmitter sends the end pattern more than once, and when the receiver joins a transmission at its
+tail: the radio's own, coming back from a duplex repeater as the radio returns to receive. The receiver therefore
+keeps the polarity the last good header had (<code>known</code>: a coded header with a good CRC, or a late entry's confirmed
+one; normal at start-up). A frame sync in that polarity is taken behind 24 bits of preamble as above. One in the
+other polarity is taken only behind 48 bits of preamble, which an end pattern's 32 never are. A station received
+inverted whose preamble is caught shorter than that comes in as a late entry on its first transmission, which sets
+the polarity for the ones after it.</p>
+<p>The end pattern starts in the last frame's data place, and that frame is whole 24 bits before the pattern is. A
+frame whose 24 data bits are 1010 with at most one bit off is therefore given to the slow data as lost: it is the
+end's start and would otherwise close a message block with three characters of the pattern.</p>
+<p>Counters in <code>dstar_rx_t</code>: <code>headers</code>, <code>headers_bad</code>, <code>slow_headers</code>, <code>frames</code>, <code>syncs</code>, <code>sync_misses</code> (resync patterns
+missing in a confirmed transmission; a late entry that never confirms is not counted, nor is the end pattern in a
+resync pattern's place, when the last frame is a superframe's first), <code>late_entries</code> (the confirmed
+ones), <code>ends</code>, <code>losts</code>, and <code>last_corrected</code> (the corrected bits of the last coded header decoded, good or bad).</p>
+<h3 id="35-slow-data-jarl-chapter-6">3.5 Slow data (JARL chapter 6)</h3>
+<p>The data frames 1-2, 3-4, ... 19-20 after the resync frame join in pairs into ten six-byte blocks a superframe. A
+block's first byte is its mini header.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Mini header</th>
+<th>Content</th>
+<th>Sent</th>
+<th>Received</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>0x40</code>-<code>0x43</code></td>
+<td>Message block 0-3, five characters each (20 in all)</td>
+<td>Blocks 0-3 of the even superframes, when there is a message</td>
+<td>Delivered once, when the last missing block arrives. A block that differs from the one held starts the message again</td>
+</tr>
+<tr>
+<td><code>0x51</code>-<code>0x55</code></td>
+<td>1 to 5 bytes of the 41 header bytes, in order from the first block after the resync frame (JARL 6.4)</td>
+<td>Nine blocks (eight of five bytes, one of one) in every superframe that carries no message</td>
+<td>Collected in order and delivered when 41 bytes with a good CRC are in, once a superframe. A missing or foreign block spoils that superframe's copy</td>
+</tr>
+<tr>
+<td><code>0x66</code></td>
+<td>No data: the whole block is <code>0x66</code></td>
+<td>The unused blocks</td>
+<td>Ignored</td>
+</tr>
+</tbody>
+</table></div>
+<p>With a message set, the header repeats every other superframe, so a receiver that missed the coded header has it
+within 840 ms. The schedule is RadioFoundry's own: the standard fixes the blocks' format and where the repeated header
+starts, not how a radio interleaves them. The receiver depends on no schedule.</p>
+<p>Blocks with any other mini header are ignored (7).</p>
+<h2 id="4-voice-frames">4. Voice frames</h2>
+<p>A voice frame is 20 ms of 8 kHz speech in 72 bits (3600 bit/s with its error correction, JARL 4.1.2 b): nine bytes in
+air order, byte 0 first, each byte least significant bit first (<code>dstar_voice.h</code>). The framing never looks inside a
+frame. Voice frames are not scrambled.</p>
+<p>The codec is the 2400 bit/s MBE codec on the MBE core (<a href="mbe-2400.html">mbe-2400.md</a>, <code>core/mbe/mbe2400*</code>). What the
+decoder does with a frame is the codec's:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Frame</th>
+<th>What plays</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A good frame</td>
+<td>Decoded. Each Golay word corrects three errors and detects four (<a href="mbe-2400.html">mbe-2400.md</a> 3.5)</td>
+</tr>
+<tr>
+<td>A bad frame</td>
+<td>The last good frame repeated up to three times, each 1 dB quieter, then silence</td>
+</tr>
+<tr>
+<td>The silence frame, <code>9E 8D 32 88 26 1A 3F 61 E8</code></td>
+<td>Near silence (<a href="mbe-2400.html">mbe-2400.md</a> 3.6). It is the frame the standard gives for a lost packet (JARL 6.6) and the frame the transmitter sends when the encoder has none ready (<code>dstar_voice_silence</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Voice frames carry voice only. Slow data travels in the data frames between them.</p>
+<h2 id="5-d-star-on-a-channel">5. D-STAR on a channel</h2>
+<p><code>dstar_engine.c</code> joins the framing to an air interface session through the shared voice engine (<code>air_voice</code>,
+<a href="air-interface.html">air-interface.md</a> 7.1). <code>radio_dstar.c</code> is the radio core's side. <code>radio_sm.c</code> decides when D-STAR
+runs and keys the transmitter through <code>radio_dstar_air</code> (<code>radio_air_ops_t</code>), as for every air mode.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Item</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Mode</td>
+<td><code>RADIO_MODE_DSTAR</code>, a channel's mode only: the board stays in its digital mode with its <abbr class="gl" tabindex="0" title="Digital Mobile Radio, the ETSI digital radio standard (TS 102 361)." data-more="../user/22-glossary.html#t-dmr">DMR</abbr> stack stopped, as for P25, NXDN and YSF. Offered where the provider's fit gives <abbr class="gl" tabindex="0" title="Receive." data-more="../user/22-glossary.html#t-rx">receive</abbr> or <abbr class="gl" tabindex="0" title="Transmit." data-more="../user/22-glossary.html#t-tx">transmit</abbr> (<code>radio_dstar_fits</code>) and the frequency allows a digital mode</td>
+</tr>
+<tr>
+<td>Channels</td>
+<td>A stored channel of kind 6 runs in D-STAR with its own routing (<a href="dstar-codeplug.html">dstar-codeplug.md</a>). The <abbr class="gl" tabindex="0" title="Variable frequency oscillator: tuning any frequency by hand instead of a stored channel." data-more="../user/22-glossary.html#t-vfo">VFO</abbr>, and a channel whose mode is D-STAR for now, send <code>CQCQCQ</code> direct</td>
+</tr>
+<tr>
+<td>Bandwidth</td>
+<td>12.5 kHz, whatever the base record says</td>
+</tr>
+<tr>
+<td>Memory</td>
+<td>The engine runs in the memory the air modes share (<code>radio_air_engine_get</code>): one air mode runs at a time</td>
+</tr>
+<tr>
+<td>Receive</td>
+<td>Each received symbol is a bit. Its soft value, when the provider gives one, feeds the header decoder; a provider with hard symbols only gives full-confidence bits</td>
+</tr>
+<tr>
+<td>Lost signal</td>
+<td>A chunk flagged as a gap or as no signal ends a transmission in hand as lost (<code>gaps</code>): the count of bits from the last resync pattern means nothing across a hole. So does a retune, and a transmission of the radio's own when it starts and when it ends</td>
+</tr>
+<tr>
+<td>Late entry</td>
+<td>The transmission starts at the first confirmed voice frame with blank fields. The header and the message follow from the slow data (<code>RADIO_DSTAR_LATE</code>)</td>
+</tr>
+<tr>
+<td>Scan, dual watch</td>
+<td>As the other air modes (<a href="radio-features.html">radio-features.md</a> 2): a stop holds on a transmission that plays. Nothing is waited for, because every voice transmission plays</td>
+</tr>
+<tr>
+<td>Station or routing changed</td>
+<td>A <abbr class="gl" tabindex="0" title="The radio&#x27;s programming: channels, zones, contacts, talkgroup lists, DMR ID." data-more="../dev/cps-and-codeplug.html">codeplug</abbr> key written while the radio is on a D-STAR channel is taken at once, or when the transmission in progress ends (<code>radio_dstar_apply</code>)</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="51-what-plays">5.1 What plays</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Transmission</th>
+<th>Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Voice (flag 1 bit 7 clear)</td>
+<td>Played, whatever its UR, RPT1 and RPT2 say</td>
+</tr>
+<tr>
+<td>Joined late, no header yet</td>
+<td>Played from the first confirmed frame</td>
+</tr>
+<tr>
+<td>Data (flag 1 bit 7 set)</td>
+<td>Shown, not played (<code>RADIO_DSTAR_DATA</code>). A late entry that was playing stops when its header arrives and says data</td>
+</tr>
+</tbody>
+</table></div>
+<p>D-STAR has no group or code a receiver must match, and RadioFoundry adds none: there is no callsign squelch and no
+digital code squelch (7). The FM squelch does not gate D-STAR: a transmission starts on the frame sync and a good
+header, or on two resync patterns, and noise never plays.</p>
+<p>A transmission whose MY is the radio's own MY is marked as the radio's own coming back (<code>radio_dstar_view_t.own</code>), as a
+gateway's echo test returns it. It is played like any other.</p>
+<h3 id="52-callsign-and-ptt-refusals">5.2 Callsign and PTT refusals</h3>
+<p>The callsign sent is MY from the codeplug's D-STAR record (<a href="dstar-codeplug.html">dstar-codeplug.md</a> 3), and only that.
+It is never taken from the radio name or the DMR settings, so nothing goes on air under a callsign nobody set for
+D-STAR.</p>
+<p>The one exception is a build with <code>CONFIG_CODEPLUG_W2WFP</code> (<a href="channel-modes.html">channel-modes.md</a> 4.1). The <abbr class="gl" tabindex="0" title="Customer programming software: the program that writes the codeplug. RadioFoundry uses qdmr." data-more="../user/04-programming.html">CPS</abbr> it reads
+writes no D-STAR record, and the firmware that CPS is made for sends as the radio name. So with MY blank, the radio
+name is MY when it is a callsign: up to 8 letters and digits with at least one of each, ending the name or followed by a
+space. Any other name leaves MY blank and PTT refused.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Condition</th>
+<th>PTT</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>No MY in the D-STAR record (<code>RADIO_DSTAR_NO_CALL</code>)</td>
+<td>Refused, <code>TXDENY_NO_CALLSIGN</code></td>
+</tr>
+<tr>
+<td>No memory for the voice codec (<code>RADIO_DSTAR_NO_VOICE</code>, 5.4)</td>
+<td>Refused, <code>TXDENY_NO_CODEC</code></td>
+</tr>
+<tr>
+<td>The provider can't transmit the profile (the fit has no <code>AIR_FIT_TX</code>)</td>
+<td>Refused, <code>TXDENY_AIR_NO_TX</code></td>
+</tr>
+<tr>
+<td>The channel is receive only, outside the transmit bands, or anything else that refuses any channel</td>
+<td>As on any channel</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>RADIO_DSTAR_NO_CALL</code> is kept current while the radio is on a D-STAR channel, so the UI can say why before PTT is
+pressed.</p>
+<h3 id="53-what-ptt-sends">5.3 What PTT sends</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Header field</th>
+<th>From</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Flag 1</td>
+<td>Bit 6 (via a repeater) set when the channel's flag says so, or when the channel's RPT1 names a repeater: not blank and not <code>DIRECT</code>. Every other bit 0</td>
+</tr>
+<tr>
+<td>Flags 2, 3</td>
+<td>0</td>
+</tr>
+<tr>
+<td>RPT2</td>
+<td>The channel's RPT2. Blank goes out as <code>DIRECT  </code></td>
+</tr>
+<tr>
+<td>RPT1</td>
+<td>The channel's RPT1, the same way</td>
+</tr>
+<tr>
+<td>UR</td>
+<td>The UR in force (6): a one-transmission command, else the choice for now, else the channel's. A blank channel UR is <code>CQCQCQ  </code></td>
+</tr>
+<tr>
+<td>MY, suffix</td>
+<td>The station record's</td>
+</tr>
+</tbody>
+</table></div>
+<p>The slow data carries the station record's message when it is not blank.</p>
+<p>An RPT1 or RPT2 that ends in a space and one letter before the eighth place has the letter moved to the eighth place:
+<code>Q1RP B</code> goes out as <code>Q1RP   B</code>. A repeater's field carries its module letter in the eighth place, and a repeater or
+gateway compares all eight bytes with its own. Anything else goes as written.</p>
+<p>A header that names a repeater in RPT1 while flag 1 says direct may not be routed, so RPT1 alone sets the flag.</p>
+<h3 id="54-voice-path-and-memory">5.4 Voice path and memory</h3>
+<p>Voice runs on the <abbr class="gl" tabindex="0" title="Pulse code modulation: audio as a stream of sample numbers." data-more="../dev/glossary.html#t-pcm">PCM</abbr> voice path that P25 and YSF VW use (<code>core/imbe/imbeVoice.c</code>), started with <code>imbeVoiceBegin2400</code>
+so that the path codes with the 2400 bit/s MBE codec. <code>CONFIG_IMBE</code> builds the path. <code>CONFIG_IMBE_FULL</code>, the full-rate
+codec behind it, stays out of a build where D-STAR is the path's only user.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Where the path's memory comes from</th>
+<th>When</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The memory the board's vocoder lends while its DMR stack is stopped (<code>hal_vocoder_t.lend</code>)</td>
+<td>A board that hosts a <abbr class="gl" tabindex="0" title="DVSI&#x27;s voice codec used by DMR. Not part of RadioFoundry. Taken from each radio&#x27;s stock firmware." data-more="../dev/codec.html">vocoder</abbr> on the <abbr class="gl" tabindex="0" title="Microcontroller: the processor that runs the firmware." data-more="../dev/glossary.html#t-mcu">MCU</abbr></td>
+</tr>
+<tr>
+<td>A block behind the engine (<code>radio_air_dv_mem_t</code>, with the modem's PCM stream's block)</td>
+<td>A board with no vocoder to lend, whose DMR modem codes the voice and carries the PCM (<code>RADIO_AIR_DV_OWN</code>)</td>
+</tr>
+<tr>
+<td>None (the lent block is missing, too small or not 8-aligned)</td>
+<td>Transmissions are shown and not played (<code>RADIO_DSTAR_NO_VOICE</code>), and PTT is refused (5.2)</td>
+</tr>
+</tbody>
+</table></div>
+<p>A transmission plays once four voice frames are queued, because frames arrive a chunk of symbols at a time. The
+decoder conceals a missing frame (4). Beeps, the microphone gain and its limiter are the PCM voice path's, as for P25.</p>
+<h3 id="55-transmit">5.5 Transmit</h3>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Step</th>
+<th>What</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Prepare</td>
+<td>The engine queues the preamble, the frame sync and the header from the configuration in force. The encoder starts, so the first voice frames are ready when the header ends. The frames it makes before the framing asks for its first are skipped but the newest two (<code>imbeVoiceTxTrim</code>): left queued they would delay the voice by the preamble and the header for the whole transmission, and the last of them would never be sent</td>
+</tr>
+<tr>
+<td>Preamble</td>
+<td>640 bits of 1010 (133 ms, <code>DSTAR_TX_PREAMBLE</code>). The standard asks for 64. A repeater's or gateway's modem needs the carrier settled and its own bit clock locked before the header, and misses a header that comes sooner; commercial radios send the frame sync about 140 ms after key-up</td>
+</tr>
+<tr>
+<td>Voice</td>
+<td>The framing asks for the next voice frame as the frame on air sends the last of its voice bits, and for the first as the header ends. A frame the encoder has not made by then goes out as the silence frame (<code>tx_filler</code>), so the air never runs dry</td>
+</tr>
+<tr>
+<td>PTT released</td>
+<td>The frames the engine holds are sent, then the end pattern in the last frame's data place and the 48 bits after it (3.3)</td>
+</tr>
+<tr>
+<td>Done</td>
+<td>The radio core switches the transmitter off and clears the transmission. A one-transmission UR is dropped then (6)</td>
+</tr>
+</tbody>
+</table></div>
+<p>The symbols go to the session a frame's worth at a time (96). The header on air is fixed at prepare: a change of UR,
+routing or station during a transmission takes effect at the next one.</p>
+<h3 id="56-the-view-and-the-counters">5.6 The view and the counters</h3>
+<p><code>radio_view_t.dstar</code> (<code>radio_dstar_view_t</code>) is the live state. Every task that follows the radio keeps a copy of the
+radio view, so the view carries no text:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Field</th>
+<th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>flags</code></td>
+<td><code>RADIO_DSTAR_ON</code> the engine runs; <code>RX</code> a transmission is being received; <code>PLAYED</code> its voice plays; <code>LATE</code> its header came from the slow data; <code>DATA</code> it is data; <code>HEARD</code> a header was heard since the engine began; <code>NO_CALL</code> the engine runs and no MY is set; <code>NO_VOICE</code> no memory for the codec</td>
+</tr>
+<tr>
+<td><code>tx</code></td>
+<td>The engine's transmit state (<code>air_tx_state_t</code>)</td>
+</tr>
+<tr>
+<td><code>fit</code></td>
+<td>The provider's fit for D-STAR, 0 for none</td>
+</tr>
+<tr>
+<td><code>heard_gen</code>, <code>tx_gen</code></td>
+<td>Move when the text below changed, so a reader's copy of the view changes with it</td>
+</tr>
+<tr>
+<td><code>repeater</code>, <code>own</code></td>
+<td>The transmission heard: sent via a repeater; the radio's own coming back</td>
+</tr>
+<tr>
+<td><code>ur_mode</code>, <code>tx_repeater</code>, <code>route_temp</code></td>
+<td>What PTT sends: where UR comes from (6), whether flag 1 says via a repeater, and whether RPT1 and RPT2 are a choice for now (6)</td>
+</tr>
+</tbody>
+</table></div>
+<p>The text is fetched by the reader, any task:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Call</th>
+<th>Gives</th>
+<th>Stored</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>radio_dstar_heard</code></td>
+<td><code>my</code>, <code>suffix</code>, <code>ur</code>, <code>rpt1</code>, <code>rpt2</code>, <code>msg</code> of the transmission heard now, or the last one. A new transmission clears them</td>
+<td>One copy in the radio core, kept after the engine ends</td>
+</tr>
+<tr>
+<td><code>radio_dstar_sends</code></td>
+<td><code>my</code>, <code>suffix</code>, <code>ur</code>, <code>rpt1</code>, <code>rpt2</code> as the next PTT sends them</td>
+<td>Nowhere: built from the station and the channel's routing, which are loaded into the engine's lent block when the engine begins (<code>radio_dstar_run_t</code>). All blank while the engine does not run</td>
+</tr>
+</tbody>
+</table></div>
+<p>The <abbr class="gl" tabindex="0" title="RadioFoundry&#x27;s USB serial protocol for reading state and driving the radio from a computer." data-more="../dev/debug-link.html">debug link</abbr>'s <code>dstar</code> section prints both under the same keys as the view's (<code>dstar.my</code>, <code>dstar.tx_ur</code>).</p>
+<p><code>radio_dstar_stats</code> adds the counters: the air counters every air mode keeps (<code>radio_air_counts_t</code>), the deframer's
+(3.4), <code>gaps</code>, <code>begins</code>, <code>begin_fails</code>, the polarity found last and the last header's corrected bits.</p>
+<h3 id="57-debug-link-hil-and-the-bench">5.7 Debug link, HIL and the bench</h3>
+<p>The <code>dstar</code> and <code>dstar_rx</code> view sections (<a href="debuglink.html">debuglink.md</a> 3.7) carry the view and the counters of 5.6
+with the voice path's counters, and <code>DL_CMD_DSTAR</code> (<a href="debuglink.html">debuglink.md</a> 3.34) sets UR as 6 does. The station
+is written as a codeplug key, so the debug link has no command for MY.</p>
+<p>The <abbr class="gl" tabindex="0" title="Hardware in the loop: tests that run against a real radio, and a bench radio or SDR for the other side." data-more="../dev/testing.html">HIL</abbr> tests (<code>tests/hil/test_dstar.py</code>, feature <code>dstar</code>) use them:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Needs</th>
+<th>Checks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The feature list, the view's keys, the mode switch, UR</td>
+<td>The radio</td>
+<td><code>DSTAR</code> is listed where the build and the provider's fit have it; the engine starts and stops with a mode change for now; every form of UR of 6 shows in what PTT sends</td>
+</tr>
+<tr>
+<td>The station</td>
+<td>Opt-in (a codeplug write, <code>--callsign</code>)</td>
+<td>MY, the suffix and the message written to the D-STAR record show as what PTT sends without a restart</td>
+</tr>
+<tr>
+<td>PTT refused without a callsign</td>
+<td>Opt-in (<abbr class="gl" tabindex="0" title="Radio frequency: the signal in the air, as opposed to audio or data inside the radio." data-more="../user/22-glossary.html#t-rf">RF</abbr>, a codeplug write, <code>--dstar-mhz</code>)</td>
+<td>With the record taken away PTT never keys and says <code>no_callsign</code></td>
+</tr>
+<tr>
+<td>Receive from the bench</td>
+<td>Opt-in (RF, <code>--dstar-mhz</code>)</td>
+<td>A transmission with its header, a late entry and an inverted one, each heard with its fields</td>
+</tr>
+<tr>
+<td>Transmit off air</td>
+<td>Opt-in (RF, <code>--dstar-mhz</code>)</td>
+<td>The radio's transmission decoded by the bench, calling CQ and with the echo command</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>tools/bench/dstartool.py</code> is the bench's side: <code>gen</code> writes a transmission as symbols for the bench's 2-level
+transmitter, and <code>decode</code> reads one back from symbols or from a discriminator capture. It is built on
+<code>tools/dstar_ref.py</code>, not on <code>core/dstar</code>, so a bench run checks the firmware against a second implementation of the
+standard.</p>
+<h2 id="6-ur-and-gateway-commands">6. UR and gateway commands</h2>
+<p>UR is D-STAR's <abbr class="gl" tabindex="0" title="Where PTT goes: a talkgroup, a person or all call." data-more="../user/22-glossary.html#t-talk-target">talk target</abbr>. <code>radio_req_dstar_ur(mode, ref)</code> sets it from the radio (<code>radio_dstar_ur_t</code>), on a D-STAR
+channel only. In <abbr class="gl" tabindex="0" title="Listening on two channels, A and B, and talking on the selected one. With one receiver the radio alternates between them." data-more="../user/22-glossary.html#t-dual-watch">dual watch</abbr> that channel is the selected one, which the receiver tunes first when it is on the other
+(<a href="radio-features.html">radio-features.md</a>, dual watch). Nothing here writes the <abbr class="gl" tabindex="0" title="The radio&#x27;s programming: channels, zones, contacts, talkgroup lists, DMR ID." data-more="../dev/cps-and-codeplug.html">codeplug</abbr>.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Mode</th>
+<th>UR</th>
+<th>Lifetime</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>RDSTAR_UR_CHANNEL</code></td>
+<td>The channel's own (<code>CQCQCQ</code> unless the codeplug says otherwise)</td>
+<td>Drops any choice below</td>
+</tr>
+<tr>
+<td><code>RDSTAR_UR_CQ</code></td>
+<td><code>CQCQCQ  </code></td>
+<td>For now</td>
+</tr>
+<tr>
+<td><code>RDSTAR_UR_REPLY</code></td>
+<td>The MY of the last transmission heard with a header, as received, on any D-STAR channel since the radio started. Refused when none was heard</td>
+<td>For now</td>
+</tr>
+<tr>
+<td><code>RDSTAR_UR_LINK</code></td>
+<td>The link command for the reflector and module given</td>
+<td>One transmission</td>
+</tr>
+<tr>
+<td><code>RDSTAR_UR_UNLINK</code></td>
+<td>Seven spaces and <code>U</code></td>
+<td>One transmission</td>
+</tr>
+<tr>
+<td><code>RDSTAR_UR_ECHO</code></td>
+<td>Seven spaces and <code>E</code></td>
+<td>One transmission</td>
+</tr>
+<tr>
+<td><code>RDSTAR_UR_INFO</code></td>
+<td>Seven spaces and <code>I</code></td>
+<td>One transmission</td>
+</tr>
+</tbody>
+</table></div>
+<p>Two more modes of the same request are not a UR. <code>RDSTAR_RPT1</code> and <code>RDSTAR_RPT2</code> replace the channel's RPT1 and RPT2
+for now with the text given (the <abbr class="gl" tabindex="0" title="RadioFoundry&#x27;s USB serial protocol for reading state and driving the radio from a computer." data-more="../dev/debug-link.html">debug link</abbr>'s way to route a transmission through a repeater or a <abbr class="gl" tabindex="0" title="A small DMR modem that connects radios nearby to a DMR network over the internet." data-more="../user/14-hotspot.html">hotspot</abbr> on a
+channel without stored routing; no screen sends them). The text is a field as typed, set as the channel editor sets
+one (5.2: the module letter moved to the eighth place). RPT1 <code>DIRECT</code> or blank is direct; flag 1 follows RPT1 alone.
+The first of the two starts from the channel's own fields, so one can be changed without the other. The view's
+<code>route_temp</code> is set while they hold, and they last as a UR for now does. <code>RDSTAR_UR_CHANNEL</code> leaves them.</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Lifetime</th>
+<th>Rule</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>For now</td>
+<td>Until another channel is taken (of any mode, the <abbr class="gl" tabindex="0" title="Variable frequency oscillator: tuning any frequency by hand instead of a stored channel." data-more="../user/22-glossary.html#t-vfo">VFO</abbr> too; dual watch's looks don't count), or <code>radio_req_clear_temporary</code> (<code>BACK</code> on Home). The radio view's <code>temporary</code> is set while it holds. On a stored channel whose mode was changed to D-STAR for now, <code>radio_req_clear_temporary</code> undoes the mode too, so D-STAR stops</td>
+</tr>
+<tr>
+<td>One transmission</td>
+<td>The next transmission that keys sends it. When that transmission is cleared, UR is the choice for now again, else the channel's. A refused PTT keeps the command</td>
+</tr>
+</tbody>
+</table></div>
+<p>A request the radio core can't take (not on a D-STAR channel, no caller to reply to, text that is not a name and a
+module) sounds the deny beep and changes nothing. <code>radio_dstar_link_ok(text)</code> says from any task whether a link text
+would be taken, by the same rule after the same trip through the request, so a screen can ask before it announces a
+command (the D-STAR page does, <a href="ui.html">ui.md</a> 2.6).</p>
+<p>The commands are common practice on amateur D-STAR gateways, not part of the D-STAR standard. A gateway may answer
+some, all or none of them:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>UR</th>
+<th>Command</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>The reflector's name padded to 6 characters, the module letter 7th, <code>L</code> 8th (<code>REF030CL</code>)</td>
+<td>Link the repeater to that reflector's module</td>
+</tr>
+<tr>
+<td><code>       U</code></td>
+<td>Unlink</td>
+</tr>
+<tr>
+<td><code>       E</code></td>
+<td>Echo test: the gateway plays the transmission back</td>
+</tr>
+<tr>
+<td><code>       I</code></td>
+<td>Information: the gateway says what it is linked to</td>
+</tr>
+</tbody>
+</table></div>
+<p>A gateway compares all eight bytes, so a command's letter must be in the eighth place.</p>
+<p><code>RDSTAR_UR_LINK</code> takes the reflector and module as typed:</p>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Typed</th>
+<th>Sent</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>REF030C</code></td>
+<td><code>REF030CL</code></td>
+</tr>
+<tr>
+<td><code>REF030CL</code> (the closing <code>L</code> already on), <code>ref030c</code> (lower case), <code>REF30 C</code> (a space before the module)</td>
+<td><code>REF030CL</code></td>
+</tr>
+<tr>
+<td><code>REF1C</code>, <code>REF30C</code>, <code>REF1CL</code>, <code>REF1 CL</code> (a short number)</td>
+<td><code>REF001CL</code>, <code>REF030CL</code>, <code>REF001CL</code>: the number is filled out to three digits</td>
+</tr>
+<tr>
+<td>A name that is not three letters and one to three digits (a repeater's callsign, up to 6 characters) and a module</td>
+<td>The name padded to 6, the module, <code>L</code></td>
+</tr>
+<tr>
+<td>Text with no module letter, or a name longer than 6 characters</td>
+<td>Refused</td>
+</tr>
+</tbody>
+</table></div>
+<p>Reflectors are named with three letters and three digits. Left as typed, <code>REF1  CL</code> names a reflector called <code>REF1</code>,
+which no gateway knows.</p>
+<p>The request carries seven characters without their spaces, the longest a name and its module need. Text of eight
+characters ending in <code>L</code> after a module letter (<code>REF030CL</code>, <code>Q1RP  CL</code>) is a command typed whole and goes without
+its <code>L</code>; any other text is cut to seven. So a name that is not a reflector's is typed as name and module (<code>Q1RP C</code>,
+<code>Q1RPC</code>) or whole at eight characters: in <code>Q1RPCL</code> the <code>L</code> is read as the module of <code>Q1RPC</code>.</p>
+<p>A stored channel may also hold a command as its UR, which then goes with every transmission on it
+(<a href="dstar-codeplug.html">dstar-codeplug.md</a> 2.3).</p>
+<h2 id="7-what-is-not-implemented">7. What is not implemented</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Function</th>
+<th>State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>DD mode (high-speed data)</td>
+<td>Not written. The profile is DV's</td>
+</tr>
+<tr>
+<td>Fast data (mini headers <code>0x8x</code>, <code>0x9x</code>)</td>
+<td>Not read, not sent</td>
+</tr>
+<tr>
+<td>GPS and D-PRS in the slow data (mini headers <code>0x3x</code>)</td>
+<td>Not read, not sent. No position goes out in a D-STAR transmission</td>
+</tr>
+<tr>
+<td>Digital code squelch (mini headers <code>0xCx</code>) and callsign squelch</td>
+<td>Not written: every voice transmission plays (5.1)</td>
+</tr>
+<tr>
+<td>Sending a data transmission, break-in, emergency and the control flags</td>
+<td>Never sent. Received, the data bit is read and the others are ignored</td>
+</tr>
+<tr>
+<td>Automatic reply, resend requests, ACK</td>
+<td>Not written</td>
+</tr>
+<tr>
+<td>Sending or showing flags 2 and 3</td>
+<td>Sent 0, not read</td>
+</tr>
+<tr>
+<td>A transmit message per channel, or a list of messages</td>
+<td>One message, the station record's</td>
+</tr>
+<tr>
+<td>Registration with a gateway, DTMF commands, a repeater list or a callsign directory</td>
+<td>Not written. UR is typed, chosen from the helpers of 6 or stored on the channel</td>
+</tr>
+<tr>
+<td>D-STAR in the hotspot (MMDVM)</td>
+<td>The <abbr class="gl" tabindex="0" title="A small DMR modem that connects radios nearby to a DMR network over the internet." data-more="../user/14-hotspot.html">hotspot</abbr> refuses the mode (<a href="mmdvm-protocol.html">mmdvm-protocol.md</a>)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="8-tests">8. Tests</h2>
+<div class="table-wrap"><table>
+<thead>
+<tr>
+<th>Test</th>
+<th>Checks</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>tests/host/dstarTest.c</code></td>
+<td>The <abbr class="gl" tabindex="0" title="Cyclic redundancy check: a checksum that detects damaged data." data-more="../dev/glossary.html#t-crc">CRC</abbr>, the scrambler sequence, header coding and the slow data blocks against <code>tests/vectors/dstar.txt</code>; the Viterbi decoder against random errors, bursts and erasures; whole transmissions through the deframer: clean, inverted, late entry, a ruined header, errors, a lost carrier; the silence frame sent with no codec; a fuzz loop; received fields as text; two headers recorded from commercial radios; where the end pattern goes; the repeated header through a whole transmission</td>
+</tr>
+<tr>
+<td><code>tests/host/dstarEngineTest.c</code></td>
+<td>Two engines on two made-up providers, each the other's far end, a chunk at a time: a transmission heard whole with its header, message and voice in order; an encoder that stalls, covered with silence and no underrun; a late entry; an inverted signal and hard symbols only; a key-up with no voice; a hole in the symbols; a data transmission shown and not played; refusals and an abort. Then a transmission through the soft modem's transmitter (the Gaussian pulse), a modeled discriminator tap and the soft modem's receiver, with rising noise</td>
+</tr>
+<tr>
+<td><code>tests/host/radioCoreTest.c</code> (<code>radioCoreTestDstar</code>, <code>radioCoreTestAirDstar</code>)</td>
+<td>The radio core with D-STAR as the build's only air mode, and beside every other air mode: a far D-STAR engine on the fake provider, the station and a stored channel's routing through the real codec, the voice path in the lent memory, the refusals, UR's lifetimes, a UR changed during a transmission, a zone scan that holds on a late entry</td>
+</tr>
+<tr>
+<td><code>tests/host/debuglinkDstarTest.c</code></td>
+<td>The <abbr class="gl" tabindex="0" title="RadioFoundry&#x27;s USB serial protocol for reading state and driving the radio from a computer." data-more="../dev/debug-link.html">debug link</abbr>'s view sections, the D-STAR command and the counter reset</td>
+</tr>
+<tr>
+<td><code>tests/host/uiFlowTest.c</code></td>
+<td>The D-STAR screens (<a href="ui.html">ui.md</a>)</td>
+</tr>
+<tr>
+<td><code>tests/hil/test_dstar.py</code></td>
+<td>On the radio (5.7)</td>
+</tr>
+<tr>
+<td><code>tests/host/dstarCodeplugTest.c</code></td>
+<td>The <abbr class="gl" tabindex="0" title="The radio&#x27;s programming: channels, zones, contacts, talkgroup lists, DMR ID." data-more="../dev/cps-and-codeplug.html">codeplug</abbr> codec against <code>tests/vectors/channel-modes.txt</code>, the cleaning of every byte value, loading from tags, what a rewrite keeps, the station record (<a href="dstar-codeplug.html">dstar-codeplug.md</a>)</td>
+</tr>
+<tr>
+<td><code>tests/host/imbeVoice2400Test.c</code></td>
+<td>The <abbr class="gl" tabindex="0" title="Pulse code modulation: audio as a stream of sample numbers." data-more="../dev/glossary.html#t-pcm">PCM</abbr> voice path on the 2400 bit/s codec: encode, decode, and back to the full-rate codec. <code>imbeVoice2400OnlyTest</code> is the same file built without the full-rate codec</td>
+</tr>
+<tr>
+<td><code>tests/host/mbe2400Test.c</code></td>
+<td>The codec (<a href="mbe-2400.html">mbe-2400.md</a> 6)</td>
+</tr>
+<tr>
+<td><code>tools/dstar_ref.py --self-test</code></td>
+<td>The independent reference for the header coding, against itself and the CRC catalogue. <code>make -C tests/host run-dstar</code> also fails when <code>tests/vectors/dstar.txt</code> differs from what the reference writes</td>
+</tr>
+<tr>
+<td><code>site/tests/modes.test.mjs</code></td>
+<td>The Codeplug Editor's D-STAR module against the same codeplug vectors</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>tools/dstar_ref.py</code> is written another way than the C, from the same standard: bit lists, an MSB-first CRC register
+over the bits as sent, the printed interleaver matrix, and the scrambler figure's seven registers simulated one by one.</p>
+
+		<nav class="prev-next"></nav>
+		<p class="muted small"><a href="https://github.com/K2COP/JAF/blob/next/docs/spec/dstar.md">View the source of this page</a></p>
+	</article>
+	<aside class="doc-toc" aria-label="On this page">
+		<p class="eyebrow">On this page</p>
+		<ul><li class="l2"><a href="#1-on-air">1. On air</a></li><li class="l2"><a href="#2-the-air-interface-profile">2. The air interface profile</a></li><li class="l2"><a href="#3-framing">3. Framing</a></li><li class="l3"><a href="#31-radio-header">3.1 Radio header</a></li><li class="l3"><a href="#32-header-coding-jarl-appendix-2">3.2 Header coding (JARL appendix 2)</a></li><li class="l3"><a href="#33-the-transmission">3.3 The transmission</a></li><li class="l3"><a href="#34-receive-the-deframer">3.4 Receive: the deframer</a></li><li class="l3"><a href="#35-slow-data-jarl-chapter-6">3.5 Slow data (JARL chapter 6)</a></li><li class="l2"><a href="#4-voice-frames">4. Voice frames</a></li><li class="l2"><a href="#5-d-star-on-a-channel">5. D-STAR on a channel</a></li><li class="l3"><a href="#51-what-plays">5.1 What plays</a></li><li class="l3"><a href="#52-callsign-and-ptt-refusals">5.2 Callsign and PTT refusals</a></li><li class="l3"><a href="#53-what-ptt-sends">5.3 What PTT sends</a></li><li class="l3"><a href="#54-voice-path-and-memory">5.4 Voice path and memory</a></li><li class="l3"><a href="#55-transmit">5.5 Transmit</a></li><li class="l3"><a href="#56-the-view-and-the-counters">5.6 The view and the counters</a></li><li class="l3"><a href="#57-debug-link-hil-and-the-bench">5.7 Debug link, HIL and the bench</a></li><li class="l2"><a href="#6-ur-and-gateway-commands">6. UR and gateway commands</a></li><li class="l2"><a href="#7-what-is-not-implemented">7. What is not implemented</a></li><li class="l2"><a href="#8-tests">8. Tests</a></li></ul>
+	</aside>
+</div>
+
+</main>
+<footer class="site-footer jaf-footer">
+	
+	<div class="wrap jaf-footer-grid">
+		<div class="jaf-footer-brand">
+			<img src="../../static/jaf/img/wordmark.svg?v=a9e66490e9" alt="JAF" width="92" height="28">
+			<p>Just Another Firmware. All the modes. None of the drama.</p>
+			<p class="small muted">JAF is MIT licensed. The voice codec is not part of it.</p>
+		</div>
+		<div>
+			<h2>Help</h2>
+			<p><a href="https://github.com/K2COP/JAF/issues">Report a problem on GitHub</a></p>
+			<p><a href="../../guide/index.html">Install guide</a></p>
+			<p><a href="../../docs/user/20-troubleshooting.html">Troubleshooting</a></p>
+			<p><a href="https://github.com/K2COP/JAF/releases">All releases</a></p>
+		</div>
+		<div>
+			<h2>Credits</h2>
+			<p class="small">Built on RadioFoundry, with work from MM COMTECH (KE0TSE) and lyra XE1POC. The installer and Codeplug Editor are RadioFoundry&#x27;s.</p>
+		</div>
+	</div>
+	<div class="wrap footer-row">
+		<p class="small muted">JAF is not made or endorsed by Baofeng, RadioFoundry or MM COMTECH. Baofeng, DM-32UV and DM-36 are names of their owners.</p>
+		<p class="build-stamp"><a href="https://github.com/K2COP/JAF/releases/tag/v0.8.0-beta">JAF v0.8.0-beta</a> · <a href="https://github.com/K2COP/JAF/releases">Release notes</a> · <a href="https://github.com/K2COP/JAF/commit/0c95e3146da71e2df4741acaa8e09519a2474337">0c95e314-dirty</a> · <time datetime="2027-01-01T05:20Z">2027-01-01 05:20 UTC</time></p>
+	</div>
+</footer>
+<script type="module" src="../../static/js/site.js?v=a9e66490e9"></script>
+
+</body>
+</html>

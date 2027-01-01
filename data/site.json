@@ -1,0 +1,51 @@
+{
+ "format": "rfoundry-site/1",
+ "git": "0c95e314",
+ "version": "v0.8.0-beta-dirty",
+ "built": "2027-01-01",
+ "release": "v0.8.0-beta",
+ "beta": "",
+ "branch": "next",
+ "repo": "https://github.com/K2COP/JAF",
+ "community": "https://github.com/K2COP/JAF/issues",
+ "discord": "https://github.com/K2COP/JAF/issues",
+ "languages": [
+  {
+   "code": "en",
+   "name": "English",
+   "dir": "ltr",
+   "locale": "en-US"
+  }
+ ],
+ "default_language": "en",
+ "reports": {
+  "sentry_dsn": ""
+ },
+ "tool": {
+  "zip": "downloads/rfoundry-tool.zip",
+  "sha256": "962f8f9150534d175f00952943101bd9e61066519b4991a4160e02a37b4b2c5d",
+  "size": 798321
+ },
+ "name": "JAF",
+ "bundled": {
+  "dm32": {
+   "name": "JAF v0.8.0-beta",
+   "version": "v0.8.0-beta",
+   "image": "firmware/dm32/jaf-dm32-v0.8.0-beta.bin",
+   "manifest": "firmware/dm32/jaf-dm32-v0.8.0-beta.json",
+   "notes": "https://github.com/K2COP/JAF/releases/tag/v0.8.0-beta",
+   "size": 895480,
+   "sha256": "b419fefde60069817a0e44e60ebb4327eb1c0ad198d6166900a3bcaaafc85234"
+  },
+  "dm36": {
+   "name": "JAF v0.8.0-beta",
+   "version": "v0.8.0-beta",
+   "image": "firmware/dm36/jaf-dm36-v0.8.0-beta.bin",
+   "manifest": "firmware/dm36/jaf-dm36-v0.8.0-beta.json",
+   "notes": "https://github.com/K2COP/JAF/releases/tag/v0.8.0-beta",
+   "size": 884344,
+   "sha256": "de636db9f9204ac459be12e7c887a2d364d57b460c0408ad0d5a272c98d18746"
+  }
+ },
+ "api": null
+}

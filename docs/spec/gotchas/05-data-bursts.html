@@ -1,0 +1,130 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 The RadioFoundry Authors -->
+<!-- Copyright (c) 2026 K2COP (JAF) -->
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gotchas 5: Data bursts, CRCs and rates · JAF</title>
+<meta name="description" content="Free, open multi-mode firmware for the Baofeng DM-32UV and DM-36.">
+<meta name="theme-color" content="#020916">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="JAF">
+<meta property="og:title" content="Gotchas 5: Data bursts, CRCs and rates · JAF">
+<meta property="og:description" content="Free, open multi-mode firmware for the Baofeng DM-32UV and DM-36.">
+<meta property="og:url" content="https://k2cop.github.io/JAF/docs/spec/gotchas/05-data-bursts.html">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://k2cop.github.io/JAF/static/img/social.png?v=a9e66490e9">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="A Baofeng DM-32UV running JAF, showing a DMR caller.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="generator" content="site/jaf/build.py 0c95e314">
+<link rel="icon" href="../../../static/jaf/img/icon.svg?v=a9e66490e9" type="image/svg+xml">
+<link rel="apple-touch-icon" href="../../../static/img/apple-touch-icon.png?v=a9e66490e9">
+<link rel="stylesheet" href="../../../static/css/tokens.css?v=a9e66490e9">
+<link rel="stylesheet" href="../../../static/css/site.css?v=a9e66490e9">
+<link rel="stylesheet" href="../../../static/jaf/jaf.css?v=a9e66490e9">
+<script>try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="jaf page-doc" data-root="../../../" data-home="../../../" data-api="" data-codeplug-numbering="w2wfp" data-gl-more="More">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+	<div class="wrap header-row">
+		<a class="brand jaf-brand" href="../../../index.html" aria-label="JAF home">
+			<img src="../../../static/jaf/img/wordmark.svg?v=a9e66490e9" alt="" width="92" height="28">
+		</a>
+		<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
+		<nav id="site-nav" class="site-nav" aria-label="Main"><a href="../../../flash/index.html">Install</a><a href="../../../codeplug/index.html">Codeplug</a><a href="../../../guide/index.html">Guide</a><a href="../../../radios/index.html">Radios</a><a href="../../../features/index.html">Features</a><a href="../../../docs/user/index.html" aria-current="page">Manual</a></nav>
+		<div class="header-tools">
+			<a class="header-github" href="https://github.com/K2COP/JAF" aria-label="JAF on GitHub" title="JAF on GitHub"><span class="icon icon-github" aria-hidden="true"></span></a>
+			<button class="theme-toggle" type="button" aria-label="Switch light and dark" title="Switch light and dark">◐</button>
+		</div>
+	</div>
+</header>
+<main id="main">
+<div class="wrap doc-layout">
+	<aside class="doc-side" aria-label="Specifications">
+		<p class="eyebrow"><a href="../../../docs/index.html">Documentation</a> / Specifications</p>
+		<ul><li><a href="../index.html">Specifications</a></li><li><a href="../air-interface.html">Air interface</a></li><li><a href="../airband-and-broadcast.html">Air band AM receive and broadcast FM receive</a></li><li><a href="../aprs.html">APRS</a></li><li><a href="../bluetooth.html">Bluetooth</a></li><li><a href="../capabilities.html">Capabilities</a></li><li><a href="../channel-modes.html">Channel modes</a></li><li><a href="../codec-dm1701.html">DM-1701: hosting the AMBE+2 codec</a></li><li><a href="../codec-dm1801pro.html">DM-1801 Pro: the AMBE+2 codec and how it is called</a></li><li><a href="../codec-dm32.html">DM-32UV: hosting the AMBE+2 codec</a></li><li><a href="../codec-md380.html">MD-380: hosting the AMBE+2 codec</a></li><li><a href="../codec-md9600.html">MD-9600: hosting the AMBE+2 codec</a></li><li><a href="../codec-mduv380.html">MD-UV380 / MD-UV390: hosting the AMBE+2 codec</a></li><li><a href="../codec-placement.html">Codec placement: moving the stock codec to where RadioFoundry wants it</a></li><li><a href="../codeplug-g77.html">CPS codeplug files (.g77)</a></li><li><a href="../codeplug-native.html">Native codeplug (draft)</a></li><li><a href="../codeplug-port.html">Codeplug port: vendor codeplug to RadioFoundry</a></li><li><a href="../codeplug-settings.html">Codeplug settings area</a></li><li><a href="../codeplug-stock-anytone.html">Stock AnyTone codeplugs</a></li><li><a href="../codeplug-stock-tyt.html">Stock TYT-family codeplugs</a></li><li><a href="../cps-fast.html">Fast codeplug protocol</a></li><li><a href="../cps-protocol.html">CPS protocol</a></li><li><a href="../crash-log.html">Crash log</a></li><li><a href="../debuglink.html">USB debug link</a></li><li><a href="../display-st7789.html">ST7789-class panel on the i8080 bus</a></li><li><a href="../dm32-migration.html">DM-32UV flashing and migration from the vendor firmware</a></li><li><a href="../dm32-stock-codeplug.html">DM-32UV stock codeplug</a></li><li><a href="../dm32-stock-cps.html">DM-32UV vendor programming protocol (interop facts)</a></li><li><a href="../dmr-data.html">DMR data services</a></li><li><a href="../dmr-emergency.html">DMR emergency</a></li><li><a href="../dmr-modem.html">DMR modem behavior and the `dmr_modem` HAL contract</a></li><li><a href="../dmr-roaming.html">DMR repeater roaming</a></li><li><a href="../dmr-trunking-codeplug.html">DMR Tier III in the codeplug</a></li><li><a href="../dmr-trunking.html">DMR Tier III trunking (mobile station)</a></li><li><a href="../dmr-voice.html">DMR voice calls</a></li><li><a href="../dstar-codeplug.html">D-STAR in the codeplug</a></li><li><a href="../dstar.html">D-STAR DV</a></li><li><a href="../flash-parts.html">Flash parts</a></li><li><a href="../fota.html">FOTA updates</a></li><li><a href="../gotchas.html">Gotchas: DMR modem and radio bring-up</a></li><li><a href="01-hrc6000-timing.html">Gotchas 1: DMR modem timing: HR_C6000</a></li><li><a href="02-hrc7000-timing.html">Gotchas 2: DMR modem timing: HR_C7000</a></li><li><a href="03-tx-rx-pa.html">Gotchas 3: TX/RX state and PA handling</a></li><li><a href="04-codec.html">Gotchas 4: AMBE codec calling</a></li><li><a href="05-data-bursts.html" aria-current="page">Gotchas 5: Data bursts, CRCs and rates</a></li><li><a href="06-privacy.html">Gotchas 6: Privacy</a></li><li><a href="07-ars-tms-lrrp.html">Gotchas 7: ARS, TMS, LRRP, UDT</a></li><li><a href="08-hotspot.html">Gotchas 8: Hotspot / MMDVM</a></li><li><a href="09-usb.html">Gotchas 9: USB and CDC-NCM</a></li><li><a href="10-flash.html">Gotchas 10: Flash and storage</a></li><li><a href="11-calibration.html">Gotchas 11: Calibration</a></li><li><a href="12-memory.html">Gotchas 12: Memory and RAM limits</a></li><li><a href="13-build.html">Gotchas 13: Build and toolchain</a></li><li><a href="14-sfr.html">Gotchas 14: SFR (single frequency repeater)</a></li><li><a href="16-input.html">Gotchas 16: Input</a></li><li><a href="17-scan.html">Gotchas 17: Scan</a></li><li><a href="18-dstar.html">Gotchas 18: D-STAR</a></li><li><a href="../ham-trunking.html">Recommended ham trunked systems</a></li><li><a href="../hardware-anytone.html">Anytone AT-D868UV / AT-D878UV / AT-D578UV hardware</a></li><li><a href="../hardware-db25d.html">Radioddity DB25-D PRO hardware</a></li><li><a href="../hardware-dm1701.html">Baofeng DM-1701 hardware (and its STM32 siblings)</a></li><li><a href="../hardware-dm1801pro.html">Baofeng DM-1801 Pro hardware</a></li><li><a href="../hardware-dm32.html">Baofeng DM-32UV hardware</a></li><li><a href="../hardware-dm36.html">Baofeng DM-36 hardware</a></li><li><a href="../hardware-md380.html">TYT MD-380 hardware (MD-390, Retevis RT3, and the &quot;G&quot; GPS models)</a></li><li><a href="../hardware-md9600.html">TYT MD-9600 / Retevis RT90 hardware (mobile)</a></li><li><a href="../hardware-mduv380.html">TYT MD-UV380 hardware (MD-UV390, Retevis RT3S, 5 W and 10 W)</a></li><li><a href="../hardware-rt10.html">Retevis RT10 hardware</a></li><li><a href="../hardware-uv5r-chirp-image.html">CHIRP image of the Baofeng UV-5R</a></li><li><a href="../hrc6000-registers.html">HR_C6000 register reference</a></li><li><a href="../iddb-compact.html">Compact DMR ID database (format C)</a></li><li><a href="../image-stamp.html">Image stamp</a></li><li><a href="../mbe-2400.html">The 2400 bit/s MBE codec</a></li><li><a href="../mbe.html">The MBE voice core</a></li><li><a href="../md380-migration.html">MD-380 migration from stock firmware</a></li><li><a href="../mdns.html">mDNS and DNS-SD on the USB network link</a></li><li><a href="../mmdvm-protocol.html">The MMDVM modem protocol, as a DMR-only radio must speak it</a></li><li><a href="../modem-hrc6000.html">HR_C6000 as a DMR modem</a></li><li><a href="../modem-hrc7000.html">HR_C7000 as a DMR modem</a></li><li><a href="../modem-sct.html">SCT DMR basebands</a></li><li><a href="../nand-blocks.html">Block-mapped NAND for the ID database</a></li><li><a href="../nand-sectors.html">NOR-like sectors over NAND</a></li><li><a href="../nxdn-codeplug.html">NXDN in the codeplug</a></li><li><a href="../nxdn.html">NXDN</a></li><li><a href="../open-firmware-cps.html">Open-firmware CPS interoperability</a></li><li><a href="../p25-codeplug.html">P25 in the codeplug</a></li><li><a href="../p25-phase2.html">P25 Phase 2 receive</a></li><li><a href="../p25-trunking.html">P25 trunking</a></li><li><a href="../p25.html">P25</a></li><li><a href="../pa-keyup.html">DMR PA key-up</a></li><li><a href="../platform-hrc7000.html">HR_C7000 platform</a></li><li><a href="../position.html">Position</a></li><li><a href="../ppp.html">PPP on the serial host link</a></li><li><a href="../qdmr-yaml.html">qdmr YAML codeplug</a></li><li><a href="../radio-features.html">Everyday radio features</a></li><li><a href="../radios.html">Radios: hardware survey and port plan</a></li><li><a href="../rf-fd6818.html">FD6818 RF transceiver</a></li><li><a href="../rf-wx4818n.html">WX4818N-class RF transceiver</a></li><li><a href="../rx2-link.html">The second receiver&#x27;s link</a></li><li><a href="../satellite.html">Satellite Tracking</a></li><li><a href="../settings-store.html">Settings store and safe flash writes</a></li><li><a href="../sfr.html">Single frequency repeater (SFR)</a></li><li><a href="../snmp.html">SNMP agent</a></li><li><a href="../spi-nand-bbt.html">A per-block bad-block table over an SPI NAND</a></li><li><a href="../spi-nand-lut.html">The factory block map over an SPI NAND</a></li><li><a href="../split-duplex.html">Split duplex repeater (two radios as one duplex MMDVM modem)</a></li><li><a href="../stub-at32f43x.html">AT32F43x flash stub</a></li><li><a href="../stub-entry.html">Stub entry</a></li><li><a href="../stub-gd32f30x.html">GD32F30x flash stub</a></li><li><a href="../stub-stm32f4.html">STM32F4 flash stub</a></li><li><a href="../support-info.html">Support info</a></li><li><a href="../tcp-services.html">TCP services on the USB network link</a></li><li><a href="../temperature.html">Temperature sensors and the fan</a></li><li><a href="../tftp.html">TFTP codeplug access on the USB network link</a></li><li><a href="../ui.html">The user interface</a></li><li><a href="../usb-audio.html">Analog and DMR voice over USB: feasibility and design</a></li><li><a href="../usb-network.html">USB network personality and the IP gateway</a></li><li><a href="../usrp-adpcm.html">USRP ADPCM voice: design</a></li><li><a href="../usrp-asl3.html">ASL3 USRP channel driver: behavior</a></li><li><a href="../watchdog.html">Hardware watchdog</a></li><li><a href="../ysf-air.html">YSF on the air</a></li><li><a href="../ysf-app.html">YSF applications: voice codecs, positions, messages, rooms</a></li><li><a href="../ysf-codeplug.html">YSF in the codeplug</a></li><li><a href="../ysf.html">YSF (C4FM)</a></li><li><a href="../zone-share.html">Zone sharing over DMR data</a></li></ul>
+	</aside>
+	<article class="prose doc-body">
+		<div class="notice info jaf-doc-note"><p>This is RadioFoundry&#x27;s manual. JAF has everything it describes, plus the features on JAF&#x27;s home page. Where it says radiofoundry.org, use this site instead. To install JAF, read the <a href="../../../guide/index.html">Install guide</a></p></div>
+		
+		<!-- SPDX-License-Identifier: MIT -->
+<h1 id="gotchas-5-data-bursts-crcs-and-rates">Gotchas 5: Data bursts, CRCs and rates</h1>
+<p>Part of <a href="../gotchas.html">the gotchas</a>: how entries are written, the status words and the other sections.</p>
+<p><strong>5.1 Send data with CRC_MCU_Control (<abbr class="gl" tabindex="0" title="The HRC6000 family: the baseband chip that codes and decodes DMR bursts. The radios that use it are in the radio survey." data-more="../../dev/glossary.html#t-hr-c6000">HR_C6000</abbr> reg 0x40 bit 3).</strong> With the bit set the chip sends the 96 info bits as
+given (it still does <abbr class="gl" tabindex="0" title="Forward error correction: extra bits that let the receiver repair errors without a resend." data-more="../../dev/glossary.html#t-fec">FEC</abbr>, slot type, sync), so any <abbr class="gl" tabindex="0" title="Control signaling block: a one-burst DMR message for signaling such as call alert, radio check and Tier III control." data-more="../dmr-data.html">CSBK</abbr> / header / block and its <abbr class="gl" tabindex="0" title="Cyclic redundancy check: a checksum that detects damaged data." data-more="../../dev/glossary.html#t-crc">CRC</abbr> can be sent. Clear it for bursts
+without a checksum (idle). It also appears to affect the deframer: received headers decoded while the chip framed a
+burst with the bit set came out corrupt.
+The state that rewrites reg 0x40 at the end of a transmission also clears the bit, so any cached copy of it must be
+invalidated at the start of each burst list.</p>
+<p><strong>5.2 HR_C5000 and <abbr class="gl" tabindex="0" title="The HRC7000 family: the baseband chip of the C-SKY class radios. The radios that use it are in the radio survey." data-more="../../dev/glossary.html#t-hr-c7000">HR_C7000</abbr> add CSBK / header CRCs themselves.</strong> Write 10 bytes (80 bits) for CSBK, <abbr class="gl" tabindex="0" title="Multi block control: a DMR signaling message that spans several bursts." data-more="../../dev/glossary.html#t-mbc">MBC</abbr> header and data
+header; blocks go as given (12 / 18 / 24 bytes). There is no CRC_MCU_Control on the HR_C5000. Consequence: a burst with a deliberately wrong or
+non-standard CRC can't be sent on those chips (the chip &quot;fixes&quot; it).</p>
+<p><strong>5.3 Rate 1 has no FEC.</strong> Rate 1 packets fail on a single <abbr class="gl" tabindex="0" title="Radio frequency: the signal in the air, as opposed to audio or data inside the radio." data-more="../../user/22-glossary.html#t-rf">RF</abbr> bit error (<abbr class="gl" tabindex="0" title="Text message service: Motorola&#x27;s text message format on DMR. The standard&#x27;s own short data uses other formats." data-more="../../user/22-glossary.html#t-tms">TMS</abbr> 1 of 3 over a real path); Rate 3/4 is
+Trellis coded and corrected 1-2 bit errors per block on air. Rule: default to Rate 1/2, offer 3/4, use Rate 1 only on
+clean links.</p>
+<p><strong>5.4 Data blocks without their own CRC only count inside a data transmission.</strong> Noise decodes as Rate 1/2 / 3/4 / 1
+blocks. Accept blocks only within 400 ms of a header, CSBK, MBC or previous block. Equally, never drop received data blocks on the modem's per-burst CRC flag: the packet CRC-32 decides.</p>
+<p><strong>5.5 Data list sizing.</strong> A data header must always set how many bursts follow (preamble count + header's blocks); the
+old code compared with the preamble's count and stopped after the header (blocks never sent). A list goes out when
+complete or 180 ms after its last frame, max 64 bursts (<code>DMR_DATA_MAX_BURSTS</code>); frames that can't be sent are NAKed, not silently ACKed.</p>
+<p><strong>5.6 TMS <abbr class="gl" tabindex="0" title="Acknowledgment: the reply that says a message arrived." data-more="../../dev/glossary.html#t-ack">ACK</abbr> sequence number is 7 bits.</strong> The ACK carried only the low 5 bits, so senders numbering past 31 never
+matched. Bytes must equal what commercial portables and <abbr class="gl" tabindex="0" title="A worldwide amateur DMR network of linked servers and talkgroups." data-more="../../user/22-glossary.html#t-brandmeister">BrandMeister</abbr> send (00 04 BF 00 9E 60 for s/n 126; header 0xBF,
+not 0x9F: the 0x20 bit is set in every TMS header), sent as its own transmission after the <abbr class="gl" tabindex="0" title="European Telecommunications Standards Institute, which publishes the DMR standard." data-more="../../dev/glossary.html#t-etsi">ETSI</abbr> response, with
+preambles. <abbr class="gl" tabindex="0" title="DMR packet data the receiving radio acknowledges. What didn&#x27;t arrive is sent again." data-more="../../user/22-glossary.html#t-confirmed-data">Confirmed data</abbr> from BrandMeister has N(S) 0 every time: a repeat must match the data too, not only N(S).</p>
+<p><strong>5.7 Reply queue, not a single slot.</strong> ACKs written by the modem task and read by the main task in one slot were
+overwritten by a second message. Use a single-producer / single-consumer queue (4 entries usable with one slot kept
+free, entries older than 5 s dropped), with compiler barriers so the entry is written before the index store.</p>
+<p><strong>5.8 Duplicate message suppression.</strong> A sender that missed our ACK resends: ACK again but don't store or ring again
+when radio and text match within 60 s. Not the sequence number: BrandMeister resends an unacknowledged text with a
+new one.</p>
+<p><strong>5.9 BrandMeister ignores data with few preambles.</strong> Confirmed TMS sent with 2 preamble CSBKs reached BrandMeister
+intact and got nothing back: no link ACK, no NACK. The same packet with 16 got its link ACK in under a second. Text and
+IP packets go with 16 where the burst list has room (<a href="../dmr-data.html">dmr-data.md</a> 12.6.4). The <abbr class="gl" tabindex="0" title="A small DMR modem that connects radios nearby to a DMR network over the internet." data-more="../../user/14-hotspot.html">hotspot</abbr> reaches
+BrandMeister over <abbr class="gl" tabindex="0" title="User Datagram Protocol: IP packets with no delivery guarantee." data-more="../../dev/glossary.html#t-udp">UDP</abbr>, often on Wi-Fi, so a single unanswered packet may just be lost; the preamble rule rests on 10
+unanswered sends in a row and one identical pair. The TMS ACK goes with 16 too, 1.5 s after our link ACK, and confirmed,
+as commercial portables send it: BrandMeister ignored an unconfirmed one with 16 preambles twice (<a href="../dmr-data.html">dmr-data.md</a> 5.1).</p>
+
+		<nav class="prev-next"></nav>
+		<p class="muted small"><a href="https://github.com/K2COP/JAF/blob/next/docs/spec/gotchas/05-data-bursts.md">View the source of this page</a></p>
+	</article>
+	<aside class="doc-toc" aria-label="On this page">
+		<p class="eyebrow">On this page</p>
+		<ul></ul>
+	</aside>
+</div>
+
+</main>
+<footer class="site-footer jaf-footer">
+	
+	<div class="wrap jaf-footer-grid">
+		<div class="jaf-footer-brand">
+			<img src="../../../static/jaf/img/wordmark.svg?v=a9e66490e9" alt="JAF" width="92" height="28">
+			<p>Just Another Firmware. All the modes. None of the drama.</p>
+			<p class="small muted">JAF is MIT licensed. The voice codec is not part of it.</p>
+		</div>
+		<div>
+			<h2>Help</h2>
+			<p><a href="https://github.com/K2COP/JAF/issues">Report a problem on GitHub</a></p>
+			<p><a href="../../../guide/index.html">Install guide</a></p>
+			<p><a href="../../../docs/user/20-troubleshooting.html">Troubleshooting</a></p>
+			<p><a href="https://github.com/K2COP/JAF/releases">All releases</a></p>
+		</div>
+		<div>
+			<h2>Credits</h2>
+			<p class="small">Built on RadioFoundry, with work from MM COMTECH (KE0TSE) and lyra XE1POC. The installer and Codeplug Editor are RadioFoundry&#x27;s.</p>
+		</div>
+	</div>
+	<div class="wrap footer-row">
+		<p class="small muted">JAF is not made or endorsed by Baofeng, RadioFoundry or MM COMTECH. Baofeng, DM-32UV and DM-36 are names of their owners.</p>
+		<p class="build-stamp"><a href="https://github.com/K2COP/JAF/releases/tag/v0.8.0-beta">JAF v0.8.0-beta</a> · <a href="https://github.com/K2COP/JAF/releases">Release notes</a> · <a href="https://github.com/K2COP/JAF/commit/0c95e3146da71e2df4741acaa8e09519a2474337">0c95e314-dirty</a> · <time datetime="2027-01-01T05:20Z">2027-01-01 05:20 UTC</time></p>
+	</div>
+</footer>
+<script type="module" src="../../../static/js/site.js?v=a9e66490e9"></script>
+
+</body>
+</html>

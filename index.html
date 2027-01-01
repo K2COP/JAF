@@ -1,0 +1,178 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: MIT -->
+<!-- Copyright (c) 2026 The RadioFoundry Authors -->
+<!-- Copyright (c) 2026 K2COP (JAF) -->
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JAF: Just Another Firmware · JAF</title>
+<meta name="description" content="Free, open multi-mode firmware for the Baofeng DM-32UV and DM-36.">
+<meta name="theme-color" content="#020916">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="JAF">
+<meta property="og:title" content="JAF: Just Another Firmware · JAF">
+<meta property="og:description" content="Free, open multi-mode firmware for the Baofeng DM-32UV and DM-36.">
+<meta property="og:url" content="https://k2cop.github.io/JAF/">
+<meta property="og:locale" content="en_US">
+<meta property="og:image" content="https://k2cop.github.io/JAF/static/img/social.png?v=a9e66490e9">
+<meta property="og:image:width" content="2400">
+<meta property="og:image:height" content="1260">
+<meta property="og:image:alt" content="A Baofeng DM-32UV running JAF, showing a DMR caller.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="generator" content="site/jaf/build.py 0c95e314">
+<link rel="icon" href="static/jaf/img/icon.svg?v=a9e66490e9" type="image/svg+xml">
+<link rel="apple-touch-icon" href="static/img/apple-touch-icon.png?v=a9e66490e9">
+<link rel="stylesheet" href="static/css/tokens.css?v=a9e66490e9">
+<link rel="stylesheet" href="static/css/site.css?v=a9e66490e9">
+<link rel="stylesheet" href="static/jaf/jaf.css?v=a9e66490e9">
+<script>try{var t=localStorage.getItem("rfoundry-theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+</head>
+<body class="jaf page-home" data-root="" data-home="" data-api="" data-codeplug-numbering="w2wfp" data-gl-more="More">
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+	<div class="wrap header-row">
+		<a class="brand jaf-brand" href="index.html" aria-label="JAF home">
+			<img src="static/jaf/img/wordmark.svg?v=a9e66490e9" alt="" width="92" height="28">
+		</a>
+		<button class="nav-toggle" aria-expanded="false" aria-controls="site-nav">Menu</button>
+		<nav id="site-nav" class="site-nav" aria-label="Main"><a href="flash/index.html">Install</a><a href="codeplug/index.html">Codeplug</a><a href="guide/index.html">Guide</a><a href="radios/index.html">Radios</a><a href="features/index.html">Features</a><a href="docs/user/index.html">Manual</a></nav>
+		<div class="header-tools">
+			<a class="header-github" href="https://github.com/K2COP/JAF" aria-label="JAF on GitHub" title="JAF on GitHub"><span class="icon icon-github" aria-hidden="true"></span></a>
+			<button class="theme-toggle" type="button" aria-label="Switch light and dark" title="Switch light and dark">◐</button>
+		</div>
+	</div>
+</header>
+<main id="main">
+<section class="jaf-hero">
+	<div class="wrap jaf-hero-grid">
+		<div class="jaf-hero-text">
+			<p class="jaf-hero-for">Firmware for the Baofeng DM-32UV and DM-36</p>
+			<h1>All the modes. None of the drama.</h1>
+			<p class="jaf-lead">JAF puts DMR, P25, NXDN, Fusion, D-STAR and FM in one radio, with receive audio that levels itself and a dual watch screen that tells you who is talking. It&#x27;s free and open source, and it installs from your browser.</p>
+			<div class="actions">
+				<a class="btn btn-primary jaf-btn-rx" href="flash/index.html">Install JAF</a>
+				<a class="btn jaf-btn-ghost" href="codeplug/index.html">Edit a codeplug</a>
+			</div>
+			<p class="jaf-hero-meta">Current release: v0.8.0-beta. <a href="https://github.com/K2COP/JAF/releases/tag/v0.8.0-beta">What&#x27;s new</a></p>
+		</div>
+		<figure class="jaf-hero-radio">
+			<img src="static/img/radios/dm32-jaf.svg" alt="A Baofeng DM-32UV running JAF. The screen shows a DMR call from N1ABC, Joe, in Boston, on talk group 9." width="290">
+		</figure>
+	</div>
+	<div class="wrap">
+		<ul class="jaf-modes" aria-label="Modes">
+			<li>DMR</li><li>P25</li><li>NXDN</li><li>Fusion</li><li>D-STAR</li><li>FM</li><li class="jaf-mode-rx">dPMR receive</li><li class="jaf-mode-rx">Air band AM</li><li class="jaf-mode-rx">Broadcast FM with RDS</li>
+		</ul>
+	</div>
+</section>
+
+<section class="wrap jaf-section">
+	<h2>Install it in three steps</h2>
+	<p class="jaf-section-lead">You need the radio&#x27;s USB programming cable and Chrome or Edge on a computer.</p>
+	<ol class="jaf-steps">
+		<li>
+			<h3>Back up the radio</h3>
+			<p>The installer saves the radio&#x27;s firmware, calibration and channels to your computer before it changes anything. Keep that file: it is your way back to the stock firmware.</p>
+		</li>
+		<li>
+			<h3>Install JAF</h3>
+			<p>Pick your radio and the installer writes JAF over the cable. DMR voice needs the radio&#x27;s voice codec, which JAF can&#x27;t ship: the installer reads it from the radio or from the Baofeng firmware file.</p>
+		</li>
+		<li>
+			<h3>Load your channels</h3>
+			<p>Open the Codeplug Editor to read the radio, import a CSV or qdmr file, and write your channels, zones and contacts back. It uses MM COMTECH&#x27;s channel numbering, so a codeplug from that CPS fits.</p>
+		</li>
+	</ol>
+	<div class="actions">
+		<a class="btn btn-primary jaf-btn-rx" href="flash/index.html">Install JAF</a>
+		<a class="btn" href="guide/index.html">Read the install guide</a>
+	</div>
+</section>
+
+<section class="jaf-band">
+	<div class="wrap jaf-features">
+		<figure class="jaf-features-shot">
+			<img src="static/jaf/img/jaf-pro-dual.png" alt="JAF Pro dual watch: channel A on a DMR talk group, channel B on FM, and the Last Heard list under them." width="220" height="310" loading="lazy">
+			<figcaption>JAF Pro dual watch, the Home screen</figcaption>
+		</figure>
+		<div>
+			<h2>What JAF adds</h2>
+			<dl class="jaf-feature-list">
+				<div><dt>Receive audio that levels itself</dt><dd>On a net, soft stations come up and loud ones come down, up to 12 dB, in DMR, P25, NXDN, Fusion, D-STAR and analog FM. Settings &gt; Sound &gt; Digital RX level.</dd></div>
+				<div><dt>Every mode in one image</dt><dd>DMR with Tier III trunking, P25 with Phase 2 receive, NXDN, Fusion, D-STAR and FM. No reflashing to change modes.</dd></div>
+				<div><dt>JAF Pro dual watch</dt><dd>Both channels at a glance, tan while receiving and red while transmitting, a Last Heard list, and a caller card that fills the screen with the caller&#x27;s name and city from the DMR ID database.</dd></div>
+				<div><dt>Codeplugs you already have</dt><dd>Channel types are stored the way MM COMTECH&#x27;s CPS numbers them, D-STAR channels included.</dd></div>
+				<div><dt>More to listen to</dt><dd>dPMR446 and licensed dPMR voice, air band AM from 118 to 137 MHz, and broadcast FM with the station&#x27;s name and radio text.</dd></div>
+				<div><dt>The little things</dt><dd>Digital monitor stays on until you turn it off, a backlight that dims at 20 seconds and goes off at a minute, a D-STAR callsign setting, and on the DM-36 a volume bar and digital hiss mute.</dd></div>
+			</dl>
+			<p><a href="features/index.html">Every feature, radio by radio</a></p>
+		</div>
+	</div>
+</section>
+
+<section class="wrap jaf-section">
+	<h2>Radios</h2>
+	<div class="jaf-radios"><article class="jaf-radio-card">
+	<a class="jaf-radio-img" href="radios/dm32.html"><img src="static/img/radios/dm32.svg" alt="" loading="lazy"></a>
+	<div>
+		<h3><a href="radios/dm32.html">Baofeng DM-32UV</a></h3>
+		<p class="small muted"></p>
+		<p><span class="jaf-status">Beta</span></p>
+		<p>The RF-B hardware (NRFB.01.050). Broadcast FM, RDS, air band AM and FM leveling have been checked on the air.</p>
+		<p class="actions"><a class="btn btn-primary jaf-btn-rx" href="flash/index.html#radio=dm32">Install on this radio</a></p>
+	</div>
+</article>
+<article class="jaf-radio-card">
+	<a class="jaf-radio-img" href="radios/dm36.html"><img src="static/img/radios/dm36.svg" alt="" loading="lazy"></a>
+	<div>
+		<h3><a href="radios/dm36.html">Baofeng DM-36</a></h3>
+		<p class="small muted">DM36UV, DM36PRO, DM36 PLUS, DM36Ultra</p>
+		<p><span class="jaf-status">Beta</span></p>
+		<p>Many hours on the air on one radio. GPS isn&#x27;t on this model, and Bluetooth is off for now.</p>
+		<p class="actions"><a class="btn btn-primary jaf-btn-rx" href="flash/index.html#radio=dm36">Install on this radio</a></p>
+	</div>
+</article>
+</div>
+</section>
+
+<section class="wrap jaf-section jaf-credits">
+	<h2>Built on open work</h2>
+	<p class="jaf-section-lead">JAF is a fork. Most of what it does comes from these projects, all MIT licensed.</p>
+	<ul class="jaf-credit-list">
+		<li><a href="https://github.com/radiofoundry/radiofoundry">RadioFoundry</a><span>The firmware JAF is built on, its web installer and its Codeplug Editor.</span></li>
+		<li><a href="https://github.com/KE0TSE">MM COMTECH (KE0TSE)</a><span>Modern Pro, the base of JAF Pro, the CPS channel numbering and the DM-36 work.</span></li>
+		<li><span class="jaf-credit-name">lyra XE1POC</span><span>Receive leveling for the digital modes, dPMR receive, RDS and the AM fix.</span></li>
+	</ul>
+</section>
+
+</main>
+<footer class="site-footer jaf-footer">
+	
+	<div class="wrap jaf-footer-grid">
+		<div class="jaf-footer-brand">
+			<img src="static/jaf/img/wordmark.svg?v=a9e66490e9" alt="JAF" width="92" height="28">
+			<p>Just Another Firmware. All the modes. None of the drama.</p>
+			<p class="small muted">JAF is MIT licensed. The voice codec is not part of it.</p>
+		</div>
+		<div>
+			<h2>Help</h2>
+			<p><a href="https://github.com/K2COP/JAF/issues">Report a problem on GitHub</a></p>
+			<p><a href="guide/index.html">Install guide</a></p>
+			<p><a href="docs/user/20-troubleshooting.html">Troubleshooting</a></p>
+			<p><a href="https://github.com/K2COP/JAF/releases">All releases</a></p>
+		</div>
+		<div>
+			<h2>Credits</h2>
+			<p class="small">Built on RadioFoundry, with work from MM COMTECH (KE0TSE) and lyra XE1POC. The installer and Codeplug Editor are RadioFoundry&#x27;s.</p>
+		</div>
+	</div>
+	<div class="wrap footer-row">
+		<p class="small muted">JAF is not made or endorsed by Baofeng, RadioFoundry or MM COMTECH. Baofeng, DM-32UV and DM-36 are names of their owners.</p>
+		<p class="build-stamp"><a href="https://github.com/K2COP/JAF/releases/tag/v0.8.0-beta">JAF v0.8.0-beta</a> · <a href="https://github.com/K2COP/JAF/releases">Release notes</a> · <a href="https://github.com/K2COP/JAF/commit/0c95e3146da71e2df4741acaa8e09519a2474337">0c95e314-dirty</a> · <time datetime="2027-01-01T05:20Z">2027-01-01 05:20 UTC</time></p>
+	</div>
+</footer>
+<script type="module" src="static/js/site.js?v=a9e66490e9"></script>
+
+</body>
+</html>
