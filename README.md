@@ -13,7 +13,7 @@ and FM, with receive audio leveling and the JAF Pro dual watch screen.
 ![MCU](https://img.shields.io/badge/MCU-HR__C7000%20(C--SKY)-lightgrey)
 [![Based on RadioFoundry](https://img.shields.io/badge/based%20on-RadioFoundry-orange)](https://github.com/radiofoundry/radiofoundry)
 
-**[⬇ Download](https://github.com/K2COP/JAF/releases)** · **[Install](#install)** · **[Features](#features)** ·
+**[🌐 Website](https://k2cop.github.io/JAF/)** · **[⬇ Download](https://github.com/K2COP/JAF/releases)** · **[Install](#install)** · **[Features](#features)** ·
 **[Radios](#supported-radios)** · **[Known limits](#known-limits)** · **[Build](#build-from-source)** ·
 **[Credits](#credits)**
 
@@ -67,19 +67,21 @@ hotspot mode, the debug link and more. See [RadioFoundry's features](#features-1
 > **Back up first.** Before the first install, make a backup of the radio with the web installer while it still runs
 > its stock firmware, and keep the file. It holds your calibration, your channels and the voice codec.
 
-1. Download the `.bin` for your radio from [Releases](https://github.com/K2COP/JAF/releases).
-2. In Chrome or Edge, open the web installer, back up and read the radio, then choose **Use my own firmware build** and
-   pick the `.bin`.
-3. The DMR voice codec isn't in the file (it isn't ours to share). The installer takes it from your backup, or asks
-   for the Baofeng stock firmware file it came in.
-4. Program the radio with MM COMTECH's CPS.
+### 🌐 [k2cop.github.io/JAF](https://k2cop.github.io/JAF/)
 
-Each release's zip has a `README.txt` with the steps for that radio, including command line installs with
-`rfoundry flash`. The full guide is RadioFoundry's [installing](docs/user/02-installing.md).
+**The website is the way to install JAF.** In Chrome or Edge, plug in the radio's programming cable and open the
+[installer](https://k2cop.github.io/JAF/flash/index.html): it backs up the radio, takes the voice codec from it and
+installs the current release. Then load your channels with the site's
+[Codeplug Editor](https://k2cop.github.io/JAF/codeplug/index.html) or MM COMTECH's CPS. Nothing to install, and
+nothing is sent anywhere. The [install guide](https://k2cop.github.io/JAF/guide/index.html) walks through each step.
+
+To install a `.bin` from [Releases](https://github.com/K2COP/JAF/releases) or your own build instead, open
+**Install a file of your own** on the installer's release step. Each release's zip also has a `README.txt` with the
+command line steps (`rfoundry flash`) for that radio.
 
 > [!WARNING]
-> Don't write a JAF radio from radiofoundry.org's Codeplug Editor. It numbers the AES and D-STAR channel types the
-> other way ([channel-modes.md 4.1](docs/spec/channel-modes.md#41-stored-numbering-jaf)).
+> Don't write a JAF radio from radiofoundry.org's Codeplug Editor; use the one on JAF's site. That editor numbers
+> the AES and D-STAR channel types the other way ([channel-modes.md 4.1](docs/spec/channel-modes.md#41-stored-numbering-jaf)).
 
 ## Known limits
 
